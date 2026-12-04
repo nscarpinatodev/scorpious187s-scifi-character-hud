@@ -890,6 +890,25 @@ body[data-sfh-device][data-sfh-chat="on"] .chat-message .chat-card button:hover 
 	box-shadow: 0 0 8px var(--sfh-glow);
 }
 
+/*
+ * PF2e and SF2e: the Undo on a "takes damage" or "is healed" message. The system paints the
+ * button a light tan of its own, whatever the theme, and leaves the arrow to the button's text
+ * color, which under a device is the device's light lettering: light on light, on every device
+ * but the pages. It is a button like the device's others. Not only with the chat dressed: the
+ * device colors every button in the sidebar either way.
+ */
+body[data-sfh-device] .chat-message .damage-taken button.revert-damage {
+	background: var(--sfh-cell);
+	border: 1px solid var(--sfh-line);
+	color: var(--sfh-text);
+}
+
+body[data-sfh-device] .chat-message .damage-taken button.revert-damage:hover {
+	background: var(--sfh-hover);
+	border-color: var(--sfh-hot);
+	color: var(--sfh-bright);
+}
+
 body[data-sfh-device][data-sfh-chat="on"] .chat-message {
 	color: var(--sfh-text);
 	border-width: 1px;
@@ -1308,6 +1327,22 @@ body[data-sfh-device] .playlists-sidebar .global-control > header {
 	border-color: var(--sfh-line-2);
 	color: var(--sfh-bright);
 	box-shadow: inset 3px 0 0 var(--sfh-hot);
+}
+
+/*
+ * The Playlists tab's small buttons. Foundry says three things with a button's text color there:
+ * a track's loop button is dimmed while the track does not loop, a button that cannot be used is
+ * dimmed, and the stop button is in its accent. The device sets every button's text color, above,
+ * and from a stronger selector than Foundry's, so all three were lost: a loop that was off looked
+ * the same as one that was on. They are said again here, in the device's colors.
+ */
+body[data-sfh-device] :is(#ui-right .playlists-sidebar, .playlists-sidebar.sidebar-popout) :is(.global-control, .directory-list) button.fa-square {
+	--button-text-color: var(--sfh-hot);
+}
+
+body[data-sfh-device] :is(#ui-right .playlists-sidebar, .playlists-sidebar.sidebar-popout) :is(.global-control, .directory-list) button:is(.inactive, :disabled) {
+	--button-text-color: var(--sfh-dim);
+	opacity: 0.5;
 }
 
 /* ---------------------------------------------------------------- everyone's volume */

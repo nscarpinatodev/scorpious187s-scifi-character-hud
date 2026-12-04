@@ -1,5 +1,18 @@
 # Changelog
 
+## Unreleased
+
+- **A track's loop button dims when looping is off.** In the Music tab, Foundry dims a track's
+  loop button while the track does not loop, and any button that cannot be used, and draws
+  the stop button in its accent color. It does all three through the button's text color,
+  which the HUD set the same on every sidebar button, so a loop that was off looked just like
+  one that was on. The three are back, in the device's colors, in the sidebar and popped out.
+- **PF2e and SF2e: the Undo button on a damage message can be read.** The system paints the
+  Undo on a "takes damage" or "is healed" message a light tan of its own, and the HUD drew its
+  arrow in the device's light lettering: light on light, on every device but the Journal and
+  the other pages. It is now drawn as the device's other buttons are, and lights up under the
+  pointer.
+
 ## 1.8.1 — 2026-11-27
 
 - **The chat follows new messages from the moment the world loads.** Foundry follows a new

@@ -153,6 +153,45 @@ const results = await page.evaluate(async () => {
 		check('PF2e: on one line, from the header\'s left edge', t.height < 24 && Math.abs(t.left - box(li.querySelector('.message-header')).left) < 1, [Math.round(t.height), Math.round(t.left)]);
 		check('PF2e: and over the message, not on it', t.bottom <= content.top + 0.5, [Math.round(t.bottom), Math.round(content.top)]);
 		log.remove();
+
+		/* ---- PF2e's Undo on a damage-taken card: the system paints it a light tan of its own ---- */
+		const { DEVICES } = await import('../scripts/constants.mjs');
+		const ctx = Object.assign(document.createElement('canvas'), { width: 1, height: 1 }).getContext('2d', { willReadFrequently: true });
+		const rgba = (c) => { ctx.clearRect(0, 0, 1, 1); ctx.fillStyle = '#000'; ctx.fillStyle = c; ctx.fillRect(0, 0, 1, 1); return [...ctx.getImageData(0, 0, 1, 1).data]; };
+		const lum = (c) => { const [r, g, b] = rgba(c).slice(0, 3).map((v) => { v /= 255; return v <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4; }); return 0.2126 * r + 0.7152 * g + 0.0722 * b; };
+		const over = (top, under) => { const [t, u] = [rgba(top), rgba(under)]; const k = t[3] / 255; return `rgb(${[0, 1, 2].map((i) => Math.round(t[i] * k + u[i] * (1 - k))).join(' ')})`; };
+		const contrast = (a, b) => { const [x, y] = [lum(a), lum(b)].sort((m, n) => n - m); return (x + 0.05) / (y + 0.05); };
+		const chatLog = document.querySelector('#chat .chat-log');
+		// templates/chat/damage/damage-taken.hbs, in a message as PF2e posts it
+		chatLog.insertAdjacentHTML('beforeend', `<li class="chat-message message flexcol" id="undo-card"><header class="message-header flexrow"><h4 class="message-sender">Artoria</h4><span class="message-metadata"><time>19s ago</time></span></header>
+			<div class="message-content"><section class="damage-taken"><span class="statements">Artoria is healed for 50 damage.</span>
+			<button type="button" class="revert-damage" data-action="revertDamage"><i class="fa-solid fa-rotate-left"></i></button></section></div></li>`);
+		const card = document.getElementById('undo-card');
+		const undo = card.querySelector('button.revert-damage');
+		/** How well the Undo's arrow reads on its button, the button as it lands on the card. */
+		const reads = () => {
+			const css = (el) => getComputedStyle(el);
+			const ground = over(css(card).backgroundColor, over(css(document.getElementById('chat')).backgroundColor, '#10141a'));
+			return contrast(css(undo.querySelector('i')).color, over(css(undo).backgroundColor, ground));
+		};
+		const faint = { on: [], off: [] };
+		for (const id of Object.keys(DEVICES)) {
+			if (SFH.DeviceChrome.power) SFH.DeviceChrome.setPower(false, { silent: true });
+			await game.settings.set(null, 'device', id);
+			await wait(150);
+			SFH.DeviceChrome.setPower(true, { silent: true });
+			for (const chat of ['on', 'off']) {
+				document.body.dataset.sfhChat = chat;
+				await wait(600); // Foundry's buttons fade their colors in
+				if (reads() < 3) faint[chat].push(`${id}: ${reads().toFixed(2)}`);
+			}
+		}
+		check("PF2e: the Undo's arrow reads on its button, on every device", !faint.on.length, faint.on);
+		check('PF2e: and with the chat left as the system draws it', !faint.off.length, faint.off);
+		const size = undo.getBoundingClientRect();
+		check('PF2e: the Undo is still the small square the system makes it', Math.abs(size.width - size.height) < 2 && size.width < 34, [size.width, size.height]);
+		SFH.DeviceChrome.setPower(false, { silent: true });
+		card.remove();
 		sheet.remove();
 	}
 	return out;

@@ -213,6 +213,26 @@ document.querySelector('#playlists .directory-list').insertAdjacentHTML('beforeb
 		<label>${label}</label><i class="volume-icon fa-fw fa-solid fa-volume-high" inert></i>
 		<input type="range" class="global-volume-slider" min="0" max="1" step="0.05" value="0.5"></li>`).join('')}</ol></div></div></div>`);
 
+/* ---- a playlist that is playing, open on its tracks, from templates/sidebar/tabs/playlist/playlist-partial.hbs
+        and sound-partial.hbs: one track looping, one not, and a button that cannot be used ---- */
+const track = (name, repeat, playing) => `<li class="sound" data-sound-id="${name}"><header>
+	<i class="fa-thin fa-music" inert></i><label class="ellipsis">${name}</label>
+	<div class="sound-controls flexrow">
+		<button type="button" class="inline-control sound-control icon fa-solid fa-arrows-rotate ${repeat ? '' : 'inactive'}" data-action="soundRepeat" aria-label="Loop"></button>
+		<button type="button" class="inline-control sound-control icon fa-solid ${playing ? 'fa-square' : 'fa-play'}" data-action="${playing ? 'soundStop' : 'soundPlay'}"></button>
+	</div></header></li>`;
+document.querySelector('#playlists .directory-list').insertAdjacentHTML('beforeend', `<li class="directory-item document playlist expanded" data-entry-id="playing">
+	<header class="playlist-header" data-action="activateEntry">
+		<i class="expand fa-solid fa-angle-up" inert></i><label class="entry-name playlist-name ellipsis">Main</label>
+		<div class="sound-controls playlist-controls flexrow">
+			<button type="button" class="inline-control sound-control icon fa-regular fa-circle-right" data-action="playlistMode" aria-label="Sequential Playback"></button>
+			<button type="button" class="inline-control sound-control icon fa-solid fa-backward" data-action="playlistBackward" disabled></button>
+			<button type="button" class="inline-control sound-control icon fa-solid fa-forward" data-action="playlistForward"></button>
+			<button type="button" class="inline-control sound-control icon fa-solid fa-square" data-action="playlistStop"></button>
+		</div>
+	</header>
+	<div class="expandable"><div class="wrapper"><ol class="playlist-sounds plain">${track('Broken Horizon Theme', true, false)}${track('Rebuilding The Horizon', false, true)}</ol></div></div></li>`);
+
 /* ---- the tab strip, from templates/sidebar/tabs.hbs ---- */
 const TABS = [['chat', 'fa-solid fa-comments'], ['combat', 'fa-solid fa-swords'], ['scenes', 'fa-solid fa-map'], ['actors', 'fa-solid fa-user'],
 	['items', 'fa-solid fa-suitcase'], ['journal', 'fa-solid fa-book-open'], ['tables', 'fa-solid fa-table-list'], ['cards', 'fa-solid fa-cards'],

@@ -108,6 +108,35 @@ const results = await page.evaluate(async () => {
 		const band = over(css(volumes, 'backgroundColor'), over(css(document.getElementById('playlists'), 'backgroundColor'), '#10141a'));
 		if (contrast(css(volumes, 'color'), band) < 4.5) note("the Playlists tab's own headers read", label, contrast(css(volumes, 'color'), band).toFixed(2));
 
+		// a track's loop button: lit while it loops, dimmed while it does not; in the sidebar and popped out
+		await wait(600); // Foundry's buttons fade their colors in
+		const ground = over(css(document.getElementById('playlists'), 'backgroundColor'), '#10141a');
+		/** How strongly a button's icon stands on the panel, its opacity counted. */
+		const stands = (b) => {
+			const [r, g, bl] = rgba(css(b, 'color'));
+			const a = Number(css(b, 'opacity'));
+			const [gr, gg, gb] = rgba(ground);
+			const mix = (x, y) => Math.round(x * a + y * (1 - a));
+			return contrast(`rgb(${mix(r, gr)}, ${mix(g, gg)}, ${mix(bl, gb)})`, ground);
+		};
+		const loops = (root) => {
+			const [on, off] = root.querySelectorAll('.playlist [data-action="soundRepeat"]');
+			const cannot = root.querySelector('.playlist button:disabled');
+			const can = root.querySelector('.playlist [data-action="playlistForward"]');
+			return { on: stands(on), off: stands(off), cannot: stands(cannot), can: stands(can), stop: css(root.querySelector('.playlist [data-action="playlistStop"]'), 'color') };
+		};
+		const seen = loops(document.getElementById('playlists'));
+		if (seen.off > seen.on * 0.7) note('a loop that is off is dimmer than one that is on', label, [seen.on.toFixed(2), seen.off.toFixed(2)]);
+		if (seen.off < 1.8) note('and can still be made out', label, seen.off.toFixed(2));
+		if (seen.on < 4.5) note('a loop that is on reads', label, seen.on.toFixed(2));
+		if (seen.cannot > seen.can * 0.7) note('a button that cannot be used is dimmer than one that can', label, [seen.can.toFixed(2), seen.cannot.toFixed(2)]);
+		if (!same(seen.stop, token('--sfh-hot'))) note("the stop button is the device's color", label, seen.stop);
+		SFH.popout('playlists');
+		await wait(650);
+		const popped = loops(document.querySelector('.sidebar-popout'));
+		if (popped.off > popped.on * 0.7 || popped.cannot > popped.can * 0.7) note('popped out, the same', label, [popped.on.toFixed(2), popped.off.toFixed(2), popped.can.toFixed(2), popped.cannot.toFixed(2)]);
+		document.querySelector('.sidebar-popout').remove();
+
 		SFH.show('compendium');
 		await wait(50);
 		for (const pack of document.querySelectorAll('#compendium .compendium')) {
@@ -161,6 +190,12 @@ const results = await page.evaluate(async () => {
 	every("PF2e's party row reads on its red");
 	every("its buttons are its lettering, not boxes");
 	every("the Playlists tab's own headers read");
+	every('a loop that is off is dimmer than one that is on');
+	every('and can still be made out');
+	every('a loop that is on reads');
+	every('a button that cannot be used is dimmer than one that can');
+	every("the stop button is the device's color");
+	every('popped out, the same');
 	every("the packs' names stay light on their banners");
 	every("the Settings tab's headings fit the sidebar");
 	every('the message modes keep their size');
