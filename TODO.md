@@ -40,7 +40,14 @@ following new messages (by Foundry's own mark of the bottom, which 14.370 change
 bubbles that fit and last, a D&D 5e roll's dice opened in its card, the projection no longer
 shrunk by PF2e HUD's panel, and a double-click on a token no longer held back by the scene
 bar. The chat, the dice and the projection were seen in Foundry as a player, in D&D 5e 6.1.2
-and in PF2e 8.7.1 with PF2e HUD 2.57.1.
+and in PF2e 8.7.1 with PF2e HUD 2.57.1. Then 1.8.2 on 2026-12-12, checked against
+Foundry 14.371: a player's own settings kept with their user in the world, so each world has
+its own (they were the browser's, shared by every world at one address), with what the
+browser kept carried over once; right-click menus solid, edged and shadowed; the
+projection's right-click editors set off from the page; a long whisper label that wraps in
+PF2e's header; a loop button that dims when looping is off; and PF2e's Undo button drawn as
+the device's. The settings and a sidebar menu were seen in Foundry as a player, in PF2e
+8.7.1; the rest on the harnesses. Not run on Foundry 13.
 
 Everything built so far has been seen in Foundry and is good: the looks, fantasy and sci-fi, with
 their own openings; the Journal's satchel, its clutter and flap, and its interface in the dark;

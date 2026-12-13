@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 1.8.2 — 2026-12-12
 
 - **A track's loop button dims when looping is off.** In the Music tab, Foundry dims a track's
   loop button while the track does not loop, and any button that cannot be used, and draws
