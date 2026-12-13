@@ -51,6 +51,15 @@ for (const [width, height] of [[1600, 900], [1280, 720]]) {
 		};
 		const close = async () => { document.body.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true })); await wait(20); };
 		const within = (inner, outer) => inner.left >= outer.left - 1 && inner.right <= outer.right + 1 && inner.top >= outer.top - 1 && inner.bottom <= outer.bottom + 1;
+		// any CSS color as the browser paints it, one laid over another, and how well two read against each other
+		const ctx = Object.assign(document.createElement('canvas'), { width: 1, height: 1 }).getContext('2d', { willReadFrequently: true });
+		const rgba = (c) => { ctx.clearRect(0, 0, 1, 1); ctx.fillStyle = '#000'; ctx.fillStyle = c; ctx.fillRect(0, 0, 1, 1); return [...ctx.getImageData(0, 0, 1, 1).data]; };
+		const lum = (c) => { const [r, g, bl] = rgba(c).slice(0, 3).map((v) => { v /= 255; return v <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4; }); return 0.2126 * r + 0.7152 * g + 0.0722 * bl; };
+		const over = (top, under) => { const [t, u] = [rgba(top), rgba(under)]; const k = t[3] / 255; return `rgb(${[0, 1, 2].map((i) => Math.round(t[i] * k + u[i] * (1 - k))).join(' ')})`; };
+		const contrast = (x, y) => { const [hi, lo] = [lum(x), lum(y)].sort((m, n) => n - m); return (hi + 0.05) / (lo + 0.05); };
+		const css = (el) => getComputedStyle(el);
+		/** The editor's ground: its color, under the panel color some devices lay over it. */
+		const groundOf = (menu) => (css(menu).backgroundImage.match(/rgba?\([^)]*\)/g) ?? []).slice(0, 1).reduce((under, top) => over(top, under), css(menu).backgroundColor);
 
 		const problems = {};
 		const note = (what, where) => (problems[what] ??= []).push(where);
@@ -83,13 +92,26 @@ for (const [width, height] of [[1600, 900], [1280, 720]]) {
 					return !(hit === f || f.contains(hit));
 				});
 				if (covered.length) note('every field and Close can be reached', `${label} ${kind}: ${covered.map((f) => f.dataset.commit ?? f.dataset.itemField ?? f.textContent).join(',')}`);
+				// it can be read, and found: nothing shows through it, its words and its field read, and it casts a shadow
+				const ground = groundOf(menu);
+				if (rgba(css(menu).backgroundColor)[3] < 255) note('nothing shows through it', `${label} ${kind}`);
+				const field = menu.querySelector('input');
+				const reads = {
+					label: contrast(css(menu.querySelector('label')).color, ground),
+					field: contrast(css(field).color, over(css(field).backgroundColor, ground)),
+					button: Math.min(...[...menu.querySelectorAll('button')].map((bt) => contrast(css(bt).color, over(css(bt).backgroundColor, ground)))),
+					edge: contrast(css(menu).borderTopColor, ground),
+				};
+				const poor = Object.entries(reads).filter(([what, c]) => c < (what === 'edge' ? 3 : 4.5)).map(([what, c]) => `${what} ${c.toFixed(2)}`);
+				if (poor.length) note('its labels, the field being typed in, its buttons and its edge read', `${label} ${kind}: ${poor.join(', ')}`);
+				if (![...css(menu).boxShadow.matchAll(/(-?[\d.]+)px (-?[\d.]+)px ([\d.]+)px (-?[\d.]+)px/g)].some((m) => Number(m[2]) > 0)) note('it casts a shadow', `${label} ${kind}`);
 				const h = host.getBoundingClientRect();
 				if (m.top < h.bottom - 1 && m.bottom > h.top + 1) note('it opens beside what was right-clicked, not over it', `${label} ${kind}`);
 				await close();
 				if (q('.sfh-menu')) note('clicking away closes it', `${label} ${kind}`);
 			}
 		}
-		for (const what of ['it opens', 'it is on the stage, over every panel', 'it lies wholly inside the stage', 'every field and Close can be reached', 'it opens beside what was right-clicked, not over it', 'clicking away closes it']) {
+		for (const what of ['it opens', 'it is on the stage, over every panel', 'it lies wholly inside the stage', 'every field and Close can be reached', 'nothing shows through it', 'its labels, the field being typed in, its buttons and its edge read', 'it casts a shadow', 'it opens beside what was right-clicked, not over it', 'clicking away closes it']) {
 			check(`${what}, on every device and look`, !problems[what], problems[what] ?? '');
 		}
 		check('experience, hit points, hero points and things all tried', ['experience', 'hit points', 'hero points', 'a thing of theirs'].every((k) => opened[k]?.length), Object.fromEntries(Object.entries(opened).map(([k, v]) => [k, v.length])));

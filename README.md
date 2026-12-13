@@ -206,28 +206,33 @@ un-hides it too, so a hidden HUD is never a lost one.
 
 ## Settings
 
+A setting marked *user* is your own, kept with your user in the world: each world has its own, and it
+follows you to another browser or computer. These used to be kept in the browser, where every
+world played at one Foundry address shared them; what the browser kept is carried into each world the
+first time you load it.
+
 | Setting | Scope | What it does |
 |---|---|---|
 | Default device | world | The device players get before they choose one: a category (science fiction or fantasy), then a device or look from it. |
-| My device | client | The device you wear, chosen the same way, or the world's default. |
-| Power sequences | client | Play the rise/fold/scan animations. |
-| Macro key size | client | Size of the macro bar keys. The omni-tool's arm and TRON's deck follow it, and their projections follow them. |
-| Wrist computer and EVA projection size | client | How much of the free space those projections take (55% by default). The omni-tool's and TRON's are not affected. |
-| Journal size | client | How large the Journal's book opens, as a share of the room it could take (100% by default). The Grove follows it too. |
-| D&D 5e sheet tabs as a labeled row | client | In a D&D 5e world: the tabs of the character, NPC and vehicle sheets in a row across the sheet with their names, instead of icons down its side. Off by default. |
-| D&D 5e: items named in the color of their rarity | client | In a D&D 5e world: an item's name in its rarity's color, as D&D Beyond colors them, on the projection and on the D&D 5e sheets. On by default. |
-| D&D 5e: gray out unprepared spells | client | In a D&D 5e world: a character's spells that have to be prepared and are not, grayed on the projection and on the character sheet. On by default. |
-| Etched grid | client | The etching on the projection: hexes on the omni-tool, a square grid on TRON. |
-| Sci-fi control icons | client | Sci-fi icons on the scene controls (astronaut, radar, datapad…). Off keeps Foundry's own. |
-| The Journal's interface in the dark | client | With the Adventurer's Journal or the Grove, the sidebar, chat, player list, controls, scene bar and turn order in dark leather with pale ink instead of paper. The journal itself stays paper. Off by default. |
-| Chat cards in the device's colors | client | Draws chat messages and rolls on the device's panels. Off keeps Foundry's parchment, if a system's or module's cards are hard to read this way. |
-| Heading font, Text font, Number font | client | Your own font in place of the device's. Type its name; the settings window suggests the fonts it finds. Empty keeps the device's. |
-| Clicking a scene in the Scenes tab | client | Views the scene (Shift+click opens its configuration), or Foundry's way round. |
-| Carousel combat tracker | client | Also shows the turn order as portraits across the top of the screen. Off by default. |
-| Carousel layout | client | The current turn on the left, or centered with who just went on its left. |
-| Carousel size | client | How large the carousel is, from 50% to 200%. |
-| Heading color | client | The color of the interface's headings. Empty keeps the main color of the device you are wearing. |
-| Fetch fonts from Google Fonts | client | Fetch a font named above from Google Fonts when it is not installed or in Foundry. Off keeps the table offline. |
+| My device | user | The device you wear, chosen the same way, or the world's default. |
+| Power sequences | user | Play the rise/fold/scan animations. |
+| Macro key size | user | Size of the macro bar keys. The omni-tool's arm and TRON's deck follow it, and their projections follow them. |
+| Wrist computer and EVA projection size | user | How much of the free space those projections take (55% by default). The omni-tool's and TRON's are not affected. |
+| Journal size | user | How large the Journal's book opens, as a share of the room it could take (100% by default). The Grove follows it too. |
+| D&D 5e sheet tabs as a labeled row | user | In a D&D 5e world: the tabs of the character, NPC and vehicle sheets in a row across the sheet with their names, instead of icons down its side. Off by default. |
+| D&D 5e: items named in the color of their rarity | user | In a D&D 5e world: an item's name in its rarity's color, as D&D Beyond colors them, on the projection and on the D&D 5e sheets. On by default. |
+| D&D 5e: gray out unprepared spells | user | In a D&D 5e world: a character's spells that have to be prepared and are not, grayed on the projection and on the character sheet. On by default. |
+| Etched grid | user | The etching on the projection: hexes on the omni-tool, a square grid on TRON. |
+| Sci-fi control icons | user | Sci-fi icons on the scene controls (astronaut, radar, datapad…). Off keeps Foundry's own. |
+| The Journal's interface in the dark | user | With the Adventurer's Journal or the Grove, the sidebar, chat, player list, controls, scene bar and turn order in dark leather with pale ink instead of paper. The journal itself stays paper. Off by default. |
+| Chat cards in the device's colors | user | Draws chat messages and rolls on the device's panels. Off keeps Foundry's parchment, if a system's or module's cards are hard to read this way. |
+| Heading font, Text font, Number font | user | Your own font in place of the device's. Type its name; the settings window suggests the fonts it finds. Empty keeps the device's. |
+| Clicking a scene in the Scenes tab | user | Views the scene (Shift+click opens its configuration), or Foundry's way round. |
+| Carousel combat tracker | user | Also shows the turn order as portraits across the top of the screen. Off by default. |
+| Carousel layout | user | The current turn on the left, or centered with who just went on its left. |
+| Carousel size | user | How large the carousel is, from 50% to 200%. |
+| Heading color | user | The color of the interface's headings. Empty keeps the main color of the device you are wearing. |
+| Fetch fonts from Google Fonts | user | Fetch a font named above from Google Fonts when it is not installed or in Foundry. Off keeps the table offline. |
 
 ## For macro writers
 

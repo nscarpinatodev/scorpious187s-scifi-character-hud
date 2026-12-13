@@ -52,35 +52,36 @@ export const DEFAULT_DEVICE = 'omni';
 
 /** Client and world settings keys. */
 export const S = {
-	device: 'device',             // client — which device this user wears
-	sequences: 'sequences',       // client — play the power sequences
-	deckSize: 'deckSize',         // client — macro bar key size on the device, px
-	grid: 'grid',                 // client — the etched grid: 'panels' | 'full' | 'off'
-	controlIcons: 'controlIcons', // client — sci-fi icons on the scene controls
-	chatCards: 'chatCards',       // client — chat cards in the device's colors, not on parchment
-	journalDark: 'journalDark',   // client — the Journal's interface in dark leather, not paper
-	calendaria: 'calendaria',     // client — Calendaria in the device's colors, over the 3DS:ATLAS theme
-	carousel: 'carousel',         // client — the turn order as a row of portraits across the top
-	carouselScale: 'carouselScale', // client — how large the carousel is, %
-	carouselLayout: 'carouselLayout', // client — the current turn on the left, or centered
-	sceneBar: 'sceneBar',           // client — the scene bar in place of Foundry's scene list
-	sceneBarStyle: 'sceneBarStyle', // client — a bar of scenes, or just the button that opens them
-	sceneBarCollapsed: 'sceneBarCollapsed', // client, hidden — whether it is collapsed now
-	sceneBarStartCollapsed: 'sceneBarStartCollapsed', // client — collapsed each time Foundry loads
-	sceneBarCombat: 'sceneBarCombat', // client — collapsed while an encounter runs
-	sceneBarHover: 'sceneBarHover', // client — collapsed, it opens under the pointer
-	sceneClick: 'sceneClick',       // client — a click in the Scenes tab: 'view' the scene | 'configure' it
-	projScale: 'projScale',       // client — wrist and EVA projection size, % of the free space
-	journalScale: 'journalScale', // client — the Journal's book size, % of the room it could take
-	sheetTabs: 'sheetTabs', // client — D&D 5e's sheet tabs as a labeled row across the sheet
-	rarityColors: 'rarityColors', // client — D&D 5e: an item named in the color of its rarity, on the projection and the sheets
-	grayUnprepared: 'grayUnprepared', // client — D&D 5e: a character's unprepared spells grayed, on the projection and the sheet
-	headingColor: 'headingColor', // client — the player's own color for the interface's headings
-	fontDisplay: 'fontDisplay',   // client — the player's own font for headings and names
-	fontBody: 'fontBody',         // client — the player's own font for text
-	fontMono: 'fontMono',         // client — the player's own font for numbers and readouts
-	googleFonts: 'googleFonts',   // client — fetch a typed font from Google Fonts when it is not installed
+	device: 'device',             // user — which device this user wears
+	sequences: 'sequences',       // user — play the power sequences
+	deckSize: 'deckSize',         // user — macro bar key size on the device, px
+	grid: 'grid',                 // user — the etched grid: 'panels' | 'full' | 'off'
+	controlIcons: 'controlIcons', // user — sci-fi icons on the scene controls
+	chatCards: 'chatCards',       // user — chat cards in the device's colors, not on parchment
+	journalDark: 'journalDark',   // user — the Journal's interface in dark leather, not paper
+	calendaria: 'calendaria',     // user — Calendaria in the device's colors, over the 3DS:ATLAS theme
+	carousel: 'carousel',         // user — the turn order as a row of portraits across the top
+	carouselScale: 'carouselScale', // user — how large the carousel is, %
+	carouselLayout: 'carouselLayout', // user — the current turn on the left, or centered
+	sceneBar: 'sceneBar',           // user — the scene bar in place of Foundry's scene list
+	sceneBarStyle: 'sceneBarStyle', // user — a bar of scenes, or just the button that opens them
+	sceneBarCollapsed: 'sceneBarCollapsed', // user, hidden — whether it is collapsed now
+	sceneBarStartCollapsed: 'sceneBarStartCollapsed', // user — collapsed each time Foundry loads
+	sceneBarCombat: 'sceneBarCombat', // user — collapsed while an encounter runs
+	sceneBarHover: 'sceneBarHover', // user — collapsed, it opens under the pointer
+	sceneClick: 'sceneClick',       // user — a click in the Scenes tab: 'view' the scene | 'configure' it
+	projScale: 'projScale',       // user — wrist and EVA projection size, % of the free space
+	journalScale: 'journalScale', // user — the Journal's book size, % of the room it could take
+	sheetTabs: 'sheetTabs', // user — D&D 5e's sheet tabs as a labeled row across the sheet
+	rarityColors: 'rarityColors', // user — D&D 5e: an item named in the color of its rarity, on the projection and the sheets
+	grayUnprepared: 'grayUnprepared', // user — D&D 5e: a character's unprepared spells grayed, on the projection and the sheet
+	headingColor: 'headingColor', // user — the player's own color for the interface's headings
+	fontDisplay: 'fontDisplay',   // user — the player's own font for headings and names
+	fontBody: 'fontBody',         // user — the player's own font for text
+	fontMono: 'fontMono',         // user — the player's own font for numbers and readouts
+	googleFonts: 'googleFonts',   // user — fetch a typed font from Google Fonts when it is not installed
 	worldDevice: 'worldDevice',   // world  — the device a user gets before they pick one
+	carried: 'settingsCarried',   // user, hidden — what the browser kept has been carried into this world
 };
 
 /** Keybinding actions. */

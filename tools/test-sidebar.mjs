@@ -177,7 +177,64 @@ const results = await page.evaluate(async () => {
 		win.remove();
 	}
 
+	/*
+	 * A right-click menu, as Foundry builds it (client/applications/ux/context-menu.mjs) and as
+	 * D&D 5e dresses its own, the one on a character's things. It opens over anything, a system's
+	 * light sheet as often as not, so it is judged over white: nothing shows through it, its
+	 * entries read, and it can be told from the sheet it lies on by its edge and its shadow.
+	 * D&D 5e's stylesheet is loaded here, after everything else, so it colors nothing above.
+	 */
+	const dnd5e = document.head.appendChild(document.createElement('link'));
+	dnd5e.rel = 'stylesheet';
+	dnd5e.href = 'file:///C:/Users/djsco/AppData/Local/FoundryVTT/Data/systems/dnd5e/dnd5e.css';
+	await new Promise((r) => { dnd5e.onload = r; dnd5e.onerror = r; setTimeout(r, 4000); });
+	const entries = `<menu class="context-items"><li class="context-group"><ol>
+		<li class="context-item"><i class="fa-solid fa-pen-to-square fa-fw"></i><span>Edit</span></li>
+		<li class="context-item"><i class="fa-solid fa-copy fa-fw"></i><span>Duplicate</span></li></ol></li>
+		<li class="context-group"><ol><li class="context-item"><i class="fa-solid fa-trash fa-fw"></i><span>Delete</span></li></ol></li></menu>`;
+	const menus = Object.entries({ "Foundry's": 'themed theme-dark', 'on a light sheet': 'themed theme-light', "D&D 5e's": 'dnd5e2 themed theme-light' }).map(([name, cls], i) => {
+		const nav = document.createElement('nav');
+		nav.id = 'context-menu';
+		nav.className = `expand-down ${cls}`;
+		nav.innerHTML = entries;
+		nav.style.cssText = `position:fixed;left:${60 + i * 190}px;top:70px;width:max-content`;
+		document.body.append(nav);
+		return [name, nav];
+	});
+	// what a background comes to over a sheet: its color, and for a color laid over another, both
+	const paints = (el, sheet) => {
+		const layers = css(el, 'backgroundImage').match(/rgba?\([^)]*\)/g) ?? [];
+		return layers.slice(0, 1).reduce((under, top) => over(top, under), over(css(el, 'backgroundColor'), sheet));
+	};
+	for (const [id, dark] of wearing) {
+		const label = dark ? `${id} (dark)` : id;
+		SFH.wear(id);
+		SFH.dark(dark);
+		await wait(250);
+		for (const [name, nav] of menus) {
+			const which = `${label}, ${name}`;
+			const [onWhite, onBlack] = [paints(nav, '#fff'), paints(nav, '#000')];
+			if (!same(onWhite, onBlack)) note('nothing shows through a right-click menu', which, [onWhite, onBlack]);
+			const item = nav.querySelector('.context-item');
+			const reads = Math.min(contrast(css(item.querySelector('span'), 'color'), onWhite), contrast(css(item.querySelector('i'), 'color'), onWhite));
+			if (reads < 4.5) note('its entries and their icons read', which, reads.toFixed(2));
+			const edge = css(nav, 'borderTopColor');
+			// a dark menu is told from a white sheet by itself; a light one only by its edge
+			const apart = Math.max(contrast(onWhite, '#fff'), contrast(edge, '#fff'));
+			if (parseFloat(css(nav, 'borderTopWidth')) < 1 || apart < 3 || contrast(edge, onWhite) < 3) note('it can be told from a white sheet, and its edge from itself', which, [apart.toFixed(2), contrast(edge, onWhite).toFixed(2)]);
+			// a shadow that falls below it, not only a glow around it
+			const falls = [...css(nav, 'boxShadow').matchAll(/(-?[\d.]+)px (-?[\d.]+)px ([\d.]+)px (-?[\d.]+)px/g)].some((m) => Number(m[2]) > 0);
+			if (!falls) note('it casts a shadow', which, css(nav, 'boxShadow'));
+		}
+	}
+	for (const [, nav] of menus) nav.remove();
+	dnd5e.remove();
+
 	const every = (what) => check(`${what}, on every device`, !fails[what], fails[what] ?? '');
+	every('nothing shows through a right-click menu');
+	every('its entries and their icons read');
+	every('it can be told from a white sheet, and its edge from itself');
+	every('it casts a shadow');
 	every('folder names read on the folder row');
 	every("folder names read on a GM's folder color");
 	every("a colored folder's buttons read on it");

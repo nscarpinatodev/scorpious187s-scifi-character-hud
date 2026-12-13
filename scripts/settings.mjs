@@ -7,8 +7,34 @@ import { applySheetMarks } from './interface/sheet-marks.mjs';
  *
  * The device is a per-user choice: two players at the same table can wear different
  * hardware. The world setting only decides what a user gets before they have chosen.
+ *
+ * A player's own choices are kept with their user in the world ("user" settings), so each
+ * world has its own. They used to be kept in the browser ("client" settings), and Foundry keeps
+ * those under the module's name alone: every world played at one Foundry address, in one
+ * browser, shared them, so a device chosen in one game was worn in the other. What the browser
+ * kept is carried over once, world by world (carrySettings).
  */
 export function registerSettings(onDeviceChange, onControlIconsChange, onFontChange, onHeadingColorChange, onCarouselChange, onScenesChange) {
+	const scope = personalScope();
+	carry.clear();
+	// whether this browser's choices have been carried into this world for this user: read first
+	game.settings.register(MOD, S.carried, { scope, config: false, type: Boolean, default: false });
+	let carried = scope !== 'user';
+	try { carried ||= game.settings.get(MOD, S.carried) === true; } catch { /* not readable yet: carry again, which only fills what is missing */ }
+	/**
+	 * Register one of the player's own settings. Until the browser's choices are carried over,
+	 * what the browser kept stands in as the default, so the first load in a world looks as the
+	 * last one did, and it is written to the world once the game is ready.
+	 */
+	const mine = (key, cfg) => {
+		const was = carried ? undefined : kept(key, cfg);
+		if (was !== undefined) {
+			carry.found = true;
+			if (was !== (cfg.default ?? null)) carry.set(key, was);
+		}
+		game.settings.register(MOD, key, { ...cfg, scope, ...(was !== undefined ? { default: was } : {}) });
+	};
+
 	// a look made for one system is offered nowhere else; in a world of that system it is all there is
 	const deviceChoices = Object.fromEntries(Object.values(DEVICES).filter(offered).map((d) => [d.id, d.label]));
 	const choosable = !lockedDevice();
@@ -36,10 +62,9 @@ export function registerSettings(onDeviceChange, onControlIconsChange, onFontCha
 		},
 	});
 
-	game.settings.register(MOD, S.device, {
+	mine(S.device, {
 		name: 'SFH.Settings.Device',
 		hint: 'SFH.Settings.DeviceHint',
-		scope: 'client',
 		config: choosable,
 		type: String,
 		choices: { '': 'SFH.Settings.DeviceWorld', ...deviceChoices },
@@ -47,19 +72,17 @@ export function registerSettings(onDeviceChange, onControlIconsChange, onFontCha
 		onChange: () => onDeviceChange?.(),
 	});
 
-	game.settings.register(MOD, S.sequences, {
+	mine(S.sequences, {
 		name: 'SFH.Settings.Sequences',
 		hint: 'SFH.Settings.SequencesHint',
-		scope: 'client',
 		config: true,
 		type: Boolean,
 		default: true,
 	});
 
-	game.settings.register(MOD, S.deckSize, {
+	mine(S.deckSize, {
 		name: 'SFH.Settings.DeckSize',
 		hint: 'SFH.Settings.DeckSizeHint',
-		scope: 'client',
 		config: true,
 		type: Number,
 		range: { min: 28, max: 60, step: 2 },
@@ -67,10 +90,9 @@ export function registerSettings(onDeviceChange, onControlIconsChange, onFontCha
 		onChange: () => onDeviceChange?.(),
 	});
 
-	game.settings.register(MOD, S.grid, {
+	mine(S.grid, {
 		name: 'SFH.Settings.Grid',
 		hint: 'SFH.Settings.GridHint',
-		scope: 'client',
 		config: true,
 		type: String,
 		choices: { panels: 'SFH.Settings.GridPanels', full: 'SFH.Settings.GridFull', off: 'SFH.Settings.GridOff' },
@@ -79,10 +101,9 @@ export function registerSettings(onDeviceChange, onControlIconsChange, onFontCha
 	});
 
 	// The omni-tool's and TRON's projections always match their plates, so this sizes only the others.
-	game.settings.register(MOD, S.projScale, {
+	mine(S.projScale, {
 		name: 'SFH.Settings.ProjScale',
 		hint: 'SFH.Settings.ProjScaleHint',
-		scope: 'client',
 		config: true,
 		type: Number,
 		range: { min: 35, max: 100, step: 5 },
@@ -92,10 +113,9 @@ export function registerSettings(onDeviceChange, onControlIconsChange, onFontCha
 
 	// The Journal's book is not tied to a plate either; it opens as large as the room allows, which
 	// on a big screen is very large, so how much of that room it takes is the player's to choose.
-	game.settings.register(MOD, S.journalScale, {
+	mine(S.journalScale, {
 		name: 'SFH.Settings.JournalScale',
 		hint: 'SFH.Settings.JournalScaleHint',
-		scope: 'client',
 		config: true,
 		type: Number,
 		range: { min: 40, max: 100, step: 5 },
@@ -103,40 +123,36 @@ export function registerSettings(onDeviceChange, onControlIconsChange, onFontCha
 		onChange: () => onDeviceChange?.(),
 	});
 
-	game.settings.register(MOD, S.controlIcons, {
+	mine(S.controlIcons, {
 		name: 'SFH.Settings.ControlIcons',
 		hint: 'SFH.Settings.ControlIconsHint',
-		scope: 'client',
 		config: true,
 		type: Boolean,
 		default: true,
 		onChange: () => onControlIconsChange?.(),
 	});
 
-	game.settings.register(MOD, S.journalDark, {
+	mine(S.journalDark, {
 		name: 'SFH.Settings.JournalDark',
 		hint: 'SFH.Settings.JournalDarkHint',
-		scope: 'client',
 		config: true,
 		type: Boolean,
 		default: false,
 		onChange: (v) => { document.body.dataset.sfhDark = v ? 'on' : 'off'; },
 	});
 
-	game.settings.register(MOD, S.chatCards, {
+	mine(S.chatCards, {
 		name: 'SFH.Settings.ChatCards',
 		hint: 'SFH.Settings.ChatCardsHint',
-		scope: 'client',
 		config: true,
 		type: Boolean,
 		default: true,
 		onChange: (v) => { document.body.dataset.sfhChat = v ? 'on' : 'off'; },
 	});
 
-	game.settings.register(MOD, S.sheetTabs, {
+	mine(S.sheetTabs, {
 		name: 'SFH.Settings.SheetTabs',
 		hint: 'SFH.Settings.SheetTabsHint',
-		scope: 'client',
 		// the sheet it changes is D&D 5e's
 		config: game.system?.id === 'dnd5e',
 		type: Boolean,
@@ -150,10 +166,9 @@ export function registerSettings(onDeviceChange, onControlIconsChange, onFontCha
 		[S.grayUnprepared, 'SFH.Settings.GrayUnprepared', 'SFH.Settings.GrayUnpreparedHint'],
 	];
 	for (const [key, name, hint] of marks) {
-		game.settings.register(MOD, key, {
+		mine(key, {
 			name,
 			hint,
-			scope: 'client',
 			config: game.system?.id === 'dnd5e',
 			type: Boolean,
 			default: true,
@@ -161,10 +176,9 @@ export function registerSettings(onDeviceChange, onControlIconsChange, onFontCha
 		});
 	}
 
-	game.settings.register(MOD, S.calendaria, {
+	mine(S.calendaria, {
 		name: 'SFH.Settings.Calendaria',
 		hint: 'SFH.Settings.CalendariaHint',
-		scope: 'client',
 		// only worth offering where Calendaria is switched on
 		config: !!game.modules.get('calendaria')?.active,
 		type: Boolean,
@@ -172,20 +186,18 @@ export function registerSettings(onDeviceChange, onControlIconsChange, onFontCha
 		onChange: (v) => { document.body.dataset.sfhCalendaria = v ? 'on' : 'off'; },
 	});
 
-	game.settings.register(MOD, S.sceneBar, {
+	mine(S.sceneBar, {
 		name: 'SFH.Settings.SceneBar',
 		hint: 'SFH.Settings.SceneBarHint',
-		scope: 'client',
 		config: true,
 		type: Boolean,
 		default: true,
 		onChange: () => onScenesChange?.(),
 	});
 
-	game.settings.register(MOD, S.sceneBarStyle, {
+	mine(S.sceneBarStyle, {
 		name: 'SFH.Settings.SceneBarStyle',
 		hint: 'SFH.Settings.SceneBarStyleHint',
-		scope: 'client',
 		config: true,
 		type: String,
 		choices: { bar: 'SFH.Settings.SceneBarStyleBar', button: 'SFH.Settings.SceneBarStyleButton' },
@@ -193,39 +205,35 @@ export function registerSettings(onDeviceChange, onControlIconsChange, onFontCha
 		onChange: () => onScenesChange?.(),
 	});
 
-	game.settings.register(MOD, S.sceneBarStartCollapsed, {
+	mine(S.sceneBarStartCollapsed, {
 		name: 'SFH.Settings.SceneBarStartCollapsed',
 		hint: 'SFH.Settings.SceneBarStartCollapsedHint',
-		scope: 'client',
 		config: true,
 		type: Boolean,
 		default: false,
 	});
 
-	game.settings.register(MOD, S.sceneBarCombat, {
+	mine(S.sceneBarCombat, {
 		name: 'SFH.Settings.SceneBarCombat',
 		hint: 'SFH.Settings.SceneBarCombatHint',
-		scope: 'client',
 		config: true,
 		type: Boolean,
 		default: false,
 		onChange: () => onScenesChange?.(),
 	});
 
-	game.settings.register(MOD, S.sceneBarHover, {
+	mine(S.sceneBarHover, {
 		name: 'SFH.Settings.SceneBarHover',
 		hint: 'SFH.Settings.SceneBarHoverHint',
-		scope: 'client',
 		config: true,
 		type: Boolean,
 		default: true,
 	});
 
 	// what a click on a scene in the sidebar's Scenes tab does; Shift+click does the other
-	game.settings.register(MOD, S.sceneClick, {
+	mine(S.sceneClick, {
 		name: 'SFH.Settings.SceneClick',
 		hint: 'SFH.Settings.SceneClickHint',
-		scope: 'client',
 		config: true,
 		type: String,
 		choices: { view: 'SFH.Settings.SceneClickView', configure: 'SFH.Settings.SceneClickConfigure' },
@@ -233,27 +241,24 @@ export function registerSettings(onDeviceChange, onControlIconsChange, onFontCha
 	});
 
 	// whether it is collapsed now, kept between sessions
-	game.settings.register(MOD, S.sceneBarCollapsed, {
-		scope: 'client',
+	mine(S.sceneBarCollapsed, {
 		config: false,
 		type: Boolean,
 		default: false,
 	});
 
-	game.settings.register(MOD, S.carousel, {
+	mine(S.carousel, {
 		name: 'SFH.Settings.Carousel',
 		hint: 'SFH.Settings.CarouselHint',
-		scope: 'client',
 		config: true,
 		type: Boolean,
 		default: false,
 		onChange: () => onCarouselChange?.(),
 	});
 
-	game.settings.register(MOD, S.carouselLayout, {
+	mine(S.carouselLayout, {
 		name: 'SFH.Settings.CarouselLayout',
 		hint: 'SFH.Settings.CarouselLayoutHint',
-		scope: 'client',
 		config: true,
 		type: String,
 		choices: { left: 'SFH.Settings.CarouselLayoutLeft', center: 'SFH.Settings.CarouselLayoutCenter' },
@@ -261,10 +266,9 @@ export function registerSettings(onDeviceChange, onControlIconsChange, onFontCha
 		onChange: () => onCarouselChange?.(),
 	});
 
-	game.settings.register(MOD, S.carouselScale, {
+	mine(S.carouselScale, {
 		name: 'SFH.Settings.CarouselScale',
 		hint: 'SFH.Settings.CarouselScaleHint',
-		scope: 'client',
 		config: true,
 		type: Number,
 		range: { min: 50, max: 200, step: 10 },
@@ -273,10 +277,9 @@ export function registerSettings(onDeviceChange, onControlIconsChange, onFontCha
 	});
 
 	// empty keeps the device's main color, whichever device that is
-	game.settings.register(MOD, S.headingColor, {
+	mine(S.headingColor, {
 		name: 'SFH.Settings.HeadingColor',
 		hint: 'SFH.Settings.HeadingColorHint',
-		scope: 'client',
 		config: true,
 		type: new foundry.data.fields.ColorField({ nullable: true, initial: null }),
 		onChange: () => onHeadingColorChange?.(),
@@ -289,10 +292,9 @@ export function registerSettings(onDeviceChange, onControlIconsChange, onFontCha
 		[S.fontMono, 'SFH.Settings.FontMono', 'SFH.Settings.FontMonoHint'],
 	];
 	for (const [key, name, hint] of fonts) {
-		game.settings.register(MOD, key, {
+		mine(key, {
 			name,
 			hint,
-			scope: 'client',
 			config: true,
 			type: String,
 			default: '',
@@ -300,15 +302,80 @@ export function registerSettings(onDeviceChange, onControlIconsChange, onFontCha
 		});
 	}
 
-	game.settings.register(MOD, S.googleFonts, {
+	mine(S.googleFonts, {
 		name: 'SFH.Settings.GoogleFonts',
 		hint: 'SFH.Settings.GoogleFontsHint',
-		scope: 'client',
 		config: true,
 		type: Boolean,
 		default: true,
 		onChange: () => onFontChange?.(),
 	});
+}
+
+/**
+ * Where a player's own choices are kept: with their user in the world, where Foundry can (13 and
+ * later); in the browser where it cannot.
+ */
+function personalScope() {
+	return Object.values(globalThis.CONST?.SETTING_SCOPES ?? {}).includes('user') ? 'user' : 'client';
+}
+
+/** What is waiting to be carried over: setting key to the value the browser kept. */
+const carry = Object.assign(new Map(), { found: false });
+
+/**
+ * What this browser kept for a setting while the settings were the browser's, or undefined:
+ * nothing kept, or something the setting could no longer take.
+ */
+function kept(key, cfg) {
+	try {
+		const raw = globalThis.localStorage?.getItem(`${MOD}.${key}`);
+		if (raw === null || raw === undefined) return undefined;
+		const value = JSON.parse(raw);
+		if (cfg.type === Boolean) return typeof value === 'boolean' ? value : undefined;
+		if (cfg.type === Number) {
+			if (typeof value !== 'number' || !Number.isFinite(value)) return undefined;
+			return cfg.range && (value < cfg.range.min || value > cfg.range.max) ? undefined : value;
+		}
+		if (cfg.type === String) {
+			if (typeof value !== 'string') return undefined;
+			return cfg.choices && !(value in cfg.choices) ? undefined : value;
+		}
+		// a color, or none
+		return value === null || (typeof value === 'string' && /^#[0-9a-f]{6}$/i.test(value)) ? value : undefined;
+	} catch {
+		return undefined;
+	}
+}
+
+/**
+ * Carry what the browser kept into this world, for this user: once, when the game is ready,
+ * which is the first moment Foundry lets a player's setting be written. Only what differs from
+ * the setting's own default is written, and nothing the player has already chosen in this world
+ * is written over. The browser's copy is left where it is: the other worlds at this address
+ * have still to carry it.
+ */
+export async function carrySettings() {
+	if (!carry.found) return;
+	let failed = false;
+	for (const [key, value] of carry) {
+		try {
+			const stored = game.settings.get(MOD, key, { document: true });
+			if (stored && typeof stored === 'object' && stored._id) continue;
+			await game.settings.set(MOD, key, value);
+		} catch (err) {
+			failed = true;
+			console.warn(`${MOD} | could not carry the browser's "${key}" setting into this world`, err);
+		}
+	}
+	carry.clear();
+	carry.found = false;
+	if (failed) return;
+	try {
+		await game.settings.set(MOD, S.carried, true);
+	} catch (err) {
+		console.warn(`${MOD} | could not note that the browser's settings were carried over`, err);
+	}
 }
 
 /** Whether a device or look can be worn in this world: one made for a system only in that system. */

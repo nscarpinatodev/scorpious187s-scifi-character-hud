@@ -152,6 +152,44 @@ const results = await page.evaluate(async () => {
 		check('PF2e: the label is under the portrait and the name, not beside the portrait', t.top >= Math.max(img.bottom, name.bottom) - 0.5, [Math.round(t.top), Math.round(img.bottom), Math.round(name.bottom)]);
 		check('PF2e: on one line, from the header\'s left edge', t.height < 24 && Math.abs(t.left - box(li.querySelector('.message-header')).left) < 1, [Math.round(t.height), Math.round(t.left)]);
 		check('PF2e: and over the message, not on it', t.bottom <= content.top + 0.5, [Math.round(t.bottom), Math.round(content.top)]);
+
+		/* ---- a label longer than the card is wide: it wraps, in the card ---- */
+		people.darth = { id: 'darth', name: 'Darth', isGM: false };
+		people.mcp = { id: 'mcp', name: 'Master Control Program', isGM: false };
+		people.run = { id: 'run', name: 'MasterControlProgramOfTheWholeGrid', isGM: false };
+		const long = (to, html) => {
+			const card = document.createElement('li');
+			card.className = 'chat-message message flexcol whisper';
+			card.style.cssText = 'width:270px;list-style:none;overflow:hidden';
+			card.innerHTML = html;
+			log.append(card);
+			markMessage(msg('darth', [to]), card);
+			const [label, header, body] = [card.querySelector('.sfh-mode'), card.querySelector('.message-header'), card.querySelector('.message-content')];
+			return {
+				text: label.textContent.trim(),
+				inside: box(label).right <= box(header).right + 0.5 && header.scrollWidth <= header.clientWidth + 1,
+				lines: Math.round(box(label).height / parseFloat(getComputedStyle(label).lineHeight)),
+				clear: box(label).bottom <= box(body).top + 0.5,
+				at: [Math.round(box(label).right), Math.round(box(header).right), header.scrollWidth, header.clientWidth, Math.round(box(label).height)],
+			};
+		};
+		const grid = `<header class="message-header with-image"><div class="portrait token-image"><img src="" width="36" height="36" alt=""></div>
+			<h4 class="message-sender">SERPH-07 (Seraph)</h4><span class="user">Darth</span>
+			<span class="message-metadata"><time class="message-timestamp">17s ago</time></span><span class="whisper-to">To: Master Control Program</span></header>
+			<div class="message-content">Character created.</div>`;
+		const row = `<header class="message-header flexrow"><h4 class="message-sender">Darth</h4><span class="message-metadata"><time>now</time></span>
+			<span class="whisper-to">To: Master Control Program</span></header><div class="message-content">Character created.</div>`;
+		let wide = long('mcp', grid);
+		check('PF2e: a long label says it all', wide.text === 'Whisper from Darth to Master Control Program', wide.text);
+		check('PF2e: a label longer than the card stays in the card', wide.inside, wide.at);
+		check('PF2e: on a second line', wide.lines >= 2, wide.at);
+		check('PF2e: and still over the message', wide.clear, wide.at);
+		wide = long('run', grid);
+		check('PF2e: a name with no spaces to break at stays in the card too', wide.inside && wide.clear, wide.at);
+		wide = long('mcp', row);
+		check("in Foundry's own header, a long label stays in the card", wide.inside && wide.lines >= 2 && wide.clear, wide.at);
+		wide = long('run', row);
+		check('and a name with no spaces', wide.inside && wide.clear, wide.at);
 		log.remove();
 
 		/* ---- PF2e's Undo on a damage-taken card: the system paints it a light tan of its own ---- */

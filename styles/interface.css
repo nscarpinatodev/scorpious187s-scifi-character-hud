@@ -367,17 +367,28 @@ body[data-sfh-device] .compendium-sidebar .compendium:hover .compendium-name i {
 	color: var(--sfh-hot);
 }
 
-/* menus and tooltips */
+/*
+ * Menus and tooltips. A right-click menu opens over anything: a sidebar, the canvas, a system's
+ * sheet, a list of a character's things. The device's panel color is a glass, a little see-through,
+ * so whatever the menu opened over showed through it, lettering and all; and on the devices whose
+ * panels are light (the Journal's paper, the Crystal core's glass) a pale menu on a pale sheet was
+ * hard to find at all. So a menu is not a glass: its panel color is laid over the device's own
+ * ground, which nothing shows through; it is edged in the device's lit color, the one that reads
+ * on its panels; and it casts a shadow, which sets it off from a light sheet as the glow does
+ * from a dark one.
+ */
 body[data-sfh-device] #context-menu {
-	background: var(--sfh-panel);
-	border: 1px solid var(--sfh-line);
+	background: linear-gradient(var(--sfh-panel), var(--sfh-panel)), rgb(var(--sfh-bg-rgb));
+	border: 1px solid var(--sfh-hot);
 	border-radius: var(--sfh-radius);
-	box-shadow: 0 0 16px color-mix(in srgb, var(--sfh-glow) 50%, transparent);
+	box-shadow: 0 0 16px color-mix(in srgb, var(--sfh-glow) 50%, transparent), 0 8px 22px rgb(0 0 0 / 50%);
 	color: var(--sfh-text);
 }
 
+/* the entry under the pointer: its ground, and a bar of the lit color, where the ground alone is faint */
 body[data-sfh-device] #context-menu li.context-item:hover {
 	background: var(--sfh-hover);
+	box-shadow: inset 3px 0 0 var(--sfh-hot);
 	color: var(--sfh-bright);
 }
 
@@ -728,8 +739,15 @@ body[data-sfh-device][data-sfh-chat="on"] :is(.chat-log, #chat-notifications, .c
 	gap: 5px;
 	margin: 2px 0;
 	padding: 1px 7px;
-	width: max-content;
+	/*
+	 * As wide as what it says, and no wider than the card: a long one goes on to a second line.
+	 * Not max-content: a width that is the whole label is the least the label can be, and in
+	 * PF2e's header, a grid, that widened the header itself, past the card's edge.
+	 */
+	width: fit-content;
+	min-width: 0;
 	max-width: 100%;
+	overflow-wrap: anywhere;
 	border: 1px solid var(--sfh-whisper);
 	border-radius: 3px;
 	background: color-mix(in srgb, var(--sfh-whisper) 22%, transparent);

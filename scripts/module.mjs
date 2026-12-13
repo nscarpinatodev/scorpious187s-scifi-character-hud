@@ -1,5 +1,5 @@
 import { MOD, S, EL, KEYS, seqMs } from './constants.mjs';
-import { registerSettings, currentDevice, currentChoice } from './settings.mjs';
+import { registerSettings, carrySettings, currentDevice, currentChoice } from './settings.mjs';
 import { DeviceChrome } from './device/chrome.mjs';
 import { Projection } from './projection/projection.mjs';
 import { getAdapter } from './adapters/index.mjs';
@@ -112,6 +112,8 @@ Hooks.once('init', () => {
 
 Hooks.once('ready', () => {
 	ensureStyles();
+	// what the browser kept of the player's settings, into this world: each world has its own now
+	carrySettings();
 	applySheetTabs();
 	applySheetMarks();
 	game.socket?.on(`module.${MOD}`, (data) => {

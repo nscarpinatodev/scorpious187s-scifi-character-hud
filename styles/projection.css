@@ -326,8 +326,8 @@
 #sfh-projection .sfh-hp .hp-a{grid-area:a}
 #sfh-projection .sfh-temp .sfh-in{width:3.4em}
 #sfh-projection .sfh-hp .hp-t .sfh-in{height:20px}
-#sfh-projection .sfh-menu{position:absolute;left:8px;right:8px;top:8px;z-index:12;display:flex;flex-direction:column;gap:6px;padding:10px;background:linear-gradient(var(--pnl),var(--pnl)),#0a0b0e;border:1px solid var(--hot);border-radius:calc(var(--r)*.6);box-shadow:0 0 22px var(--glow)}
-#sfh-projection .sfh-menu label{display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:12px;color:var(--dim)}
+#sfh-projection .sfh-menu{position:absolute;left:8px;right:8px;top:8px;z-index:12;display:flex;flex-direction:column;gap:6px;padding:10px;background:linear-gradient(var(--pnl),var(--pnl)),#0a0b0e;border:1px solid var(--hot);border-radius:calc(var(--r)*.6);box-shadow:0 0 22px var(--glow),0 12px 30px rgba(0,0,0,.6)}
+#sfh-projection .sfh-menu label{display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:12px;color:var(--text)}
 #sfh-projection .sfh-menu .sfh-in{width:5em;flex:none}
 /* immunities, weaknesses and resistances: a line of words, not a number */
 #sfh-projection .sfh-iwr{align-items:flex-start;text-align:left}
@@ -535,7 +535,7 @@ body[data-sfh-grid="panels"] #sfh-projection .sfh-stage[data-device="omni"] :is(
 #sfh-projection .sfh-stage[data-device="journal"] .sfh-in-hp{background:transparent;text-shadow:none;font-size:40px;font-weight:600}
 #sfh-projection .sfh-stage[data-device="journal"] .sel{background:rgba(255,250,235,.55);color:var(--text)}
 #sfh-projection .sfh-stage[data-device="journal"] :is(.sel,.rk-sel) option, #sfh-projection .sfh-stage[data-device="journal"] .sel:is(.give,.carry) option, #sfh-projection .sfh-stage[data-device="journal"] .sfh-ammo .sel option{background:#f6eedb;color:#2b2118}
-#sfh-projection .sfh-stage[data-device="journal"] .sfh-menu{background:#f6eedb;box-shadow:2px 6px 14px rgba(40,26,10,.3)}
+#sfh-projection .sfh-stage[data-device="journal"] .sfh-menu{background:#fffaf0;box-shadow:0 0 0 3px color-mix(in srgb,var(--hot) 22%,transparent),0 12px 28px rgba(40,26,10,.55)}
 #sfh-projection .sfh-stage[data-device="journal"] .li{background:none}
 #sfh-projection .sfh-stage[data-device="journal"] .li .nm{font-weight:600}
 #sfh-projection .sfh-stage[data-device="journal"] .sec{font-family:var(--display);font-weight:400;font-size:15px;letter-spacing:.03em;text-transform:none;color:var(--hot)}

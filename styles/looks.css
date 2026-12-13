@@ -454,6 +454,13 @@ body[data-sfh-device][data-sfh-look="comm"] {
 }
 #sfh-projection .sfh-stage[data-device][data-look="crystal"] .pnl::before { content: '◇ ◇'; color: #4fd8ff; text-shadow: 0 0 6px rgba(79, 216, 255, .8); }
 #sfh-projection .sfh-stage[data-device][data-look="crystal"] .pnl::after { background: radial-gradient(1.5px 1.5px at 20% 80%, #4fd8ff, transparent), radial-gradient(1px 1px at 60% 70%, #9a8cff, transparent), radial-gradient(1.5px 1.5px at 85% 90%, #4fd8ff, transparent); background-size: 100% 200px; opacity: .7; }
+/*
+ * A field that is being typed in went dark, as it does on the dark devices, under the Crystal
+ * core's navy ink; and a right-click editor, the glass laid over a dark ground, was a gray slab.
+ * Both are the glass at its palest, with a shadow to set the editor off from the panels.
+ */
+#sfh-projection .sfh-stage[data-device][data-look="crystal"] .sfh-in:focus { background: #ffffff; }
+#sfh-projection .sfh-stage[data-device][data-look="crystal"] .sfh-menu { background: #f4fafd; box-shadow: 0 0 0 3px rgba(79, 216, 255, .3), 0 12px 28px rgba(0, 20, 40, .5); }
 #sfh-projection .sfh-stage[data-device][data-look="crystal"] :is(.lbl, .proj-t) { color: var(--hot); text-shadow: none; }
 #sfh-projection .sfh-stage[data-device][data-look="crystal"] .cell .lbl { color: var(--dim); }
 #sfh-projection .sfh-stage[data-device][data-look="crystal"] .big { text-shadow: 0 0 10px rgba(79, 216, 255, .5); }

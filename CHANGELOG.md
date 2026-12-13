@@ -12,6 +12,32 @@
   arrow in the device's light lettering: light on light, on every device but the Journal and
   the other pages. It is now drawn as the device's other buttons are, and lights up under the
   pointer.
+- **PF2e and SF2e: a long whisper label wraps instead of running off the card.** The label
+  that says who a private message is between, such as "Whisper from Darth to Master Control
+  Program", was made as wide as its whole text. In the systems' header with a portrait that
+  widened the header itself, so the label ran past the card's edge and was cut off there. It
+  is now as wide as what it says and no wider than the card, and a long one goes on to a
+  second line. A name with no spaces in it breaks where it must.
+- **Your settings are your own in each world.** The HUD's personal settings (your device, the
+  sizes, the fonts, the scene bar, the carousel and the rest) were kept in the browser, and
+  Foundry keeps those under the module's name alone: every world played at one Foundry
+  address, in one browser, shared them, so a device chosen in one game was worn in the other.
+  They are now kept with your user in the world, so each world has its own, and they follow
+  you to another browser or computer. What the browser kept is carried into each world the
+  first time you load it, so nothing has to be set again; from then on a change in one world
+  stays in that world. The world's default device is the GM's setting, as before.
+- **Right-click menus can be seen on a light sheet.** A right-click menu, such as the one on
+  an item in a D&D 5e character sheet, was drawn on the device's panel color, which is a
+  little see-through: the sheet's lettering showed through it, and on the devices with light
+  panels (the Journal, the Grove, the Crystal core) a pale menu on a pale sheet was hard to
+  find. A menu is now solid, edged in the device's lit color and casts a shadow, and the
+  entry under the pointer is marked with a bar of that color.
+- **The projection's right-click editors stand out from the page.** The editor for hit
+  points, experience, hero points or one of the character's things was the same paper as the
+  Journal's page, and on the Crystal core a gray slab whose field went dark under dark
+  lettering as soon as it was typed in. It is a lighter slip on the Journal and the Grove
+  and pale glass on the Crystal core, its labels are in the device's text color, and it
+  casts a shadow on every device.
 
 ## 1.8.1 — 2026-11-27
 
