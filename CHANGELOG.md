@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 1.9.0 — 2026-12-14
 
 - **Outgunned.** The HUD now works in a world of the Outgunned system (14.5, on Foundry 14).
   The projection has the Hero Sheet in six tabs: Skills, Feats, You Look, Gear, Rides and Hero.

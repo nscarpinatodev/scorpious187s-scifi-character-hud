@@ -47,7 +47,16 @@ browser kept carried over once; right-click menus solid, edged and shadowed; the
 projection's right-click editors set off from the page; a long whisper label that wraps in
 PF2e's header; a loop button that dims when looping is off; and PF2e's Undo button drawn as
 the device's. The settings and a sidebar menu were seen in Foundry as a player, in PF2e
-8.7.1; the rest on the harnesses. Not run on Foundry 13.
+8.7.1; the rest on the harnesses. Not run on Foundry 13. Then 1.9.0 on 2026-12-14: the
+Outgunned system (14.5, Foundry 14 only), with the Hero Sheet in six tabs and the system's own
+rolls read into the latest-roll strip; a new device, the High-rise, under a new category,
+Action, which a world of Outgunned starts on; and three fixes: a player's change of settings
+no longer redraws everyone's screen, the wheel between two controls no longer zooms the map,
+and links in chat can be read. Outgunned and the High-rise were seen in Foundry 14.371 as the
+GM, on a Hero made for the test; the three fixes on the harnesses. Not run as a player in
+Outgunned, and not on Foundry 13. Mock-ups of two more layouts (Vault, Newscast) and three
+looks (Case file, Enforcer visor, Corporate mainframe) are in design/ and tools/mockup-80s.mjs,
+not built.
 
 Everything built so far has been seen in Foundry and is good: the looks, fantasy and sci-fi, with
 their own openings; the Journal's satchel, its clutter and flap, and its interface in the dark;
