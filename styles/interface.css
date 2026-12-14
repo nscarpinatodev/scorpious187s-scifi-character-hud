@@ -720,6 +720,20 @@ body[data-sfh-device][data-sfh-chat="on"] :is(.chat-log, #chat-notifications, .c
 	--color-dark-2: var(--sfh-text);
 	--color-dark-3: var(--sfh-dim);
 	--color-dark-4: var(--sfh-dim);
+	/*
+	 * A link to an item or an effect, an inline roll, and the box that asks for a check are
+	 * drawn by Foundry and the systems as a light box with that theme's dark text in it. The
+	 * text has just been made the device's, which on a dark device is light: light on light.
+	 * The box is the device's too, and the tints of a secret or a private roll are mixed into it.
+	 */
+	--content-link-background: var(--sfh-cell);
+	--content-link-border-color: var(--sfh-line);
+	--content-link-icon-color: var(--sfh-hot);
+	--content-link-text-color: var(--sfh-bright);
+	--color-blind-roll-background: color-mix(in srgb, var(--sfh-blind) 24%, var(--sfh-cell));
+	--color-blind-roll-border: var(--sfh-blind);
+	--color-whisper-roll-background: color-mix(in srgb, var(--sfh-whisper) 24%, var(--sfh-cell));
+	--color-whisper-roll-border: var(--sfh-whisper);
 }
 
 /*
@@ -1033,7 +1047,7 @@ body[data-sfh-device][data-sfh-chat="on"] .chat-message .D35E.chat-card :is(.dic
 	background: var(--sfh-cell);
 }
 
-body[data-sfh-device][data-sfh-chat="on"] .chat-message a:not(.content-link, .inline-roll) {
+body[data-sfh-device][data-sfh-chat="on"] .chat-message a:not(.content-link, .inline-roll, .inline-check, .effect-area) {
 	color: var(--sfh-hot);
 }
 

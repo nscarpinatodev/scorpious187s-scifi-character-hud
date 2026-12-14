@@ -7,7 +7,9 @@
  * Foundry's settings are stood in for here as client/helpers/client-settings.mjs keeps them: a
  * "client" setting in the browser's localStorage under "module.key", a "world" or "user" one as
  * a document in the world, a "user" one with the user's id, which can only be written once the
- * game is ready.
+ * game is ready. And as client/documents/setting.mjs tells of a change: when a document is made
+ * or changed, every client at the table runs the setting's onChange with the new value, whoever
+ * the setting belongs to. A player's change must not reach the others' screens through that.
  */
 import { createRequire } from 'module';
 import { fileURLToPath } from 'url';
@@ -39,16 +41,42 @@ const results = await page.evaluate(async () => {
 	globalThis.CONST = { SETTING_SCOPES: SCOPES };
 	const real = game.settings;
 
+	// what a setting's onChange can do to the page itself, which every client here shares
+	const marks = { grid: 'data-sfh-grid', dark: 'data-sfh-dark', chat: 'data-sfh-chat', calendaria: 'data-sfh-calendaria' };
+	const page = Object.fromEntries(Object.values(marks).map((attr) => [attr, document.body.getAttribute(attr)]));
+
 	/** A world's settings, as Foundry keeps them, for whoever is signed in to it. */
 	const world = (docs = []) => {
+		const clients = [];
+		const find = (id, user) => docs.find((d) => d.key === id && d.user === user);
+		/** Tell every client at the table of a document made or changed, as Foundry does. */
+		const tell = (id, value, userId, back) => {
+			for (const client of clients) {
+				if (!client.ready) continue;
+				game.settings = client;
+				for (const attr of Object.values(marks)) document.body.setAttribute(attr, 'untouched');
+				client.settings.get(id)?.onChange?.(value, {}, userId);
+				client.told.push(Object.fromEntries(Object.entries(marks).map(([k, attr]) => [k, document.body.getAttribute(attr)])));
+			}
+			game.settings = back;
+		};
+		/** A GM changes a setting of someone else's. */
+		const setFor = (user, key, value) => {
+			const id = `${MOD}.${key}`;
+			const doc = find(id, user);
+			if (doc) doc.value = value;
+			else docs.push({ _id: `s${docs.length + 1}`, key: id, user, value });
+			tell(id, value, 'gm', game.settings);
+		};
 		const signIn = (userId, { failOn = null } = {}) => {
 			const settings = new Map();
-			const find = (id, user) => docs.find((d) => d.key === id && d.user === user);
 			const api = {
 				settings,
 				docs,
 				ready: false,
 				written: [],
+				told: [],
+				userId,
 				register(namespace, key, data) {
 					data.key = key;
 					data.namespace = namespace;
@@ -75,6 +103,7 @@ const results = await page.evaluate(async () => {
 					if (!setting) throw new Error(`"${namespace}.${key}" is not a registered game setting`);
 					if (setting.scope === SCOPES.CLIENT) {
 						localStorage.setItem(setting.id, JSON.stringify(value));
+						setting.onChange?.(value, {});
 					} else {
 						if (!api.ready) throw new Error('You may not set a World-level Setting before the Game is ready.');
 						if (key === failOn) throw new Error('the server said no');
@@ -84,6 +113,7 @@ const results = await page.evaluate(async () => {
 						if (doc) doc.value = value;
 						else docs.push({ _id: `s${docs.length + 1}`, key: setting.id, user, value });
 						api.written.push(key);
+						tell(setting.id, value, userId, game.settings);
 					}
 					return value;
 				},
@@ -91,17 +121,28 @@ const results = await page.evaluate(async () => {
 			};
 			return api;
 		};
-		return { docs, signIn };
+		return { docs, clients, signIn, setFor };
 	};
-	/** Load a world as Foundry does: the settings are registered, then the game is ready. */
-	const load = async (w, userId, options) => {
+	/**
+	 * Load a world as Foundry does: the settings are registered, then the game is ready. Each
+	 * browser at the table has its own copy of the module, so a second player at once is given
+	 * a second copy; loading again with a copy is that browser reloading.
+	 */
+	const main = { registerSettings, carrySettings };
+	const seats = new Map();
+	const load = async (w, userId, { mod = main, calls = {}, ...options } = {}) => {
+		const was = seats.get(mod);
+		if (was) was.w.clients.splice(was.w.clients.indexOf(was.api), 1);
 		const api = w.signIn(userId, options);
+		w.clients.push(api);
+		seats.set(mod, { w, api });
 		game.settings = api;
-		registerSettings();
+		mod.registerSettings(() => { calls.device = (calls.device ?? 0) + 1; });
 		const before = Object.fromEntries([S.device, S.deckSize, S.sequences, S.grid, S.chatCards].map((k) => [k, api.get(MOD, k)]));
 		api.ready = true;
-		await carrySettings();
-		return { api, before, get: (k) => api.get(MOD, k), set: (k, v) => api.set(MOD, k, v) };
+		await mod.carrySettings();
+		const told = () => api.told.at(-1) ?? {};
+		return { api, before, calls, told, get: (k) => api.get(MOD, k), set: (k, v) => { game.settings = api; return api.set(MOD, k, v); } };
 	};
 	const keep = (key, value) => localStorage.setItem(`${MOD}.${key}`, JSON.stringify(value));
 	const forget = () => Object.keys(localStorage).filter((k) => k.startsWith(`${MOD}.`)).forEach((k) => localStorage.removeItem(k));
@@ -172,6 +213,37 @@ const results = await page.evaluate(async () => {
 		const d = await load(worldD, 'ann');
 		check('a browser that kept nothing writes nothing', worldD.docs.length === 0 && d.get(S.device) === '' && d.get(S.deckSize) === 40, worldD.docs);
 
+		/* ---- two players at the table at once: one's change is not the other's ---- */
+		const second = await import('../scripts/settings.mjs?browser=2');
+		const table = world();
+		const p1 = await load(table, 'ann');
+		const p2 = await load(table, 'bo', { mod: second });
+		p1.calls.device = p2.calls.device = 0;
+		await p1.set(S.grid, 'off');
+		check('a player who changes a setting sees it change', p1.told().grid === 'off' && p1.get(S.grid) === 'off', p1.told());
+		check('and nobody else does', Object.values(p2.told()).every((v) => v === 'untouched') && p2.get(S.grid) === 'panels', [p2.told(), p2.get(S.grid)]);
+		await p2.set(S.journalDark, true);
+		await p2.set(S.chatCards, false);
+		check('the other way round', p2.told().chat === 'off' && Object.values(p1.told()).every((v) => v === 'untouched') && p1.get(S.journalDark) === false && p1.get(S.chatCards) === true, [p2.told(), p1.told()]);
+		await p1.set(S.device, 'tron');
+		await p1.set(S.deckSize, 52);
+		check("a change of device redraws the player's own screen", p1.calls.device === 2, p1.calls.device);
+		check("and not the others'", p2.calls.device === 0 && p2.get(S.device) === '' && p2.get(S.deckSize) === 40, [p2.calls.device, p2.get(S.device), p2.get(S.deckSize)]);
+		await p2.set(S.grid, 'full');
+		check("after someone else's change, a player's own is still taken", p2.told().grid === 'full' && p1.get(S.grid) === 'off', [p2.told(), p1.get(S.grid)]);
+		await p1.set(S.grid, 'panels');
+		check('back to the default is a change too', p1.told().grid === 'panels', p1.told());
+		table.setFor('bo', S.chatCards, true);
+		check("a setting of a player's that the GM changes reaches that player, and only them", p2.told().chat === 'on' && Object.values(p1.told()).every((v) => v === 'untouched'), [p2.told(), p1.told()]);
+		check('what is applied is the player own value, not the one handed over', (() => {
+			// Foundry hands every client the changed value: here, a value that is not this player's
+			game.settings = p2.api;
+			document.body.setAttribute(marks.grid, 'untouched');
+			p2.api.settings.get(`${MOD}.${S.grid}`).onChange('off', {}, 'ann');
+			return document.body.getAttribute(marks.grid) === 'untouched';
+		})());
+		table.clients.length = 0;
+
 		/* ---- a write the server refuses ---- */
 		keep(S.device, 'tron');
 		keep(S.deckSize, 48);
@@ -195,6 +267,7 @@ const results = await page.evaluate(async () => {
 	} finally {
 		forget();
 		game.settings = real;
+		for (const [attr, value] of Object.entries(page)) value === null ? document.body.removeAttribute(attr) : document.body.setAttribute(attr, value);
 		delete globalThis.CONST;
 	}
 	return out;

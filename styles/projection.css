@@ -718,3 +718,32 @@ body[data-sfh-grid="panels"] #sfh-projection .sfh-stage[data-device="omni"] :is(
 #sfh-projection .card{display:flex;flex-direction:column;align-items:stretch;gap:6px;padding:8px;text-align:left;min-height:0}
 #sfh-projection .card .sw{height:54px;border-radius:4px}
 #sfh-projection .card small{font-size:12px;color:var(--dim)}
+/* Outgunned: a Hero stands on Grit (boxes filled in as it is lost: the dashed one is the Bad box, the last the Hot box),
+   and rolls an Attribute and one of the Skills under it together */
+#sfh-projection .og-vitals .trk-h{gap:2px 8px}
+#sfh-projection .og-left{font-size:12px;color:var(--bright)}
+#sfh-projection .cell.trk .segs:has(>.og-grit){gap:2px;padding:0}
+#sfh-projection .seg.og-grit{flex:1 1 0;min-width:0}
+#sfh-projection .seg.og-grit.badbox{border-color:var(--bad);border-style:dashed}
+#sfh-projection .seg.og-grit.hot{border-color:var(--acc);border-width:2px}
+#sfh-projection .seg.og-grit.badbox.on{background:var(--bad);border-style:solid;box-shadow:0 0 8px var(--bad)}
+#sfh-projection .seg.og-grit.hot.on{background:var(--acc);box-shadow:0 0 8px var(--acc)}
+#sfh-projection .chip.og-broken{border-color:var(--bad);color:var(--bad)}
+#sfh-projection .chip.og-cost{color:var(--acc);border-color:var(--acc)}
+#sfh-projection .og-atts{display:grid;grid-template-columns:repeat(auto-fit,minmax(186px,1fr));gap:10px;margin-top:6px}
+#sfh-projection .og-att{display:flex;flex-direction:column;gap:4px;min-width:0;padding:8px;border:1px solid var(--line2);background:var(--pnl2);border-radius:calc(var(--r)*.6)}
+#sfh-projection .og-att.hurt{border-color:var(--bad)}
+#sfh-projection .og-att-h{display:flex;align-items:center;gap:6px;padding:0 2px 4px;border-bottom:1px solid var(--line2);font-family:var(--display);font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:var(--bright)}
+#sfh-projection .og-att.hurt .og-att-h{color:var(--bad)}
+#sfh-projection .og-att-h .n, #sfh-projection .og-skill .n{flex:1 1 auto;min-width:0;text-align:left;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#sfh-projection .og-pips{flex:none;font-size:11px;letter-spacing:.08em;color:var(--hot)}
+#sfh-projection .b.og-skill{display:flex;align-items:center;justify-content:flex-start;gap:6px;width:100%;min-height:32px;padding:3px 8px;text-transform:none}
+#sfh-projection .og-skill .d{flex:none;min-width:1.4em;text-align:right;font-family:var(--mono);font-weight:700;color:var(--bright)}
+#sfh-projection .og-att-h .b.og-skill{border:0;background:none;padding:0;min-height:0;font:inherit;letter-spacing:inherit;text-transform:inherit;color:inherit}
+#sfh-projection .li .sub.og-short{white-space:normal;line-height:1.25}
+#sfh-projection .li.og-on{border-color:var(--bad)}
+#sfh-projection .og-rngs{gap:4px}
+#sfh-projection .og-rng{display:flex;flex-direction:column;align-items:center;min-width:26px;padding:2px 3px;border:1px solid var(--line2);font-family:var(--mono);font-size:13px;line-height:1.1;color:var(--bright)}
+#sfh-projection .og-rng i{font-style:normal;font-size:9px;letter-spacing:.08em;color:var(--dim)}
+#sfh-projection .og-segs{width:auto;flex:none;gap:3px;padding:0}
+#sfh-projection .og-segs .seg{flex:0 0 16px}

@@ -1,5 +1,50 @@
 # Changelog
 
+## Unreleased
+
+- **Outgunned.** The HUD now works in a world of the Outgunned system (14.5, on Foundry 14).
+  The projection has the Hero Sheet in six tabs: Skills, Feats, You Look, Gear, Rides and Hero.
+  Grit is its twelve boxes, with the Bad box and the Hot box marked; Adrenaline, Spotlight and
+  the Death Roulette are pressed like any track, with a button to take a Spotlight for six
+  Adrenaline and one to spin the Roulette. The five Attributes, the Cash and the Heat stand
+  where another system's defenses do, and the Conditions the Hero is under are the chips, set
+  and cleared from there or from You Look. Pressing a Skill or an Attribute opens the system's
+  own roll, with its dialog (Shift rolls without asking), as from its sheet. Guns show their
+  ranges and magazines, and a thing's place on the Hero (on person, bag, storage) is changed
+  from Gear. The latest-roll strip reads the system's roll card: the dice, the successes they
+  made and how that stands against the difficulty, and a Reroll or Free Roll takes the strip in
+  its turn, with the whole hand as it then stands.
+- **A new device: the High-rise.** A tower at night stands the height of the projection, in
+  brass, smoked glass and lit windows. Its floors are the tabs, thirty at the foot: press one
+  and it lights from end to end, the elevator rides the shaft to it, and the indicator over
+  the lobby doors says where it has gone. The sheet is the floor you are on, with the Security
+  Desk (the vitals), what is on the character and the readout down the right, and the macro
+  bar is the elevator's brass panel of round buttons. Opening, the tower rises and its floors
+  light from the street up; shutting, they go dark from the roof down. On an Outgunned Hero
+  the Death Roulette is a revolver's cylinder with a cartridge in each loaded chamber, and a
+  Spotlight is a lamp. It is a device of its own and not a look, offered in every system
+  under a new category, Action, and it is the device a world of Outgunned starts on.
+- **A player's change of settings no longer changes everyone's screen.** Since 1.8.2 a
+  player's settings are kept with their user in the world, and Foundry tells every client at
+  the table when one of those is changed, handing each of them the new value. The HUD acted on
+  it: one player switching the grid, the chat colors, the dark Journal or their device redrew
+  it on every screen, until each of the others reloaded. Nothing was saved wrongly: each
+  player's own settings were kept as they had them. A change is now taken only by the player
+  whose setting it is, and what is applied is their own value.
+- **The wheel between two controls no longer zooms the map.** Foundry zooms the map whenever
+  the wheel turns over the canvas, and the canvas is what lies under the pointer between two
+  scene controls, in a place left empty where a column of them runs out, and between the
+  buttons of any bar that floats over the map. Turning the wheel there, a few pixels off a
+  button, zoomed the map in and out. In those gaps the wheel is now kept from the map, and
+  scrolls the bar if the bar scrolls. The open map, beside the controls and under them, is
+  zoomed as before.
+- **Links and check boxes in a chat card can be read on a dark device.** A link to an item or
+  an effect, an inline roll, and the box that asks for a check are drawn by Foundry and the
+  systems as a light box with dark text. The HUD made a card's text the device's, which on
+  every dark device, and on the Journal in the dark, is light: light text in a light box. The
+  box is now the device's as well, with its icon in the device's accent, and a secret check
+  and a blind or private roll keep a tint of their own.
+
 ## 1.8.2 — 2026-12-12
 
 - **A track's loop button dims when looping is off.** In the Music tab, Foundry dims a track's

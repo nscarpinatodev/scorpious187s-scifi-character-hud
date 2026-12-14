@@ -1,0 +1,187 @@
+/*
+ * MOCK-UPS, not part of the module: three looks from 1980s action pictures, each over a device the
+ * module has already (the three with layouts of their own are in design/action-layouts-mockup.css).
+ * They are played on the real projection in the harness (tools/mockup-80s.mjs,
+ * harness-device.html?mockup=80s), so each layout is the module's and only the dress is new.
+ *
+ *   visor      over the omni-tool   a cyborg patrolman's eye: green video lettering over the scene itself
+ *   casefile   over the Journal     a precinct case file: a manila folder, typed forms, a rubber stamp
+ *   mainframe  over the wrist unit  a corporation's terminal: sixteen colors, double-ruled boxes, hard shadows
+ *
+ * None of them names a film or anything in one.
+ */
+
+@font-face {
+	font-family: 'SFH Segment';
+	src: url('segment.woff2') format('woff2');
+	font-display: block;
+}
+
+/* ====================================================================== 1. the Enforcer visor */
+body[data-sfh-device][data-sfh-look="visor"] {
+	--sfh-bg-rgb: 2 12 6; --sfh-hot: #5dff86; --sfh-glow: rgb(93 255 134 / 50%); --sfh-bright: #e9fff0; --sfh-text: #9dffb4; --sfh-dim: #56cf78;
+	--sfh-line: rgb(93 255 134 / 60%); --sfh-line-2: rgb(93 255 134 / 18%); --sfh-hover: rgb(93 255 134 / 12%);
+	--sfh-panel: rgb(2 12 6 / 80%); --sfh-cell: rgb(0 6 2 / 72%); --sfh-acc: #ffffff; --sfh-bad: #ff4a3a;
+	--sfh-face: 'Share Tech Mono', ui-monospace, monospace; --sfh-display: 'Share Tech Mono', ui-monospace, monospace;
+	--sfh-mono: 'Share Tech Mono', ui-monospace, monospace; --sfh-radius: 0px;
+}
+#sfh-projection .sfh-stage[data-device][data-look="visor"] {
+	--scan: rgba(93, 255, 134, .08); --bg: rgba(0, 12, 4, .3); --pnl: rgba(0, 14, 5, .52); --pnl2: rgba(0, 0, 0, .28);
+	--line: rgba(93, 255, 134, .85); --line2: rgba(93, 255, 134, .24); --text: #9dffb4; --bright: #e9fff0; --dim: #56cf78;
+	--hot: #5dff86; --hotbg: rgba(93, 255, 134, .2); --hover: rgba(93, 255, 134, .12); --glow: rgba(93, 255, 134, .6);
+	--acc: #ffffff; --accbg: rgba(255, 255, 255, .12); --bad: #ff4a3a; --good: #5dff86;
+	--font: 'Share Tech Mono', ui-monospace, monospace; --display: 'Share Tech Mono', ui-monospace, monospace; --mono: 'Share Tech Mono', ui-monospace, monospace;
+	--fs: 14px; --r: 0px; --clip: none; --pshadow: none;
+	text-transform: uppercase; text-shadow: 0 0 6px rgba(93, 255, 134, .55), 0 0 2px #000;
+}
+#sfh-projection .sfh-stage[data-device][data-look="visor"] .hexbg { display: none; }
+/* a panel is a marked-off piece of the picture: four corner brackets and the scene dimmed inside them */
+#sfh-projection .sfh-stage[data-device][data-look="visor"] .pnl {
+	border: 0;
+	background:
+		linear-gradient(var(--line), var(--line)) left top / 18px 2px no-repeat, linear-gradient(var(--line), var(--line)) left top / 2px 18px no-repeat,
+		linear-gradient(var(--line), var(--line)) right top / 18px 2px no-repeat, linear-gradient(var(--line), var(--line)) right top / 2px 18px no-repeat,
+		linear-gradient(var(--line), var(--line)) left bottom / 18px 2px no-repeat, linear-gradient(var(--line), var(--line)) left bottom / 2px 18px no-repeat,
+		linear-gradient(var(--line), var(--line)) right bottom / 18px 2px no-repeat, linear-gradient(var(--line), var(--line)) right bottom / 2px 18px no-repeat,
+		linear-gradient(var(--pnl), var(--pnl));
+}
+#sfh-projection .sfh-stage[data-device][data-look="visor"] :is(.proj-t, .ident .nm, .big) { letter-spacing: .12em; }
+#sfh-projection .sfh-stage[data-device][data-look="visor"] .proj-t::after { content: '█'; margin-left: .35em; animation: mock-blink 1s steps(1) infinite; }
+#sfh-projection .sfh-stage[data-device][data-look="visor"] .cell { background: rgba(0, 0, 0, .3); border: 1px dashed var(--line2); }
+#sfh-projection .sfh-stage[data-device][data-look="visor"] :is(.b, .navb, .chip) { border-radius: 0; background: rgba(0, 14, 5, .6); border: 1px solid var(--line); color: var(--hot); box-shadow: none; }
+#sfh-projection .sfh-stage[data-device][data-look="visor"] :is(.b, .navb):is(:hover, :focus-visible, .on) { background: var(--hot); border-color: #e9fff0; color: #012409; text-shadow: none; box-shadow: 0 0 16px var(--glow); }
+#sfh-projection .sfh-stage[data-device][data-look="visor"] :is(.b, .navb):is(:hover, :focus-visible, .on) * { color: #012409; text-shadow: none; }
+#sfh-projection .sfh-stage[data-device][data-look="visor"] .navlbl { color: var(--bright); letter-spacing: .2em; }
+#sfh-projection .sfh-stage[data-device][data-look="visor"] .visor-aim { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+#sfh-projection .sfh-stage[data-device][data-look="visor"] .visor-aim .scanbar { animation: mock-visor-scan 5s linear infinite; }
+@keyframes mock-visor-scan { from { transform: translateY(-20px); } to { transform: translateY(760px); } }
+@keyframes mock-blink { 50% { opacity: 0; } }
+
+/* ====================================================================== 2. the Case file */
+body[data-sfh-device][data-sfh-look="casefile"] {
+	--sfh-bg-rgb: 232 222 196; --sfh-hot: #1f3a6e; --sfh-glow: rgb(20 20 30 / 22%); --sfh-bright: #121110; --sfh-text: #1d1b18; --sfh-dim: #54504a;
+	--sfh-icon-filter: brightness(0) invert(.12);
+	--sfh-line: rgb(50 46 40 / 50%); --sfh-line-2: rgb(50 46 40 / 18%); --sfh-hover: #d9cfae;
+	--sfh-panel: rgb(232 222 196 / 97%); --sfh-cell: rgb(245 242 232 / 95%); --sfh-acc: #b3261e; --sfh-bad: #b3261e;
+	--sfh-face: 'Courier New', Courier, monospace; --sfh-display: 'Courier New', Courier, monospace; --sfh-mono: 'Courier New', Courier, monospace; --sfh-radius: 1px;
+}
+#sfh-projection .sfh-stage[data-device][data-look="casefile"] {
+	--hot: #1f3a6e; --hotbg: rgba(31, 58, 110, .1); --hover: rgba(31, 58, 110, .07);
+	--line: rgba(40, 38, 34, .55); --line2: rgba(40, 38, 34, .2); --text: #1d1b18; --bright: #121110; --dim: #54504a;
+	--acc: #b3261e; --accbg: rgba(179, 38, 30, .1); --bad: #b3261e; --good: #2f6a3a;
+	--font: 'Courier New', Courier, monospace; --display: 'Courier New', Courier, monospace; --title: 'Courier New', Courier, monospace; --mono: 'Courier New', Courier, monospace;
+	--fs: 14px; --r: 0px;
+	/* the cover is the folder, in manila; the pages are typing bond */
+	--jb-l1: #dfbf7e; --jb-l2: #cfa85e; --jb-l3: #a9843f; --jb-paper: #f3f0e4;
+}
+#sfh-projection .sfh-stage[data-device][data-look="casefile"] { font-weight: 700; }
+/* a form's printed words are small blue capitals; what was typed into it is the typewriter's */
+#sfh-projection .sfh-stage[data-device][data-look="casefile"] :is(.lbl, .cap) { font-family: Rajdhani, sans-serif; font-weight: 700; font-variant: normal; text-transform: uppercase; letter-spacing: .14em; color: #1f3a6e; }
+#sfh-projection .sfh-stage[data-device][data-look="casefile"] :is(.proj-t, .big, .cell .v) { font-family: 'Courier New', Courier, monospace; font-weight: 700; font-variant: normal; }
+#sfh-projection .sfh-stage[data-device][data-look="casefile"] .proj-t { text-transform: uppercase; letter-spacing: .1em; color: #121110; text-decoration: underline; text-underline-offset: 5px; }
+#sfh-projection .sfh-stage[data-device][data-look="casefile"] .proj-t::first-letter { font-size: inherit; color: inherit; }
+#sfh-projection .sfh-stage[data-device][data-look="casefile"] .cell { border-radius: 0; border-color: rgba(31, 58, 110, .55); background: transparent; }
+#sfh-projection .sfh-stage[data-device][data-look="casefile"] :is(.b, .chip) { border-radius: 0; font-family: 'Courier New', Courier, monospace; font-weight: 700; font-variant: normal; }
+/* whose file it is: the form's own words over the typed name */
+#sfh-projection .sfh-stage[data-device][data-look="casefile"] .jn-of { font-size: 0; }
+#sfh-projection .sfh-stage[data-device][data-look="casefile"] .jn-of::after { content: 'Case file · Subject'; font: 700 12px/1.8 Rajdhani, sans-serif; letter-spacing: .14em; text-transform: uppercase; color: #1f3a6e; }
+#sfh-projection .sfh-stage[data-device][data-look="casefile"] .ident .nm { font-family: 'Courier New', Courier, monospace; font-weight: 700; text-transform: uppercase; letter-spacing: .02em; font-size: max(20px, min(32px, calc(170cqi / var(--len, 1)))); }
+#sfh-projection .sfh-stage[data-device][data-look="casefile"] .ident .st { font-size: 13px; }
+/* the notes are on a sheet torn from a yellow legal pad */
+#sfh-projection .sfh-stage[data-device][data-look="casefile"] [data-slot="readout"] {
+	background: linear-gradient(90deg, transparent 30px, rgba(200, 50, 50, .5) 30px 31px, transparent 31px), repeating-linear-gradient(180deg, #f6e88a 0 23px, #a9bcd6 23px 24px) !important;
+}
+/* the bag at the foot of the screen is a detective's worn briefcase */
+body[data-sfh-look="casefile"] :is(#sfh-device svg.sfh-art, svg.sfh-satchel-back) { filter: saturate(.32) brightness(.55); }
+/* the rubber stamp, and the ring a paper cup left */
+#sfh-projection .sfh-stage[data-device][data-look="casefile"] .jb-page.r::after {
+	content: 'ACTIVE CASE'; position: absolute; right: 44px; top: 366px; padding: 4px 14px; transform: rotate(-9deg); pointer-events: none;
+	font: 700 30px/1.1 Rajdhani, sans-serif; letter-spacing: .14em; color: rgba(179, 38, 30, .78);
+	border: 4px solid rgba(179, 38, 30, .78); border-radius: 4px; outline: 1.5px solid rgba(179, 38, 30, .6); outline-offset: 3px;
+	mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='200' height='80'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.8' numOctaves='2'/%3E%3CfeColorMatrix values='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 -2.2 1.75'/%3E%3C/filter%3E%3Crect width='200' height='80' filter='url(%23n)'/%3E%3C/svg%3E");
+}
+#sfh-projection .sfh-stage[data-device][data-look="casefile"] .jb-page.l::after {
+	content: ''; position: absolute; left: 430px; bottom: 60px; width: 150px; height: 150px; border-radius: 50%; pointer-events: none;
+	background: none; border: 3px solid rgba(110, 70, 30, .22); box-shadow: inset 0 0 5px rgba(110, 70, 30, .2), 0 0 3px rgba(110, 70, 30, .15);
+	border-right-color: rgba(110, 70, 30, .1); transform: scale(1, .96) rotate(20deg);
+}
+
+/* ====================================================================== 3. the Corporate mainframe */
+body[data-sfh-device][data-sfh-look="mainframe"] {
+	--sfh-bg-rgb: 0 0 170; --sfh-hot: #ffff55; --sfh-glow: rgb(0 0 0 / 0%); --sfh-bright: #ffffff; --sfh-text: #e6e6e6; --sfh-dim: #aaaaff;
+	--sfh-line: #55ffff; --sfh-line-2: rgb(85 255 255 / 35%); --sfh-hover: #00aaaa;
+	--sfh-panel: #0000aa; --sfh-cell: #000088; --sfh-acc: #55ffff; --sfh-bad: #ff5555;
+	--sfh-face: VT323, monospace; --sfh-display: VT323, monospace; --sfh-mono: VT323, monospace; --sfh-radius: 0px;
+}
+#sfh-projection .sfh-stage[data-device][data-look="mainframe"] {
+	--scan: rgba(0, 0, 0, .14); --bg: transparent; --pnl: #0000aa; --pnl2: #000088;
+	--line: #55ffff; --line2: rgba(85, 255, 255, .4); --text: #e6e6e6; --bright: #ffffff; --dim: #aaaaff;
+	--hot: #ffff55; --hotbg: #00aaaa; --hover: rgba(0, 170, 170, .55); --glow: transparent;
+	--acc: #55ffff; --accbg: rgba(85, 255, 255, .18); --bad: #ff5555; --good: #55ff55;
+	--font: VT323, monospace; --display: VT323, monospace; --mono: VT323, monospace; --fs: 18px;
+	--r: 0px; --clip: none; --pshadow: 10px 10px 0 rgba(0, 0, 0, .55);
+	text-shadow: none;
+}
+/* the wrist unit's case gives way to a putty monitor bezel around a dithered desktop */
+#sfh-projection .sfh-stage[data-device][data-look="mainframe"] .foldwrap > .ornlayer > svg { display: none; }
+#sfh-projection .sfh-stage[data-device][data-look="mainframe"] .mf-screen { position: absolute; inset: 0; pointer-events: none; }
+#sfh-projection .sfh-stage[data-device][data-look="mainframe"] .mf-screen .glass {
+	position: absolute; inset: 26px 30px 30px; border-radius: 16px / 14px; overflow: hidden;
+	background: repeating-conic-gradient(#0000aa 0 25%, #000066 0 50%) 0 0 / 4px 4px;
+	box-shadow: inset 0 0 0 3px #000, inset 0 0 70px rgba(0, 0, 0, .55);
+}
+#sfh-projection .sfh-stage[data-device][data-look="mainframe"] .mf-screen .case {
+	position: absolute; inset: 0; border-radius: 22px;
+	background: linear-gradient(180deg, #d9d2bd, #c2baa2 55%, #a39b83);
+	box-shadow: inset 0 2px 0 rgba(255, 255, 255, .6), inset 0 -3px 0 rgba(0, 0, 0, .25), 0 0 0 2px #5a5544;
+}
+#sfh-projection .sfh-stage[data-device][data-look="mainframe"] .mf-screen :is(.menu, .keys) {
+	position: absolute; left: 0; right: 0; height: 26px; display: flex; align-items: center; gap: 26px; padding: 0 22px;
+	background: #aaaaaa; color: #000; font: 20px/1 VT323, monospace; white-space: nowrap;
+}
+#sfh-projection .sfh-stage[data-device][data-look="mainframe"] .mf-screen .menu { top: 0; }
+#sfh-projection .sfh-stage[data-device][data-look="mainframe"] .mf-screen .keys { bottom: 0; }
+#sfh-projection .sfh-stage[data-device][data-look="mainframe"] .mf-screen :is(.menu, .keys) b { font-weight: 400; color: #aa0000; }
+#sfh-projection .sfh-stage[data-device][data-look="mainframe"] .mf-screen .menu .pick { background: #00aa00; color: #000; padding: 0 8px; margin: 0 -8px; align-self: stretch; display: flex; align-items: center; }
+#sfh-projection .sfh-stage[data-device][data-look="mainframe"] .mf-screen .clock { margin-left: auto; }
+/* a box: a double rule, its name in yellow, a hard shadow thrown down and right */
+#sfh-projection .sfh-stage[data-device][data-look="mainframe"] .pnl { border: 4px double #ffffff; border-radius: 0 !important; }
+#sfh-projection .sfh-stage[data-device][data-look="mainframe"] .pnl::after { content: none; }
+#sfh-projection .sfh-stage[data-device][data-look="mainframe"] :is(.lbl, .cap, .proj-t) { letter-spacing: .06em; font-size: 1.1em; }
+#sfh-projection .sfh-stage[data-device][data-look="mainframe"] .lbl { color: #55ffff; }
+#sfh-projection .sfh-stage[data-device][data-look="mainframe"] :is(.proj-t, .ident .nm) { color: #ffff55; text-shadow: none; }
+#sfh-projection .sfh-stage[data-device][data-look="mainframe"] :is(.big, .cell .v) { color: #ffffff; text-shadow: none; }
+#sfh-projection .sfh-stage[data-device][data-look="mainframe"] .cell { background: #000088; border: 1px solid #5555ff; border-radius: 0; }
+#sfh-projection .sfh-stage[data-device][data-look="mainframe"] .cell.on,
+#sfh-projection .sfh-stage[data-device][data-look="mainframe"] .cell:first-child:has(.v):not(.wide):where(.cells > :first-child) { background: #00aaaa; }
+/* a button is a gray key with a black shadow; the one chosen is green */
+#sfh-projection .sfh-stage[data-device][data-look="mainframe"] :is(.b, .navb) {
+	background: #aaaaaa; border: 0; border-radius: 0; color: #000; box-shadow: 4px 4px 0 #000; text-shadow: none;
+}
+#sfh-projection .sfh-stage[data-device][data-look="mainframe"] :is(.b, .navb) * { color: #000; }
+#sfh-projection .sfh-stage[data-device][data-look="mainframe"] :is(.b, .navb):is(:hover, :focus-visible) { background: #ffffff; }
+#sfh-projection .sfh-stage[data-device][data-look="mainframe"] :is(.b, .navb).on { background: #00aa00; color: #ffff55; box-shadow: 4px 4px 0 #000; }
+#sfh-projection .sfh-stage[data-device][data-look="mainframe"] :is(.b, .navb).on * { color: #ffff55; }
+#sfh-projection .sfh-stage[data-device][data-look="mainframe"] .navlbl { color: #ffff55; text-shadow: none; font-size: 15px; letter-spacing: .06em; }
+#sfh-projection .sfh-stage[data-device][data-look="mainframe"] .chip { border-radius: 0; background: #aa00aa; border: 0; color: #ffffff; }
+#sfh-projection .sfh-stage[data-device][data-look="mainframe"] .ghost { font-size: 15px; letter-spacing: .08em; }
+#sfh-projection .sfh-stage[data-device][data-look="mainframe"] .cell .lbl { font-size: 13px; letter-spacing: .03em; }
+#sfh-projection .sfh-stage[data-device][data-look="mainframe"] :is(.sel, .sfh-in) { background: #000000; color: #55ff55; border: 0; border-radius: 0; }
+/* the keys at the foot of the screen: a putty keyboard */
+body[data-sfh-look="mainframe"] #sfh-device:not(:has(svg.sfh-art)) #sfh-deck {
+	align-items: center; gap: 10px; padding: 8px 14px; margin-bottom: 12px; border-radius: 8px;
+	background: linear-gradient(180deg, #d9d2bd, #b9b199); box-shadow: inset 0 2px 0 rgb(255 255 255 / 60%), inset 0 -3px 0 rgb(0 0 0 / 25%), 0 0 0 2px #5a5544, 0 6px 16px rgb(0 0 0 / 55%);
+}
+body[data-sfh-look="mainframe"] #sfh-deck #action-bar .slot {
+	border: 1px solid #77705c; border-radius: 4px; background: linear-gradient(180deg, #f4f0e2, #d6cfba); box-shadow: inset 0 -4px 0 rgb(0 0 0 / 14%), 0 2px 0 #6d6753;
+}
+body[data-sfh-look="mainframe"] #sfh-deck #action-bar .slot .key { color: #4a4636; font-size: 15px; }
+body[data-sfh-look="mainframe"] #sfh-deck #action-bar .slot.full .key { color: #0000aa; }
+body[data-sfh-look="mainframe"] #sfh-deck #hotbar button { color: #3a3628; --button-text-color: #3a3628; --button-hover-text-color: #0000aa; text-shadow: none; }
+body[data-sfh-look="mainframe"] #sfh-deck .hotbar-page-number { color: #0000aa; }
+body[data-sfh-look="mainframe"] #sfh-deck .sfh-power { border-radius: 4px; border: 1px solid #5a1410; background: linear-gradient(180deg, #e0564a, #b3261e); color: #fff; box-shadow: inset 0 -4px 0 rgb(0 0 0 / 22%), 0 2px 0 #5a1410; }
+
+@media (prefers-reduced-motion: reduce) {
+	#sfh-projection .sfh-stage[data-look="visor"] .visor-aim .scanbar,
+	#sfh-projection .sfh-stage[data-look="visor"] .proj-t::after { animation: none !important; }
+}

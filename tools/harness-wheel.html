@@ -1,0 +1,88 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Wheel harness</title>
+<!--
+	A stand-in for the Foundry game view, for what the wheel does in the gaps of the interface:
+	the region ids of templates/views/game.hbs, the scene controls as templates/ui/scene-controls-*.hbs
+	draw them, under Foundry's own stylesheet, with a canvas behind. The listener below is what
+	client/helpers/interaction/mouse-manager.mjs does with the wheel, counting a zoom where Foundry
+	would zoom. The module's real wheel.mjs runs against it.
+-->
+<!-- as Foundry's main layout loads them: Font Awesome in the variables layer, or its icon width beats the controls' -->
+<link rel="stylesheet" href="file:///C:/Program Files/Foundry Virtual Tabletop/resources/app/public/css/foundry2.css">
+<style>@import "file:///C:/Program Files/Foundry Virtual Tabletop/resources/app/public/fonts/fontawesome/css/all.min.css" layer(variables);</style>
+<style>
+	html, body { height: 100%; margin: 0; overflow: hidden; }
+	canvas#board { background: repeating-conic-gradient(#1b2530 0 25%, #121a22 0 50%) 0 0 / 80px 80px; }
+	/* a bar of the interface that scrolls: the pointer passes through it, and is caught by its buttons */
+	.rig-bar { position: fixed; z-index: var(--z-index-app); pointer-events: none; display: flex; gap: 8px; list-style: none; margin: 0; padding: 0; }
+	.rig-bar > li { flex: none; }
+	.rig-bar button { pointer-events: all; width: 32px; height: 32px; margin: 0; }
+	#rig-column { left: 420px; top: 16px; flex-direction: column; height: 152px; overflow: hidden auto; scrollbar-width: none; }
+	#rig-row { left: 520px; top: 16px; flex-direction: row; width: 152px; overflow: auto hidden; scrollbar-width: none; }
+</style>
+</head>
+<body class="vtt game system-dnd5e theme-dark">
+<div id="interface" class="themed theme-dark">
+	<section id="ui-left" class="flexrow">
+		<div id="ui-left-column-1" class="flexcol">
+			<aside id="scene-controls" class="faded-ui">
+				<menu id="scene-controls-layers" class="flexcol" data-tooltip-direction="RIGHT"></menu>
+				<menu id="scene-controls-tools" class="flexcol" data-tooltip-direction="RIGHT"></menu>
+			</aside>
+		</div>
+		<div id="ui-left-column-2" class="flexcol"></div>
+	</section>
+	<section id="ui-middle">
+		<header id="ui-top" class="flexcol"></header>
+		<footer id="ui-bottom" class="flexcol"></footer>
+	</section>
+	<section id="ui-right" class="flexrow"></section>
+	<menu id="rig-column" class="rig-bar"></menu>
+	<menu id="rig-row" class="rig-bar"></menu>
+</div>
+<canvas id="board"></canvas>
+<script type="module">
+	import { keepWheelOffMap, gapAt } from '../scripts/interface/wheel.mjs';
+
+	const control = (kind, icon, pressed = false) =>
+		`<li><button type="button" class="control ui-control ${kind} icon fa-solid ${icon}" aria-pressed="${pressed}"></button></li>`;
+	const LAYERS = ['fa-user', 'fa-cubes', 'fa-pencil', 'fa-block-brick', 'fa-lightbulb', 'fa-music', 'fa-map', 'fa-bookmark'];
+	const TOOLS = ['fa-expand', 'fa-person-walking', 'fa-bullseye', 'fa-database', 'fa-ruler', 'fa-film', 'fa-ghost', 'fa-mug-hot', 'fa-bolt'];
+
+	/** Draw the scene controls: so many layers and tools, in a column so many controls tall. */
+	function controls({ layers = LAYERS.length, tools = TOOLS.length, tall = 6 } = {}) {
+		const el = document.getElementById('scene-controls');
+		el.style.flex = 'none';
+		el.style.height = `${tall * 32 + (tall - 1) * 8}px`;
+		document.getElementById('scene-controls-layers').innerHTML = LAYERS.slice(0, layers).map((i, n) => control('layer', i, n === 0)).join('');
+		const menu = document.getElementById('scene-controls-tools');
+		menu.innerHTML = TOOLS.slice(0, tools).map((i, n) => control('tool', i, n === 0)).join('');
+		// as SceneControls#setPosition: the column is made as wide as the layers and the tools' columns
+		document.getElementById('ui-left').style.setProperty('--control-columns', String(Math.ceil((tools * 40) / menu.clientHeight) + 1));
+	}
+	for (const bar of document.querySelectorAll('.rig-bar')) bar.innerHTML = Array.from({ length: 12 }, () => control('tool', 'fa-star')).join('');
+	controls();
+
+	const seen = { zooms: 0, heard: 0, prevented: 0 };
+	// what is left of the event once everything has heard it: set first, so it hears every one
+	window.addEventListener('wheel', (event) => { setTimeout(() => { if (event.defaultPrevented) seen.prevented++; }); }, { capture: true, passive: true });
+	// Foundry's own listener, set before any module's: the wheel over the canvas zooms the map
+	window.addEventListener('wheel', (event) => {
+		seen.heard++;
+		if (event.ctrlKey) event.preventDefault();
+		const dy = event.deltaY || (event.shiftKey ? event.deltaX : 0);
+		if (dy === 0) return;
+		const hover = document.elementFromPoint(event.clientX, event.clientY);
+		if (!hover || hover.id !== 'board') return;
+		event.preventDefault();
+		seen.zooms++;
+	}, { passive: false });
+
+	if (!new URLSearchParams(location.search).has('off')) keepWheelOffMap();
+	globalThis.RIG = { seen, controls, gapAt };
+</script>
+</body>
+</html>

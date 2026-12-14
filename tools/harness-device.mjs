@@ -290,6 +290,16 @@ globalThis.Hooks = {
 	},
 };
 
+// ?system=outgunned swaps the stand-in character for an Outgunned Hero, and the system with it (tools/harness-outgunned.mjs);
+// the 1980s mock-ups are drawn for Outgunned, so ?mockup=80s does too unless it names another system
+{
+	const asked = new URLSearchParams(location.search);
+	if ((asked.get('system') ?? (asked.get('mockup') === '80s' ? 'outgunned' : '')) === 'outgunned') (await import('./harness-outgunned.mjs')).install();
+}
+
+// ?mockup=80s brings in looks still being drawn (tools/mockup-80s.mjs), before the settings learn the devices
+if (new URLSearchParams(location.search).get('mockup') === '80s') await import('./mockup-80s.mjs');
+
 const { DeviceChrome } = await import('../scripts/device/chrome.mjs');
 const { registerSettings } = await import('../scripts/settings.mjs');
 const { Projection } = await import('../scripts/projection/projection.mjs');
@@ -318,10 +328,12 @@ Hooks.on('sfhHidden', (hidden) => {
 	if (!hidden) Projection.scheduleFit();
 });
 
-registerSettings(() => {
+// what a change of device does
+const redraw = () => {
 	DeviceChrome.refresh();
 	Projection.syncDevice();
-});
+};
+registerSettings(redraw);
 DeviceChrome.mount();
 
 // the ten macro slots Foundry would have rendered
@@ -340,7 +352,8 @@ Hooks.on('closeApplicationV2', (app) => PipBoy.closed(app));
 const { holdApTracker } = await import('../scripts/interface/ap-tracker.mjs');
 Hooks.on('renderAPTrackerV2', () => { if (holdApTracker()) DeviceChrome.fit(); });
 
-globalThis.SFH = { DeviceChrome, Projection, PipBoy, store, actor };
+// redraw: for a test that changes what is drawn behind the settings' back; a setting set to what it already is changes nothing
+globalThis.SFH = { DeviceChrome, Projection, PipBoy, store, actor, redraw };
 
 // ?mockup adds the sequence mock-ups (tools/mockup-sequences.mjs) and their picker
 if (new URLSearchParams(location.search).has('mockup')) await import('./mockup-sequences.mjs');

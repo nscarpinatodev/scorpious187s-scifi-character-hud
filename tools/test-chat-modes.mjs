@@ -22,6 +22,9 @@ const errors = [];
 page.on('pageerror', (e) => errors.push(String(e)));
 await page.goto(`file:///${dir}/harness-device.html`);
 await new Promise((r) => setTimeout(r, 900));
+// a folder given on the command line gets a picture of the links card on a few devices
+const shotsTo = process.argv[2];
+if (shotsTo) await page.exposeFunction('__shot', (name, clip) => page.screenshot({ path: `${shotsTo}/chat-${name}.png`, clip }));
 
 const results = await page.evaluate(async () => {
 	const out = [];
@@ -212,6 +215,33 @@ const results = await page.evaluate(async () => {
 			const ground = over(css(card).backgroundColor, over(css(document.getElementById('chat')).backgroundColor, '#10141a'));
 			return contrast(css(undo.querySelector('i')).color, over(css(undo).backgroundColor, ground));
 		};
+		// an action's card as PF2e posts it: a link to an item, the box that asks for a check, an
+		// action, an inline roll, a link to an effect, and the secret and private kinds of each
+		chatLog.insertAdjacentHTML('beforeend', `<li class="chat-message message flexcol" id="links-card"><header class="message-header flexrow"><h4 class="message-sender">Renfrie</h4><span class="message-metadata"><time>31s ago</time></span></header>
+			<div class="message-content"><div class="pf2e chat-card action-card"><section class="card-content">
+			<p><strong>Requirements</strong> You're wearing or holding a <a class="content-link" data-link data-uuid="Compendium.pf2e.equipment-srd.Item.x"><i class="fa-solid fa-suitcase"></i>Healer's Toolkit</a></p>
+			<p>Attempt a <a class="inline-check with-repost" data-pf2-check="medicine" data-pf2-dc="20"><i class="fa-solid fa-dice-d20"></i><span class="label">Medicine</span><i class="fa-solid fa-comment-alt repost" data-pf2-repost></i></a> check, or <span data-pf2-action="treat-disease" data-pf2-glyph="A">Treat Disease</span>.</p>
+			<p>A secret <a class="inline-check" data-pf2-check="perception" data-pf2-traits="secret"><i class="fa-solid fa-dice-d20"></i><span class="label">Perception</span></a> check, and rolls:
+			<a class="inline-roll roll"><i class="fa-solid fa-dice-d20"></i>2d8+4</a> <a class="inline-roll roll blindroll"><i class="fa-solid fa-dice-d20"></i>1d20</a> <a class="inline-roll roll gmroll"><i class="fa-solid fa-dice-d20"></i>1d6</a></p>
+			<p><a class="content-link" data-link data-uuid="Compendium.pf2e.equipment-effects.Item.y"><i class="fa-solid fa-person-rays"></i>Effect: Treat Disease (Success)</a></p>
+			</section></div></div></li>`);
+		const linksCard = document.getElementById('links-card');
+		/** Each link and box in the card whose words, or whose icon, cannot be read on it as it lands on the card. */
+		const lost = () => {
+			const css = (el) => getComputedStyle(el);
+			const ground = over(css(linksCard).backgroundColor, over(css(document.getElementById('chat')).backgroundColor, '#10141a'));
+			const bad = [];
+			for (const el of linksCard.querySelectorAll('.message-content :is(a, span[data-pf2-action])')) {
+				const on = over(css(el).backgroundColor, ground);
+				const words = contrast(css(el.querySelector('.label') ?? el).color, on);
+				const icon = el.querySelector('i') ? contrast(css(el.querySelector('i')).color, on) : 9;
+				const said = `${el.className || 'action'}${el.dataset.pf2Traits ? ' secret' : ''}`;
+				if (words < 4.5) bad.push(`${said}: ${words.toFixed(2)}`);
+				if (icon < 3) bad.push(`${said} icon: ${icon.toFixed(2)}`);
+			}
+			return bad;
+		};
+		const unread = { on: [], off: [] };
 		const faint = { on: [], off: [] };
 		for (const id of Object.keys(DEVICES)) {
 			if (SFH.DeviceChrome.power) SFH.DeviceChrome.setPower(false, { silent: true });
@@ -222,8 +252,21 @@ const results = await page.evaluate(async () => {
 				document.body.dataset.sfhChat = chat;
 				await wait(600); // Foundry's buttons fade their colors in
 				if (reads() < 3) faint[chat].push(`${id}: ${reads().toFixed(2)}`);
+				if (lost().length) unread[chat].push(`${id}: ${lost().join(', ')}`);
+				// the Journal's interface in the dark: its paper is leather, and its ink light
+				if (id === 'journal') {
+					document.body.dataset.sfhDark = 'on';
+					await wait(600);
+					if (lost().length) unread[chat].push(`${id} in the dark: ${lost().join(', ')}`);
+					if (globalThis.__shot && chat === 'on') await globalThis.__shot('links-journal-dark', linksCard.getBoundingClientRect().toJSON());
+					document.body.dataset.sfhDark = 'off';
+				}
+				if (globalThis.__shot && chat === 'on' && ['omni', 'crystal'].includes(id)) await globalThis.__shot(`links-${id}`, linksCard.getBoundingClientRect().toJSON());
 			}
 		}
+		check('PF2e: a link, a check box, an action and an inline roll can each be read in a card, on every device', !unread.on.length, unread.on);
+		check('PF2e: and with the chat left as the system draws it', !unread.off.length, unread.off);
+		linksCard.remove();
 		check("PF2e: the Undo's arrow reads on its button, on every device", !faint.on.length, faint.on);
 		check('PF2e: and with the chat left as the system draws it', !faint.off.length, faint.off);
 		const size = undo.getBoundingClientRect();

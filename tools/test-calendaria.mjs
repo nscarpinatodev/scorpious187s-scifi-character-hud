@@ -91,6 +91,7 @@ const results = await page.evaluate(async (href) => {
 	/* ---- off: Atlas's theme ---- */
 	SFH.store.calendaria = false;
 	game.settings.set(null, 'device', 'omni');
+	SFH.redraw();
 	await wait(150);
 	check('the setting reaches the page', document.body.dataset.sfhCalendaria === 'off', document.body.dataset.sfhCalendaria);
 	check('off, the bar is Atlas\'s theme', bar().backgroundColor === probe('#c8aa78'), bar().backgroundColor);
@@ -100,6 +101,7 @@ const results = await page.evaluate(async (href) => {
 	SFH.store.calendaria = true;
 	for (const id of ['omni', 'wrist', 'gdi', 'nod', 'tron', 'journal', 'vambrace']) {
 		game.settings.set(null, 'device', id);
+		SFH.redraw();
 		// the date eases from one device's color to the next
 		await wait(400);
 		const bg = probe(`rgb(${device('--sfh-bg-rgb')})`);

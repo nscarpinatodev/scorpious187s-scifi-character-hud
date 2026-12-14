@@ -1,6 +1,6 @@
 import { EL, MOD, S, DEVICES, seqMs } from '../constants.mjs';
 import { currentDevice, currentLook, currentChoice, setting } from '../settings.mjs';
-import { layout, dossierHeight, BOARD, EVA_CAP, SEQ_ORDER } from './layout.mjs';
+import { layout, dossierHeight, BOARD, HIGHRISE, captions, SEQ_ORDER } from './layout.mjs';
 import { pos, esc } from './helpers.mjs';
 import { fitCells } from './fit.mjs';
 import { renderIdentity, renderVitals, renderDefenses, renderEffectsSlot, renderExtras, renderReadout, renderNav, renderLatest } from './panels.mjs';
@@ -58,6 +58,8 @@ export class Projection {
 	/** What the drag under way carries, read as it began: a drag's data is sealed until it is dropped. */
 	static #dragging = null;
 	static #tab = null;
+	/** The tab the last drawing showed. */
+	static #tabDrawn = null;
 	/** The last roll each character made, for the strip over the main panel. */
 	static #latest = new Map();
 	/** The quick search: what was typed and found, which a re-render would otherwise wipe. */
@@ -627,7 +629,12 @@ export class Projection {
 		const latestRect = latest ? [P[0], P[1], P[2], 38] : null;
 		if (latest) L.projection = [P[0], P[1] + 44, P[2], P[3] - 44];
 		const eva = device === 'gdi' || device === 'nod';
+		// the devices that name their panels, and lay the defenses out as one strip
+		const caps = captions(device, c);
 		this.#tab = c.tabs.some((t) => t.id === this.#tab) ? this.#tab : c.tabs[0].id;
+		// the tab this drawing replaces, for the High-rise's elevator to ride from
+		const tabWas = c.tabs.some((t) => t.id === this.#tabDrawn) ? this.#tabDrawn : this.#tab;
+		this.#tabDrawn = this.#tab;
 
 		el.dataset.device = device;
 		const stage = el.querySelector('.sfh-stage');
@@ -647,7 +654,7 @@ export class Projection {
 		const panel = (name, rect, inner, cls = 'pad') => {
 			if (!rect) return '';
 			const tile = device === 'wrist' && ['identity', 'vitals', 'defenses', 'extras'].includes(name) ? 'tile' : '';
-			const cap = eva && EVA_CAP[name];
+			const cap = caps?.[name];
 			const inside = cap
 				? `<div class="cap">${esc(cap)}</div><div class="slot-in pad" style="display:flex;flex-direction:column;gap:10px;flex:1;min-height:0;padding:10px 12px">${inner}</div>`
 				: inner;
@@ -668,7 +675,7 @@ export class Projection {
 			: body;
 		const token = ++this.#renders;
 		const projection = `<section class="slot pnl proj" data-slot="projection" style="${pos(L.projection)}" aria-label="${esc(tab.label)}">
-			<div class="proj-h"><span class="proj-t">${esc(tab.label)}</span><span class="src">${esc(game.system.id)} · ${esc(tab.id)}</span></div>
+			<div class="proj-h">${device === 'highrise' ? `<span class="hr-at" aria-hidden="true">${HIGHRISE.first + c.tabs.indexOf(tab)}</span>` : ''}<span class="proj-t">${esc(tab.label)}</span><span class="src">${esc(game.system.id)} · ${esc(tab.id)}</span></div>
 			<div class="proj-b scroll" data-key="${esc(key)}">${holding}</div>
 			<div class="scanfx"></div></section>`;
 
@@ -683,14 +690,14 @@ export class Projection {
 			${eva ? evaReadouts(c) : ''}
 			${panel('identity', L.identity, renderIdentity(c, device), 'ident')}
 			${panel('vitals', L.vitals, renderVitals(c))}
-			${panel('defenses', L.defenses, renderDefenses(c, device), eva ? '' : 'pad')}
+			${panel('defenses', L.defenses, renderDefenses(c, device), caps ? '' : 'pad')}
 			${panel('effects', L.effects, renderEffectsSlot(c, device))}
 			${extras ? panel('extras', L.extras, renderExtras(c)) : ''}
 			${eva || device === 'wrist' ? '<div class="scanfx"></div>' : ''}
 			${panel('readout', L.readout, `<div class="ro scroll" id="sfh-readout" aria-live="polite" style="display:flex;flex-direction:column;gap:8px;flex:1">${renderReadout(this.#entry(actor), device)}</div>`)}
 			${latest ? panel('latest', latestRect, renderLatest(latest, device), 'sfh-latest') : ''}
 			${projection}
-			${renderNav(c, device, L, this.#tab)}
+			${renderNav(c, device, L, this.#tab, tabWas)}
 			${inset ? '</div>' : ''}
 		</div>`;
 

@@ -61,8 +61,10 @@ for (const file of manifest.styles) {
 	}
 }
 const fontDir = join(root, 'fonts');
+// drawn for this module (design/make-segment.py), so under its own license, not another's
+const OWN_FONTS = new Set(['SFHSegment.woff2']);
 for (const font of existsSync(fontDir) ? readdirSync(fontDir) : []) {
-	if (!/\.(woff2|ttf)$/.test(font)) continue;
+	if (!/\.(woff2|ttf)$/.test(font) || OWN_FONTS.has(font)) continue;
 	const license = `OFL-${font.split(/[-.]/)[0].toLowerCase()}.txt`;
 	if (!existsSync(join(fontDir, license))) fail(`fonts/${font} has no ${license} beside it`);
 }
@@ -82,7 +84,7 @@ for (const [device, def] of Object.entries(DEVICES)) {
 	for (const prop of required) if (!block.includes(`${prop}:`)) fail(`device ${device} is missing ${prop} in ${file}`);
 	if (def.base && !DEVICES[def.base]) fail(`look ${device} dresses a device that does not exist: ${def.base}`);
 	// the settings offer a category, then the looks in it
-	if (!['scifi', 'fantasy'].includes(def.genre)) fail(`device ${device} has no category (genre: 'scifi' or 'fantasy') in scripts/constants.mjs`);
+	if (!['scifi', 'fantasy', 'action'].includes(def.genre)) fail(`device ${device} has no category (genre: 'scifi', 'fantasy' or 'action') in scripts/constants.mjs`);
 	if (def.base && !manifest.styles.includes('styles/looks.css')) fail('module.json does not list styles/looks.css');
 }
 

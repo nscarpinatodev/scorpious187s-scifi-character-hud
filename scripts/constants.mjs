@@ -20,6 +20,7 @@ export const MOD = 'scorpious187s-scifi-character-hud';
  *               look's own styles key off `data-sfh-look` (styles/looks.css). A look can open
  *               its own way: its animations are in styles/looks.css, and a `sequence` of its own
  *               names how long they run (SEQ_LONG).
+ *  - `genre`    which of the settings window's categories it is offered under.
  *  - `system`   a look made for one game system: worn by everyone in a world of that system,
  *               where nothing else can be chosen, and not offered in any other.
  */
@@ -31,6 +32,8 @@ export const DEVICES = {
 	tron: { id: 'tron', genre: 'scifi', label: 'SFH.Device.Tron', hint: 'SFH.Device.TronHint', art: 'disc', sequence: 'rez', switch: 'band' },
 	vambrace: { id: 'vambrace', genre: 'fantasy', label: 'SFH.Device.Vambrace', hint: 'SFH.Device.VambraceHint', art: 'bracer', sequence: 'sigil', switch: 'band' },
 	journal: { id: 'journal', genre: 'fantasy', label: 'SFH.Device.Journal', hint: 'SFH.Device.JournalHint', art: 'satchel', sequence: 'book', switch: 'band', projects: false },
+	// the High-rise: a tower whose floors are the tabs, for action games set in the 1980s (it is where a world of Outgunned starts)
+	highrise: { id: 'highrise', genre: 'action', label: 'SFH.Device.Highrise', hint: 'SFH.Device.HighriseHint', art: null, sequence: 'floors', switch: 'bar' },
 	// looks over the Vambrace and the Journal
 	reliquary: { id: 'reliquary', genre: 'fantasy', label: 'SFH.Device.Reliquary', hint: 'SFH.Device.ReliquaryHint', base: 'vambrace', art: 'reliquary', sequence: 'sigil', switch: 'band' },
 	runeforge: { id: 'runeforge', genre: 'fantasy', label: 'SFH.Device.Runeforge', hint: 'SFH.Device.RuneforgeHint', base: 'vambrace', art: 'runeforge', sequence: 'sigil', switch: 'band' },
@@ -49,6 +52,9 @@ export const DEVICES = {
 };
 
 export const DEFAULT_DEVICE = 'omni';
+
+/** The device a world of a system starts on, where the omni-tool would be out of place. Anything else can still be chosen. */
+export const SYSTEM_DEVICE = { outgunned: 'highrise' };
 
 /** Client and world settings keys. */
 export const S = {
@@ -103,6 +109,8 @@ export const SEQ_LONG = {
 	// the sci-fi looks' own openings (styles/looks.css): a hologram flickering in, a terminal
 	// typing its panels out, and a deck glitching open, each longer than the light coming on
 	flicker: { on: 1450, off: 780 }, type: { on: 2250, off: 780 }, glitch: { on: 1200, off: 780 },
+	// the High-rise lights its floors from the street up, and goes dark from the roof down (styles/highrise.css)
+	floors: { on: 1150, off: 820 },
 };
 
 /** How long a device's or a look's sequence runs, in ms. */

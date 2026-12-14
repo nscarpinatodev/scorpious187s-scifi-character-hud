@@ -1,4 +1,5 @@
 import { esc, lbl, pct } from './helpers.mjs';
+import { HIGHRISE } from './layout.mjs';
 
 /**
  * The housing each device draws around its own screen, ported from the mock-up
@@ -7,7 +8,7 @@ import { esc, lbl, pct } from './helpers.mjs';
  *
  * The omni-tool has none: its arm is part of the interface now, and its panels are light
  * in the air. TRON's are the same, on a square grid. The wrist unit has a case; the EVA has
- * a bezel and its own readout bays.
+ * a bezel and its own readout bays; the High-rise is a building.
  */
 
 /**
@@ -90,11 +91,63 @@ function retroTerminal() {
 	</svg>`;
 }
 
+/**
+ * The High-rise: a tower at night, the whole height of the board. Its floors are the tabs and its
+ * elevator rides between them (panels.mjs draws both, over the body left dark for them here); this
+ * is the building itself: the mast and its beacon, the crown, the sign, the shaft, and at the foot
+ * a lit lobby on Christmas Eve with a patrol car drawn up outside.
+ */
+function highriseTower() {
+	const { floors: F, shaft: S, indicator: I } = HIGHRISE;
+	const bulbs = [[161, 786, '#ff4b3c'], [173, 798, '#ffd633'], [158, 808, '#4d86ff'], [181, 812, '#ff4b3c'], [168, 818, '#63d68a'], [170, 780, '#ffd633']]
+		.map(([x, y, c]) => `<circle class="hr-bulb" cx="${x}" cy="${y}" r="2.2" fill="${c}"/>`).join('');
+	const mullions = Array.from({ length: 6 }, (_, i) => `<path d="M${40 + i * 30} 724V826"/>`).join('');
+	const lobby = F.y + F.h + 8;
+	return `<svg class="hr-tower" width="300" height="860" viewBox="0 0 300 860" style="position:absolute;left:0;top:0" aria-hidden="true">
+		<defs>
+			<linearGradient id="sfh-hr-body" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#18243e"/><stop offset=".12" stop-color="#0c1426"/><stop offset=".9" stop-color="#080d1a"/><stop offset="1" stop-color="#05080f"/></linearGradient>
+			<linearGradient id="sfh-hr-brass" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f6e4a6"/><stop offset=".5" stop-color="#c9a04c"/><stop offset="1" stop-color="#8c6722"/></linearGradient>
+			<linearGradient id="sfh-hr-lobby" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffe3a0"/><stop offset="1" stop-color="#c98a2e"/></linearGradient>
+		</defs>
+		<path d="M150 14V64M138 32h24M142 46h16" stroke="#3a4866" stroke-width="3" fill="none"/>
+		<circle class="hr-beacon" cx="150" cy="13" r="5" fill="#ff3b2c" style="filter:drop-shadow(0 0 6px rgb(255 59 44 / 95%))"/>
+		<rect x="104" y="62" width="92" height="32" fill="url(#sfh-hr-body)" stroke="#26324d"/>
+		<rect x="64" y="92" width="172" height="34" fill="url(#sfh-hr-body)" stroke="#26324d"/>
+		<rect x="50" y="120" width="200" height="8" fill="#26324d"/>
+		<rect x="24" y="126" width="252" height="708" fill="url(#sfh-hr-body)" stroke="#26324d" stroke-width="1.5"/>
+		<path d="M24 126V834" stroke="#3d4f78" stroke-width="2"/>
+		<text x="140" y="166" text-anchor="middle" font-family="Michroma, sans-serif" font-size="21" letter-spacing="9" fill="#ffe9b0" style="filter:drop-shadow(0 0 8px rgb(255 214 120 / 85%))">PLAZA</text>
+		<path d="M40 178H240" stroke="#c9a04c" stroke-width="1.5"/>
+		<rect x="${S.x}" y="${S.y}" width="${S.w}" height="${S.h}" fill="#020408" stroke="#26324d"/>
+		<path d="M${S.x + S.w / 2} ${S.y}V${S.y + S.h}" stroke="#1a2338" stroke-width="1" stroke-dasharray="2 5"/>
+		<rect x="24" y="${lobby}" width="252" height="${834 - lobby}" fill="#131b2e" stroke="#26324d"/>
+		<rect x="34" y="710" width="162" height="10" fill="url(#sfh-hr-brass)" stroke="#3a2a08" stroke-width=".8"/>
+		<rect x="40" y="724" width="150" height="102" fill="url(#sfh-hr-lobby)" fill-opacity=".9"/>
+		<g stroke="#3a2a08" stroke-width="2" fill="none">${mullions}<path d="M40 752H190"/></g>
+		<path d="M168 822 L171 774 L174 822 Z M150 822 L171 776 L192 822 Z" fill="#1d5a32" stroke="#0e3319" stroke-width="1"/>
+		<path d="M171 766 l2 5 5 0 -4 3 2 5 -5 -3 -5 3 2 -5 -4 -3 5 0 z" fill="#ffe873"/>
+		<g>${bulbs}</g>
+		<rect x="${I.x}" y="${I.y}" width="${I.w}" height="${I.h}" rx="2" fill="#000" stroke="url(#sfh-hr-brass)" stroke-width="2"/>
+		<rect x="${I.x}" y="742" width="${I.w}" height="84" fill="#0a0f1c" stroke="#26324d"/>
+		<path d="M${I.x + I.w / 2} 746V824" stroke="url(#sfh-hr-brass)" stroke-width="2"/>
+		<g>
+			<path d="M46 833 v-9 q0 -5 6 -6 l13 -2 q9 -12 17 -12 h28 q8 0 17 12 l15 3 q6 1 6 6 v8 z" fill="#0b0f18" stroke="#4a5d8c" stroke-width="1.2"/>
+			<path d="M70 816 q7 -9 13 -9 h26 q6 0 13 9 z" fill="#1b2a4a"/>
+			<path d="M52 823 H147" stroke="#e9edf5" stroke-width="2.5"/>
+			<circle cx="70" cy="833" r="6.5" fill="#05070b" stroke="#4a5d8c"/><circle cx="128" cy="833" r="6.5" fill="#05070b" stroke="#4a5d8c"/>
+			<rect class="hr-red" x="84" y="798" width="12" height="6" rx="1.5" fill="#ff3b3b" style="filter:drop-shadow(0 0 9px rgb(255 50 50 / 95%))"/>
+			<rect class="hr-blue" x="97" y="798" width="12" height="6" rx="1.5" fill="#4d86ff" style="filter:drop-shadow(0 0 9px rgb(70 130 255 / 95%))"/>
+		</g>
+		<rect x="0" y="834" width="300" height="6" fill="#0a0d14"/>
+	</svg>`;
+}
+
 /** Behind the panels, and outside the fold: housing that stays put. A look may bring its own. */
 export function ornBack(device, c, look = null) {
 	if (look === 'retro') return retroTerminal();
 	if (device === 'journal') return journalBook(c);
 	if (device === 'vambrace') return vambraceSigil();
+	if (device === 'highrise') return highriseTower();
 	if (device === 'omni') {
 		return `<svg width="1280" height="740" viewBox="0 0 1280 740" style="position:absolute;inset:0" aria-hidden="true">
 			<defs><pattern id="sfh-hx" width="28" height="48.5" patternUnits="userSpaceOnUse">
@@ -149,7 +202,7 @@ export function evaReadouts(c) {
 				<circle cx="130" cy="66" r="44" fill="none" stroke="var(--hot)" stroke-opacity=".5" stroke-dasharray="3 5"/>
 				<circle cx="130" cy="66" r="30" fill="var(--hot)" fill-opacity=".08" stroke="var(--hot)"/>${bars}</svg></div>
 		<div class="slot pnl" style="left:976px;top:86px;width:278px;height:52px;flex-direction:row;align-items:center;justify-content:space-between;padding:0 14px;background:#000">
-			${lbl('Level')}<span class="big hot" style="font-size:28px">${c.level}</span></div>
+			${lbl('Level')}<span class="big hot" style="font-size:28px">${c.level ?? '—'}</span></div>
 		<div class="slot pnl" style="left:976px;top:150px;width:278px;height:160px;background:#000;overflow:hidden">
 			<svg width="276" height="158" style="position:absolute;inset:0" aria-hidden="true">
 				<g stroke="var(--hot)" stroke-opacity=".18"><path d="M0 31H276M0 62H276M0 94H276M0 125H276M46 0V158M92 0V158M138 0V158M184 0V158M230 0V158"/></g>

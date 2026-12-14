@@ -20,6 +20,8 @@ export const BOARD = {
 	nod: { w: 1280, h: 860 },
 	// the open book: 1200 × 800 of pages at 40,34, in a cover that overhangs them by 38
 	journal: { w: 1280, h: 860 },
+	// the tower stands the whole height of the board at its left, the panels beside it
+	highrise: { w: 1280, h: 860 },
 };
 
 /** The dossier's parts, in board pixels: its heading, a shields bar, a Paragon or Renegade track. */
@@ -41,7 +43,7 @@ export function dossierHeight(device, x) {
 		NARROW.has(device) && x.credits != null && x.omniGel && DOSSIER.kit].filter(Boolean);
 	const body = rows.reduce((h, row) => h + DOSSIER.gap + row, 0);
 	// the EVA's caption and bay padding stand in for the panel's own heading
-	if (device === 'gdi' || device === 'nod') return 46 + body - DOSSIER.gap;
+	if (device === 'gdi' || device === 'nod' || device === 'highrise') return 46 + body - DOSSIER.gap;
 	return 26 + DOSSIER.head + body;
 }
 
@@ -99,6 +101,26 @@ export function layout(device, dossier = 0) {
 			nav: [24, 266, 188, 532],
 		};
 	}
+	/*
+	 * The High-rise: the tower down the left (ornaments.mjs), its floors the tabs and its elevator
+	 * shaft beside them; the floor chosen takes the middle of the board; and down the right the
+	 * building's desk: the vitals, what is on the character, and the readout. The dossier, where
+	 * there is one, takes the top of the readout's room.
+	 */
+	if (device === 'highrise') {
+		const d = Math.min(dossier, 170);
+		const F = HIGHRISE.floors;
+		return {
+			identity: [306, 20, 948, 50],
+			projection: [306, 82, 668, 668],
+			defenses: [306, 762, 668, 78],
+			vitals: [990, 82, 264, 282],
+			effects: [990, 376, 264, 130],
+			extras: [990, 518, 264, d],
+			readout: extras ? [990, 530 + d, 264, 310 - d] : [990, 518, 264, 322],
+			nav: [F.x, F.y, F.w, F.h],
+		};
+	}
 	// EVA, both schemes: the effects and the dossier share the bay under the vitals, 530–836
 	const d = Math.min(dossier, 214);
 	return {
@@ -113,6 +135,18 @@ export function layout(device, dossier = 0) {
 	};
 }
 
+/**
+ * The High-rise's tower, in board pixels: where its floors stand, the elevator shaft beside them,
+ * the floor indicator over the lobby's elevator doors, and the number of its lowest floor. The
+ * drawing (ornaments.mjs) and the tabs (panels.mjs) are both laid out from these.
+ */
+export const HIGHRISE = {
+	floors: { x: 34, y: 190, w: 204, h: 500, gap: 6 },
+	shaft: { x: 246, y: 188, w: 24, h: 504 },
+	indicator: { x: 202, y: 704, w: 70, h: 28 },
+	first: 30,
+};
+
 /** The EVA console captions its bays; the other devices do not. */
 export const EVA_CAP = {
 	vitals: 'Unit Status',
@@ -123,6 +157,22 @@ export const EVA_CAP = {
 	identity: null,
 	projection: null,
 };
+
+/**
+ * What a device calls its panels, where it captions them: the EVA console its bays, the High-rise
+ * the plates on its desk. The High-rise names the panel of what is on the character as the
+ * character's own tab for it is named (Outgunned's "You Look").
+ * @param {string} device
+ * @param {object} c  The character as its adapter read it.
+ * @returns {object|null}
+ */
+export function captions(device, c) {
+	if (device === 'gdi' || device === 'nod') return EVA_CAP;
+	if (device === 'highrise') {
+		return { vitals: 'Security Desk', effects: c?.tabs?.find((t) => t.id === 'effects')?.label ?? 'Effects', extras: 'Dossier', readout: 'Intel' };
+	}
+	return null;
+}
 
 /** The order panels rise in, and how far apart, when the device powers up. */
 export const SEQ_ORDER = {

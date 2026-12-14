@@ -54,8 +54,9 @@ const results = await page.evaluate(async () => {
 	let world = parts(form, 'worldDevice');
 	let mine = parts(form, 'device');
 	check('each gets a category menu beside its look menu', world.category?.matches('select.sfh-category') && mine.category?.matches('select.sfh-category') && world.category.parentElement === world.select.parentElement);
-	check('the Default device offers science fiction and fantasy', [...world.category.options].map((o) => o.value).join() === 'scifi,fantasy');
-	check('My device can also follow the world default', [...mine.category.options].map((o) => o.value).join() === 'world,scifi,fantasy');
+	check('the Default device offers science fiction, fantasy and action', [...world.category.options].map((o) => o.value).join() === 'scifi,fantasy,action');
+	check('My device can also follow the world default', [...mine.category.options].map((o) => o.value).join() === 'world,scifi,fantasy,action');
+	check('every device and look is in one of the categories offered', Object.values(DEVICES).every((d) => ['scifi', 'fantasy', 'action'].includes(d.genre)) && DEVICES.highrise.genre === 'action');
 	check("the category is the chosen look's", world.category.value === 'scifi' && world.select.value === 'omni');
 	check('only that category\'s looks are offered, in their order', world.offered.join() === scifi.join(), world.offered);
 	check('following the world default shows only the category', mine.category.value === 'world' && mine.select.hidden && mine.select.value === '');

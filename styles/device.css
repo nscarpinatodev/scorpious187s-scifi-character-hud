@@ -89,6 +89,27 @@ body[data-sfh-device="nod"] {
 	--sfh-radius: 0px;
 }
 
+/* the High-rise: a tower at night, brass and lit windows on dark blue glass, an alarm's red for what is wrong */
+body[data-sfh-device="highrise"] {
+	--sfh-bg-rgb: 8 12 22;
+	--sfh-hot: #f2c35a;
+	--sfh-glow: rgb(242 195 90 / 40%);
+	--sfh-bright: #fff6e0;
+	--sfh-text: #efe6d2;
+	--sfh-dim: #b9a77c;
+	--sfh-line: rgb(214 170 84 / 60%);
+	--sfh-line-2: rgb(214 170 84 / 18%);
+	--sfh-hover: rgb(242 195 90 / 12%);
+	--sfh-panel: rgb(9 13 24 / 92%);
+	--sfh-cell: rgb(4 7 14 / 85%);
+	--sfh-acc: #ff5a36;
+	--sfh-bad: #ff5a36;
+	--sfh-face: Rajdhani, "Arial Narrow", sans-serif;
+	--sfh-display: Michroma, Rajdhani, sans-serif;
+	--sfh-mono: "Share Tech Mono", ui-monospace, monospace;
+	--sfh-radius: 2px;
+}
+
 /* TRON: light lines on black, with the rival programs' orange as the accent */
 body[data-sfh-device="tron"] {
 	--sfh-bg-rgb: 1 6 10;

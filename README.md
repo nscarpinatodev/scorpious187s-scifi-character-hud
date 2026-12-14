@@ -3,7 +3,8 @@
 Turns the Foundry VTT interface into the device your character is wearing — a **Mass Effect
 omni-tool**, a **synthwave wrist computer**, a **Command & Conquer EVA console**, or a **TRON
 identity disc** — or, for fantasy games, an **Adventurer's Journal** opened across the table or a
-**Runic Vambrace** whose runes weave the sheet in spell-light, on Foundry v13–v14.
+**Runic Vambrace** whose runes weave the sheet in spell-light, or, for action games, a **High-rise**
+whose floors are the sheet's tabs, on Foundry v13–v14.
 
 The foot of the screen becomes the device, Foundry's macro bar rides on it, and the device's
 switch raises a projected character sheet over the canvas.
@@ -27,12 +28,17 @@ https://github.com/nscarpinatodev/scorpious187s-scifi-character-hud/releases/lat
 - Foundry VTT **v13+** (verified on **v14**)
 - **[Scorpious187's Module Library](https://github.com/nscarpinatodev/scorpious187s-lib)**
 - One of: **PF2e** 7.0+, **SF2e** 1.0+, **D&D 5e** 5.0+, **D&D 3.5e** (the "Dungeons & Dragons
-  3.5 SRD" system, D35E) 3.0+, or **Fallout 2d20** 11.0+ (see below)
+  3.5 SRD" system, D35E) 3.0+, **Outgunned** 14.0+, or **Fallout 2d20** 11.0+ (see below)
 
 **In a D&D 3.5e world** the projection has the system's own sheet in eight tabs: Character,
 Attacks, Skills, Spells, Feats, Inventory, Effects and Biography. Prepared casters prepare copies
 of a spell from the Spells tab, and spontaneous casters spend their slots there. Every roll goes
 through the system's own, with its dialogs, as from its sheet.
+
+**In an Outgunned world** the projection has the Hero Sheet in six tabs: Skills, Feats, You Look,
+Gear, Rides and Hero, with Grit, Adrenaline, Spotlight and the Death Roulette as the vitals and
+the five Attributes, the Cash and the Heat beside them. Every roll is the system's own, with its
+dialog. The world starts on the High-rise; any other device can be chosen.
 
 **In a Fallout 2d20 world** the HUD has no projection of its own. The interface, chat, carousel
 and scene bar work as in any system, and with
@@ -67,8 +73,9 @@ and legendary actions and resistance.
 
 ## What you get
 
-- **Seven devices, and eleven looks.** Omni-tool, wrist computer, EVA (GDI), EVA (Nod) and TRON,
-  and for fantasy games the Adventurer's Journal and the Runic Vambrace. Over them, four fantasy
+- **Eight devices, and eleven looks.** Omni-tool, wrist computer, EVA (GDI), EVA (Nod) and TRON,
+  for fantasy games the Adventurer's Journal and the Runic Vambrace, and for action games the
+  High-rise. Over them, four fantasy
   looks (the Reliquary, Runeforge and Witchfire over the Vambrace, the Grove over the Journal)
   and seven for science fiction (the Holoprojector, Armored gauntlet, Comm unit, Datapad, Crystal
   core, Retro terminal and Cyberdeck). Every device and look works with every system. The GM sets
@@ -80,6 +87,9 @@ and legendary actions and resistance.
   on the left page, everything else kept as notes on the right, with index tabs cut into the
   pages and the interface around it in ink on paper, dark enough to read wherever it falls:
   the controls Foundry fades until they are pointed at stop fading while the page still reads.
+- **The High-rise.** A tower at night in brass and smoked glass. Its floors are the tabs: press
+  one and it lights, and the elevator rides the shaft to it. The sheet is the floor you are on,
+  the building's desk down the right, and the macro bar the elevator's panel of round buttons.
 - **The Runic Vambrace.** An engraved bracer whose runes kindle one after another; a sigil turns
   open behind the board and the panels are drawn out of the light in dark glass edged in blue.
 - **Four looks.** The Reliquary (white gold and stained glass, for a cleric or a paladin), the

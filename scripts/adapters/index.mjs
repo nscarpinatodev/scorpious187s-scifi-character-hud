@@ -1,6 +1,7 @@
 import * as pf2eFamily from './pf2e-family.mjs';
 import * as dnd5e from './dnd5e.mjs';
 import * as d35e from './d35e.mjs';
+import * as outgunned from './outgunned.mjs';
 
 /**
  * One adapter per game system. An adapter answers three questions:
@@ -26,7 +27,7 @@ import * as d35e from './d35e.mjs';
  * Adding a system means adding a file here. Nothing else in the module knows or cares
  * which system is running.
  */
-const ADAPTERS = [pf2eFamily, dnd5e, d35e];
+const ADAPTERS = [pf2eFamily, dnd5e, d35e, outgunned];
 
 export function getAdapter(systemId = game.system?.id) {
 	return ADAPTERS.find((a) => a.SYSTEMS.includes(systemId)) ?? null;

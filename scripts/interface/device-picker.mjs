@@ -1,8 +1,8 @@
 import { MOD, S, DEVICES } from '../constants.mjs';
 
 /**
- * The Default device and My device settings, as two menus: a category (science fiction or
- * fantasy, and for My device, following the world's default) and then a look from that category
+ * The Default device and My device settings, as two menus: a category (science fiction, fantasy
+ * or action, and for My device, following the world's default) and then a look from that category
  * only. Eighteen devices and looks in one list mixed an omni-tool with a satchel.
  *
  * Only the settings window changes. The setting still holds the one device or look chosen, so
@@ -11,7 +11,7 @@ import { MOD, S, DEVICES } from '../constants.mjs';
  */
 
 /** The categories, in the order they are offered, and what each is called. */
-const CATEGORIES = { scifi: 'SFH.Settings.CategorySciFi', fantasy: 'SFH.Settings.CategoryFantasy' };
+const CATEGORIES = { scifi: 'SFH.Settings.CategorySciFi', fantasy: 'SFH.Settings.CategoryFantasy', action: 'SFH.Settings.CategoryAction' };
 const WORLD = 'world';
 
 const categoryOf = (value) => (value ? DEVICES[value]?.genre ?? 'scifi' : WORLD);

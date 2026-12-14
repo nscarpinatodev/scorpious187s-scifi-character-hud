@@ -1,4 +1,4 @@
-import { MOD, S, DEVICES, DEFAULT_DEVICE } from './constants.mjs';
+import { MOD, S, DEVICES, DEFAULT_DEVICE, SYSTEM_DEVICE } from './constants.mjs';
 import { applySheetTabs } from './interface/sheet-tabs.mjs';
 import { applySheetMarks } from './interface/sheet-marks.mjs';
 
@@ -17,6 +17,8 @@ import { applySheetMarks } from './interface/sheet-marks.mjs';
 export function registerSettings(onDeviceChange, onControlIconsChange, onFontChange, onHeadingColorChange, onCarouselChange, onScenesChange) {
 	const scope = personalScope();
 	carry.clear();
+	own.clear();
+	applies.clear();
 	// whether this browser's choices have been carried into this world for this user: read first
 	game.settings.register(MOD, S.carried, { scope, config: false, type: Boolean, default: false });
 	let carried = scope !== 'user';
@@ -32,7 +34,14 @@ export function registerSettings(onDeviceChange, onControlIconsChange, onFontCha
 			carry.found = true;
 			if (was !== (cfg.default ?? null)) carry.set(key, was);
 		}
-		game.settings.register(MOD, key, { ...cfg, scope, ...(was !== undefined ? { default: was } : {}) });
+		game.settings.register(MOD, key, {
+			...cfg,
+			scope,
+			...(was !== undefined ? { default: was } : {}),
+			...(cfg.onChange ? { onChange: () => ownChange(key, cfg.onChange) } : {}),
+		});
+		if (cfg.onChange) applies.set(key, cfg.onChange);
+		noteOwn(key);
 	};
 
 	// a look made for one system is offered nowhere else; in a world of that system it is all there is
@@ -48,7 +57,7 @@ export function registerSettings(onDeviceChange, onControlIconsChange, onFontCha
 		config: choosable,
 		type: String,
 		choices: deviceChoices,
-		default: DEFAULT_DEVICE,
+		default: startingDevice(),
 		onChange: (world) => {
 			onDeviceChange?.();
 			// a device of your own wins over the world's, so changing the world's shows you nothing: say why
@@ -320,6 +329,41 @@ function personalScope() {
 	return Object.values(globalThis.CONST?.SETTING_SCOPES ?? {}).includes('user') ? 'user' : 'client';
 }
 
+/**
+ * This user's own value of each of their settings, as last seen.
+ *
+ * A setting kept in the world is a document, and Foundry tells every client at the table when
+ * one is made or changed, and runs the setting's onChange on each of them with the new value:
+ * another player's value, on a setting that is a player's own. Acted on, one player's change
+ * of device, grid or chat colors redrew everyone's screen, and where the value itself was
+ * applied, changed it. So a change is taken only if this user's own value is no longer what
+ * it was, and what is applied is that value, read back, never the one handed over.
+ */
+const own = new Map();
+
+/** What each of those settings does when it changes: setting key to its onChange. */
+const applies = new Map();
+
+/** A setting's value as something two of which can be compared: a color is an object. */
+function plain(value) {
+	return value === null || value === undefined ? 'null' : JSON.stringify(value?.valueOf?.() ?? value);
+}
+
+/** Note this user's own value of a setting, as it stands. */
+function noteOwn(key) {
+	try {
+		own.set(key, plain(game.settings.get(MOD, key)));
+	} catch { /* not readable yet: the first change of it is taken */ }
+}
+
+/** Run a setting's onChange if this user's own value changed, with that value. */
+function ownChange(key, onChange) {
+	const value = game.settings.get(MOD, key);
+	if (own.get(key) === plain(value)) return;
+	own.set(key, plain(value));
+	onChange(value);
+}
+
 /** What is waiting to be carried over: setting key to the value the browser kept. */
 const carry = Object.assign(new Map(), { found: false });
 
@@ -356,6 +400,16 @@ function kept(key, cfg) {
  * have still to carry it.
  */
 export async function carrySettings() {
+	// the game is ready: what each setting is for this user is certain now, and anything that
+	// was not what it seemed when the settings were registered is put right
+	for (const key of own.keys()) {
+		try {
+			if (applies.has(key)) ownChange(key, applies.get(key));
+			else noteOwn(key);
+		} catch (err) {
+			console.warn(`${MOD} | could not apply the "${key}" setting`, err);
+		}
+	}
 	if (!carry.found) return;
 	let failed = false;
 	for (const [key, value] of carry) {
@@ -383,6 +437,11 @@ function offered(device) {
 	return !device.system || device.system === game.system?.id;
 }
 
+/** The device a world starts on: its system's own, where it has one, or the omni-tool. */
+function startingDevice() {
+	return SYSTEM_DEVICE[game.system?.id] ?? DEFAULT_DEVICE;
+}
+
 /** The look made for this world's system, which everyone wears there, or null. */
 export function lockedDevice() {
 	return Object.values(DEVICES).find((d) => d.system && d.system === game.system?.id)?.id ?? null;
@@ -394,7 +453,7 @@ function chosenDevice() {
 	if (locked) return locked;
 	const mine = game.settings.get(MOD, S.device);
 	const id = mine || game.settings.get(MOD, S.worldDevice);
-	return DEVICES[id] && offered(DEVICES[id]) ? id : DEFAULT_DEVICE;
+	return DEVICES[id] && offered(DEVICES[id]) ? id : startingDevice();
 }
 
 /**

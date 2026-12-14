@@ -15,6 +15,7 @@ import { markMessage } from './interface/chat-modes.mjs';
 import { followChat, keepFollowing } from './interface/chat-follow.mjs';
 import { dressBubble } from './interface/bubbles.mjs';
 import { openRollsInCard } from './interface/roll-breakdown.mjs';
+import { keepWheelOffMap } from './interface/wheel.mjs';
 import { PipBoy } from './interface/pipboy.mjs';
 import { holdApTracker, adoptApTracker } from './interface/ap-tracker.mjs';
 import { refreshObstacles } from './interface/obstacles.mjs';
@@ -127,6 +128,8 @@ Hooks.once('ready', () => {
 	followChat();
 	// D&D 5e: a roll's dice open in its card, not in a pop-up over the next one
 	openRollsInCard();
+	// the wheel between two controls of the interface is not the map's to zoom with
+	keepWheelOffMap();
 	Carousel.schedule();
 	SceneBar.ready();
 	if (!DeviceChrome.mount()) {

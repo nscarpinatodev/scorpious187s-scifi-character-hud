@@ -1,0 +1,286 @@
+/*
+ * MOCK-UPS, not part of the module: two concepts for a device of its own for Outgunned, each
+ * with its own arrangement of the panels rather than a new dress on an old one. Christmas Eve,
+ * 1988, a tower in Los Angeles. (A third, the High-rise, was chosen and built: styles/highrise.css.)
+ *
+ *   vault      a round door swung open on seven locks, safe-deposit boxes for tabs, the sheet on bond paper
+ *   newscast   the late news, live at the scene: a rundown of tabs, a lower third, a ticker
+ *
+ * They are played in the harness (tools/mockup-80s.mjs, harness-device.html?mockup=80s) on an
+ * Outgunned Hero read by the module's own adapter (scripts/adapters/outgunned.mjs), in the EVA
+ * console's panels moved to where each concept wants them. Built for real, each would be a device
+ * with a layout of its own (projection/layout.mjs). None of them names the film or anything in it.
+ */
+
+/* ---------------------------------------------------------------- what the three share */
+#sfh-projection .sfh-stage[data-device]:is([data-look="vault"], [data-look="newscast"]) { overflow: visible; background: none; }
+#sfh-projection .sfh-stage:is([data-look="vault"], [data-look="newscast"]) > .ornlayer:first-child > :not(.dh-orn) { display: none; }
+#sfh-projection .sfh-stage:is([data-look="vault"], [data-look="newscast"]) .foldwrap > :is(.sweep, .flare) { display: none !important; }
+#sfh-projection .sfh-stage[data-device]:is([data-look="vault"], [data-look="newscast"]):is(.sfh-seq-on, .sfh-seq-off) .foldwrap { animation: none; }
+/* the EVA's own bays (its link, its radar, its ladder) are not part of these */
+#sfh-projection .sfh-stage:is([data-look="vault"], [data-look="newscast"]) .foldwrap > .slot:not([data-slot]):not(.cameos) { display: none !important; }
+#sfh-projection .sfh-stage:is([data-look="vault"], [data-look="newscast"]) [data-slot="extras"] { display: none; }
+#sfh-projection .sfh-stage[data-look="vault"] .foldwrap > .scanfx { display: none; }
+#sfh-projection .sfh-stage:is([data-look="vault"], [data-look="newscast"]) .dh-orn { position: absolute; pointer-events: none; }
+#sfh-projection .sfh-stage:is([data-look="vault"], [data-look="newscast"]) .cameos { display: flex; padding: 0; border: 0; background: none; box-shadow: none; }
+#sfh-projection .sfh-stage:is([data-look="vault"], [data-look="newscast"]) .cameos .navb { position: relative; inset: auto; width: auto; height: auto; min-width: 0; min-height: 0; margin: 0; }
+#sfh-projection .sfh-stage:is([data-look="vault"], [data-look="newscast"]) [data-slot="effects"] .hd { display: none; }
+/* the Death Roulette is a revolver's cylinder: six chambers, a cartridge in each one that is loaded */
+#sfh-projection .sfh-stage:is([data-look="vault"], [data-look="newscast"]) .cell.trk:has(.seg[data-act="deathRoulette"]) .segs {
+	position: relative; flex: none; width: 78px; height: 78px; padding: 0; border-radius: 50%; border: 2px solid #101214;
+	background: radial-gradient(circle, #050607 0 6px, #7b858e 6px 8px, transparent 8px), radial-gradient(circle at 35% 30%, #9aa4ad, #3a4046 72%);
+	box-shadow: inset 0 0 0 3px rgba(255, 255, 255, .1), 0 3px 8px rgba(0, 0, 0, .65);
+}
+#sfh-projection .sfh-stage:is([data-look="vault"], [data-look="newscast"]) .seg[data-act="deathRoulette"] {
+	position: absolute; left: calc(50% - 10px + 25px * sin(var(--a))); top: calc(50% - 10px - 25px * cos(var(--a))); width: 20px; height: 20px; flex: none; min-width: 0;
+	border-radius: 50%; transform: none; border: 2px solid #101214; background: #050607; box-shadow: inset 0 3px 4px #000;
+}
+#sfh-projection .sfh-stage:is([data-look="vault"], [data-look="newscast"]) .seg[data-act="deathRoulette"]:hover { background: #3a2a08; }
+#sfh-projection .sfh-stage:is([data-look="vault"], [data-look="newscast"]) .seg[data-act="deathRoulette"].on {
+	background: radial-gradient(circle, #8c6722 0 3px, #3a2a08 3px 4.5px, transparent 4.5px), radial-gradient(circle at 40% 35%, #fff0bd, #d9b45a 55%, #8c6722);
+	border-color: #3a2a08; box-shadow: 0 0 9px rgba(255, 90, 54, .9);
+}
+#sfh-projection .sfh-stage .seg[data-act="deathRoulette"]:nth-child(1) { --a: 0deg; } #sfh-projection .sfh-stage .seg[data-act="deathRoulette"]:nth-child(2) { --a: 60deg; }
+#sfh-projection .sfh-stage .seg[data-act="deathRoulette"]:nth-child(3) { --a: 120deg; } #sfh-projection .sfh-stage .seg[data-act="deathRoulette"]:nth-child(4) { --a: 180deg; }
+#sfh-projection .sfh-stage .seg[data-act="deathRoulette"]:nth-child(5) { --a: 240deg; } #sfh-projection .sfh-stage .seg[data-act="deathRoulette"]:nth-child(6) { --a: 300deg; }
+/* a Spotlight is a lamp */
+#sfh-projection .sfh-stage:is([data-look="vault"], [data-look="newscast"]) .seg[data-act="spotlight"] { flex: 0 0 22px; height: 22px; border-radius: 50%; transform: none; }
+#sfh-projection .sfh-stage:is([data-look="vault"], [data-look="newscast"]) .seg[data-act="spotlight"].on { background: radial-gradient(circle, #ffffff 0 22%, #fff0bd 45%, #f2c35a); border-color: #fff6e0; box-shadow: 0 0 14px 2px rgba(255, 233, 168, .85); }
+#sfh-projection .sfh-stage:is([data-look="vault"], [data-look="newscast"]) .og-vitals { align-content: start; }
+#sfh-projection .sfh-stage:is([data-look="vault"], [data-look="newscast"]) .og-vitals .seg:is(.og-grit, [data-act="adrenaline"]) { height: 14px; }
+
+/* ====================================================================== 2. the Vault */
+body[data-sfh-device][data-sfh-look="vault"] {
+	--sfh-bg-rgb: 30 34 38; --sfh-hot: #e2c170; --sfh-glow: rgb(0 0 0 / 30%); --sfh-bright: #ffffff; --sfh-text: #e6eaed; --sfh-dim: #a3adb6;
+	--sfh-line: rgb(170 180 190 / 55%); --sfh-line-2: rgb(170 180 190 / 18%); --sfh-hover: rgb(226 193 112 / 14%);
+	--sfh-panel: rgb(38 43 48 / 95%); --sfh-cell: rgb(22 25 28 / 88%); --sfh-acc: #5fe08a; --sfh-bad: #ff5a4a;
+	--sfh-face: Rajdhani, sans-serif; --sfh-display: Cinzel, serif; --sfh-mono: 'Share Tech Mono', ui-monospace, monospace; --sfh-radius: 3px;
+}
+#sfh-projection .sfh-stage[data-device][data-look="vault"] {
+	--scan: transparent; --bg: transparent;
+	--pnl: repeating-linear-gradient(90deg, rgba(255, 255, 255, .025) 0 1px, transparent 1px 3px), linear-gradient(170deg, #454c53, #2a2f34 45%, #33393f 70%, #22262a);
+	--pnl2: rgba(0, 0, 0, .22); --line: rgba(190, 200, 210, .5); --line2: rgba(190, 200, 210, .2); --text: #e6eaed; --bright: #ffffff; --dim: #a9b3bc;
+	--hot: #e2c170; --hotbg: rgba(226, 193, 112, .18); --hover: rgba(226, 193, 112, .1); --glow: transparent;
+	--acc: #e2c170; --accbg: rgba(226, 193, 112, .16); --bad: #ff5a4a; --good: #5fe08a;
+	--font: Rajdhani, sans-serif; --display: Cinzel, serif; --mono: 'Share Tech Mono', ui-monospace, monospace;
+	--r: 3px; --clip: none; --camt: #1b1e22; --camb: #121417;
+	--pshadow: inset 0 1px 0 rgba(255, 255, 255, .22), inset 0 -2px 0 rgba(0, 0, 0, .45), 0 10px 26px rgba(0, 0, 0, .6);
+}
+#sfh-projection .sfh-stage[data-look="vault"] [data-slot="identity"] { left: 300px !important; top: 8px !important; width: 954px !important; height: 50px !important; }
+#sfh-projection .sfh-stage[data-look="vault"] [data-slot="projection"] { left: 300px !important; top: 86px !important; width: 668px !important; height: 640px !important; }
+#sfh-projection .sfh-stage[data-look="vault"] [data-slot="defenses"] { left: 300px !important; top: 752px !important; width: 668px !important; height: 78px !important; }
+#sfh-projection .sfh-stage[data-look="vault"] [data-slot="vitals"] { left: 990px !important; top: 326px !important; width: 264px !important; height: 282px !important; }
+#sfh-projection .sfh-stage[data-look="vault"] [data-slot="readout"] { left: 990px !important; top: 620px !important; width: 264px !important; height: 210px !important; }
+#sfh-projection .sfh-stage[data-look="vault"] [data-slot="effects"] { left: 26px !important; top: 660px !important; width: 258px !important; height: 170px !important; }
+#sfh-projection .sfh-stage[data-device][data-look="vault"] [data-slot="vitals"] > .cap { font-size: 0 !important; }
+#sfh-projection .sfh-stage[data-device][data-look="vault"] [data-slot="vitals"] > .cap::after { content: 'THE HERO'; font-size: 11.5px; letter-spacing: 3px; }
+#sfh-projection .sfh-stage[data-device][data-look="vault"] [data-slot="effects"] > .cap { font-size: 0 !important; }
+#sfh-projection .sfh-stage[data-device][data-look="vault"] [data-slot="effects"] > .cap::after { content: 'YOU LOOK'; font-size: 11.5px; letter-spacing: 3px; }
+#sfh-projection .sfh-stage[data-look="vault"] .vault-art { inset: 0; width: 100%; height: 100%; overflow: visible; }
+
+/* a panel is a steel plate, riveted at the corners, its name stamped on a black strip */
+#sfh-projection .sfh-stage[data-device][data-look="vault"] .pnl { border: 1px solid #0c0e10; }
+#sfh-projection .sfh-stage[data-device][data-look="vault"] .cap {
+	background: linear-gradient(180deg, var(--camt), var(--camb)); border-bottom: 1px solid #000; box-shadow: 0 1px 0 rgba(255, 255, 255, .14);
+	color: #e2c170; font-family: Cinzel, serif; font-size: 11.5px; font-weight: 700; letter-spacing: .26em;
+}
+#sfh-projection .sfh-stage[data-device][data-look="vault"] .lbl { color: var(--dim); letter-spacing: .14em; }
+#sfh-projection .sfh-stage[data-device][data-look="vault"] :is(.big, .cell .v) { color: #ffffff; text-shadow: 0 -1px 0 rgba(0, 0, 0, .7), 0 1px 0 rgba(255, 255, 255, .2); }
+#sfh-projection .sfh-stage[data-device][data-look="vault"] .cell { background: rgba(0, 0, 0, .25); border-color: rgba(0, 0, 0, .5); box-shadow: 0 1px 0 rgba(255, 255, 255, .1); }
+#sfh-projection .sfh-stage[data-device][data-look="vault"] .b { background: linear-gradient(180deg, #5a626a, #33393f); border: 1px solid #0c0e10; border-radius: 3px; color: #f0f3f5; box-shadow: inset 0 1px 0 rgba(255, 255, 255, .3); }
+#sfh-projection .sfh-stage[data-device][data-look="vault"] .b:is(:hover, :focus-visible) { background: linear-gradient(180deg, #6d7780, #414950); }
+#sfh-projection .sfh-stage[data-device][data-look="vault"] .b.on { background: linear-gradient(180deg, #f3dc9a, #c9a04c); border-color: #5a4312; color: #241a06; text-shadow: none; }
+#sfh-projection .sfh-stage[data-device][data-look="vault"] .b.on * { color: #241a06; }
+#sfh-projection .sfh-stage[data-device][data-look="vault"] .ident > .big:first-child { font-size: 0 !important; letter-spacing: 0 !important; }
+#sfh-projection .sfh-stage[data-device][data-look="vault"] .ident > .big:first-child::after { content: 'VAULT · SEVEN LOCKS'; font: 700 15px/1 Cinzel, serif; letter-spacing: .26em; color: #e2c170; text-shadow: 0 -1px 0 rgba(0, 0, 0, .7); }
+#sfh-projection .sfh-stage[data-device][data-look="vault"] .ticker { color: var(--good); }
+
+/* what is kept in the vault: the sheet itself, engraved on bond paper */
+#sfh-projection .sfh-stage[data-device][data-look="vault"] [data-slot="projection"] {
+	--text: #1b2a1f; --bright: #0d1a11; --dim: #4b6252; --hot: #1c6a3a; --hotbg: rgba(28, 106, 58, .14); --hover: rgba(28, 106, 58, .08);
+	--line: rgba(28, 106, 58, .55); --line2: rgba(28, 106, 58, .22); --acc: #8a6a14; --accbg: rgba(138, 106, 20, .14); --pnl2: rgba(28, 106, 58, .05);
+	--bad: #a8231a; --good: #1c6a3a; --font: 'EB Garamond', Georgia, serif; --display: Cinzel, serif; --mono: 'EB Garamond', Georgia, serif;
+	color: var(--text); font-family: var(--font); font-size: 15.5px; border: 0;
+	background:
+		radial-gradient(circle at 50% 56%, transparent 0 96px, rgba(28, 106, 58, .07) 96px 98px, transparent 98px 112px, rgba(28, 106, 58, .07) 112px 116px, transparent 116px 132px, rgba(28, 106, 58, .06) 132px 134px, transparent 134px),
+		repeating-linear-gradient(45deg, rgba(28, 106, 58, .045) 0 1px, transparent 1px 7px), repeating-linear-gradient(-45deg, rgba(28, 106, 58, .045) 0 1px, transparent 1px 7px),
+		#efe8cf;
+	box-shadow: inset 0 0 0 5px #efe8cf, inset 0 0 0 7px #1c6a3a, inset 0 0 0 10px #efe8cf, inset 0 0 0 11px #1c6a3a, inset 0 0 40px rgba(120, 100, 50, .25), 0 0 0 1px #000;
+	padding: 12px;
+}
+#sfh-projection .sfh-stage[data-device][data-look="vault"] [data-slot="projection"] .proj-t { font-family: Cinzel, serif; font-weight: 700; font-size: 24px; letter-spacing: .2em; color: #1c6a3a; text-shadow: none; }
+#sfh-projection .sfh-stage[data-device][data-look="vault"] [data-slot="projection"] .lbl { color: #1c6a3a; font-family: Cinzel, serif; font-weight: 700; letter-spacing: .12em; }
+#sfh-projection .sfh-stage[data-device][data-look="vault"] [data-slot="projection"] :is(.big, .cell .v) { color: #0d1a11; text-shadow: none; font-weight: 700; }
+#sfh-projection .sfh-stage[data-device][data-look="vault"] [data-slot="projection"] .cell { background: rgba(255, 255, 255, .35); border: 1px solid rgba(28, 106, 58, .45); box-shadow: none; }
+#sfh-projection .sfh-stage[data-device][data-look="vault"] [data-slot="projection"] .b { background: rgba(255, 255, 255, .5); border: 1px solid #1c6a3a; border-radius: 1px; color: #1c6a3a; box-shadow: none; font-family: Cinzel, serif; font-weight: 700; }
+#sfh-projection .sfh-stage[data-device][data-look="vault"] [data-slot="projection"] .b:is(:hover, :focus-visible) { background: rgba(28, 106, 58, .14); }
+#sfh-projection .sfh-stage[data-device][data-look="vault"] [data-slot="projection"] .b.on { background: #1c6a3a; color: #efe8cf; }
+#sfh-projection .sfh-stage[data-device][data-look="vault"] [data-slot="projection"] .b.on * { color: #efe8cf; }
+#sfh-projection .sfh-stage[data-device][data-look="vault"] [data-slot="projection"] .b.og-skill { font: 600 16px/1.1 'EB Garamond', Georgia, serif; letter-spacing: 0; }
+#sfh-projection .sfh-stage[data-device][data-look="vault"] [data-slot="projection"] .og-att-h { font-family: Cinzel, serif; color: #1c6a3a; }
+#sfh-projection .sfh-stage[data-device][data-look="vault"] [data-slot="projection"] .og-pips { color: #1c6a3a; }
+#sfh-projection .sfh-stage[data-device][data-look="vault"] [data-slot="projection"] :is(.sel, .sfh-in) { background: rgba(255, 255, 255, .6); color: #0d1a11; border-color: rgba(28, 106, 58, .5); }
+
+/* the tabs are safe-deposit boxes, numbered, two keyholes each; the one chosen stands open */
+#sfh-projection .sfh-stage[data-look="vault"] .cameos {
+	left: 990px !important; top: 86px !important; width: 264px !important; height: 228px !important;
+	display: grid; grid-template-columns: 1fr 1fr; grid-template-rows: none !important; grid-auto-rows: 1fr; gap: 8px; counter-reset: box;
+}
+#sfh-projection .sfh-stage[data-device][data-look="vault"] .cameos .navb {
+	display: flex; flex-direction: column; align-items: center; justify-content: flex-end; gap: 3px; padding: 0 0 7px; counter-increment: box; transform: none;
+	border: 1px solid #0c0e10; border-radius: 2px; color: #d5dce2;
+	background:
+		radial-gradient(circle at 22px 50%, #050607 0 3.5px, #8d969e 3.5px 6px, transparent 6px), radial-gradient(circle at calc(100% - 22px) 50%, #050607 0 3.5px, #8d969e 3.5px 6px, transparent 6px),
+		repeating-linear-gradient(90deg, rgba(255, 255, 255, .03) 0 1px, transparent 1px 3px), linear-gradient(165deg, #5a626a, #2f353a 55%, #40474e);
+	box-shadow: inset 0 1px 0 rgba(255, 255, 255, .3), inset 0 0 0 3px rgba(0, 0, 0, .28), 0 3px 8px rgba(0, 0, 0, .5);
+	font: 700 10.5px/1 Cinzel, serif; letter-spacing: .12em; text-transform: uppercase; text-shadow: 0 -1px 0 rgba(0, 0, 0, .8);
+}
+#sfh-projection .sfh-stage[data-device][data-look="vault"] .cameos .navb::before {
+	content: 'N° ' counter(box, decimal-leading-zero); position: absolute; top: 7px; left: 50%; translate: -50% 0; padding: 2px 7px 1px; white-space: nowrap;
+	background: linear-gradient(180deg, #f3dc9a, #b98d38); border: 1px solid #3a2a08; border-radius: 1px; color: #241a06; font: 700 10px/1 Cinzel, serif; letter-spacing: .08em; text-shadow: none;
+}
+#sfh-projection .sfh-stage[data-device][data-look="vault"] .cameos .navb svg { width: 17px; height: 17px; }
+#sfh-projection .sfh-stage[data-device][data-look="vault"] .cameos .navb:is(:hover, :focus-visible) { filter: brightness(1.25); }
+#sfh-projection .sfh-stage[data-device][data-look="vault"] .cameos .navb.on {
+	background: radial-gradient(ellipse at 50% 64%, #fff0bd 0%, #e2b54e 46%, #6b4a12 100%); color: #241a06; text-shadow: 0 1px 0 rgba(255, 255, 255, .4);
+	box-shadow: inset 0 0 0 3px #1c1f23, inset 0 8px 14px rgba(0, 0, 0, .45), 0 0 22px rgba(255, 214, 120, .5); filter: none;
+}
+/* the door: shut across the vault until the seven locks have gone green, then swung back on its hinge */
+#sfh-projection .sfh-stage[data-look="vault"] .vault-door { transform-box: view-box; transform-origin: 284px 372px; transform: scaleX(-.4); }
+#sfh-projection .sfh-stage[data-look="vault"] .vault-lock { fill: #3be273; filter: drop-shadow(0 0 5px rgba(59, 226, 115, .9)); }
+#sfh-projection .sfh-stage[data-look="vault"].sfh-seq-on .vault-lock { animation: dh-unlock .06s linear both; animation-delay: calc(var(--i) * 55ms); }
+#sfh-projection .sfh-stage[data-look="vault"].sfh-seq-on .vault-lock.last { animation-delay: 430ms; }
+#sfh-projection .sfh-stage[data-look="vault"].sfh-seq-on .vault-wheel { animation: dh-wheel .5s ease-in-out both; }
+#sfh-projection .sfh-stage[data-look="vault"].sfh-seq-on .vault-door { animation: dh-swing .44s cubic-bezier(.55, 0, .3, 1) .48s both; }
+#sfh-projection .sfh-stage[data-device][data-look="vault"].sfh-seq-on :is(.slot, .navb) { animation-delay: calc(560ms + var(--d, 0ms) * .6); }
+#sfh-projection .sfh-stage[data-look="vault"].sfh-seq-off .vault-door { animation: dh-swing .4s cubic-bezier(.55, 0, .3, 1) .2s reverse both; }
+#sfh-projection .sfh-stage[data-look="vault"].sfh-seq-off .vault-lock { fill: #ff3b2c; filter: drop-shadow(0 0 5px rgba(255, 59, 44, .9)); transition: fill 0s .6s; }
+@keyframes dh-unlock { from { fill: #ff3b2c; filter: drop-shadow(0 0 5px rgba(255, 59, 44, .9)); } to { fill: #3be273; filter: drop-shadow(0 0 5px rgba(59, 226, 115, .9)); } }
+@keyframes dh-wheel { from { transform: rotate(0deg); } to { transform: rotate(-300deg); } }
+@keyframes dh-swing { from { transform: scaleX(1); } to { transform: scaleX(-.4); } }
+#sfh-projection .sfh-stage[data-look="vault"] .vault-wheel { transform-box: fill-box; transform-origin: 50% 50%; }
+
+/* the foot of the screen: a steel sill, the keys a row of little box doors, a combination dial for the switch */
+body[data-sfh-look="vault"] #sfh-device:not(:has(svg.sfh-art)) #sfh-deck {
+	align-items: center; gap: 10px; padding: 8px 16px; margin-bottom: 12px; border: 1px solid #0c0e10; border-radius: 4px;
+	background: repeating-linear-gradient(90deg, rgb(255 255 255 / 3%) 0 1px, transparent 1px 3px), linear-gradient(180deg, #5a626a, #33393f 30%, #22262a);
+	box-shadow: inset 0 1px 0 rgb(255 255 255 / 35%), 0 6px 18px rgb(0 0 0 / 60%);
+}
+body[data-sfh-look="vault"] #sfh-deck #action-bar .slot {
+	border: 1px solid #0c0e10; border-radius: 2px; box-shadow: inset 0 1px 0 rgb(255 255 255 / 28%), inset 0 0 0 3px rgb(0 0 0 / 25%);
+	background: radial-gradient(circle at 50% 76%, #050607 0 2.5px, #8d969e 2.5px 4.5px, transparent 4.5px), linear-gradient(165deg, #5a626a, #2f353a 55%, #40474e);
+}
+body[data-sfh-look="vault"] #sfh-deck #action-bar .slot .key { color: #c9d0d6; }
+body[data-sfh-look="vault"] #sfh-deck #action-bar .slot.full .key { color: #e2c170; }
+body[data-sfh-look="vault"] #sfh-deck .sfh-power {
+	border-radius: 50%; border: 2px solid #0c0e10; color: #241a06; transition: rotate .8s cubic-bezier(.4, 0, .2, 1);
+	background: repeating-conic-gradient(from 0deg, #3a2a08 0 2deg, transparent 2deg 18deg), radial-gradient(circle, #f3dc9a 0 52%, #b98d38 53% 100%);
+	box-shadow: inset 0 0 0 3px #e9cd86, 0 2px 4px rgb(0 0 0 / 60%);
+}
+body[data-sfh-look="vault"][data-sfh-power="on"] #sfh-deck #sfh-power { rotate: 250deg; }
+
+/* ====================================================================== 3. the Newscast */
+body[data-sfh-device][data-sfh-look="newscast"] {
+	--sfh-bg-rgb: 12 30 100; --sfh-hot: #ffd633; --sfh-glow: rgb(0 0 0 / 0%); --sfh-bright: #ffffff; --sfh-text: #ffffff; --sfh-dim: #b9c8f5;
+	--sfh-line: rgb(255 255 255 / 75%); --sfh-line-2: rgb(255 255 255 / 22%); --sfh-hover: rgb(255 255 255 / 14%);
+	--sfh-panel: rgb(16 38 122 / 95%); --sfh-cell: rgb(6 16 60 / 88%); --sfh-acc: #ff4a36; --sfh-bad: #ff6a5a;
+	--sfh-face: Rajdhani, sans-serif; --sfh-display: Rajdhani, sans-serif; --sfh-mono: Rajdhani, sans-serif; --sfh-radius: 0px;
+}
+#sfh-projection .sfh-stage[data-device][data-look="newscast"] {
+	--scan: transparent; --bg: transparent; --pnl: linear-gradient(180deg, rgba(31, 68, 184, .95), rgba(9, 24, 86, .95)); --pnl2: rgba(0, 0, 40, .3);
+	--line: #ffffff; --line2: rgba(255, 255, 255, .24); --text: #ffffff; --bright: #ffffff; --dim: #b9c8f5;
+	--hot: #ffd633; --hotbg: rgba(255, 214, 51, .2); --hover: rgba(255, 255, 255, .12); --glow: transparent;
+	--acc: #ffd633; --accbg: rgba(255, 214, 51, .18); --bad: #ff6a5a; --good: #6dff8a;
+	--font: Rajdhani, sans-serif; --display: Rajdhani, sans-serif; --mono: Rajdhani, sans-serif; --fs: 15px;
+	--r: 0px; --clip: none; --camt: #ff4a36; --camb: #b3140a; --pshadow: 7px 7px 0 rgba(0, 0, 0, .5), inset 0 0 0 2px #0a1c5e, inset 0 0 0 3px #ffd633;
+	font-weight: 600; text-shadow: 1.5px 1.5px 0 rgba(0, 0, 0, .55);
+}
+#sfh-projection .sfh-stage[data-look="newscast"] .cameos { left: 40px !important; top: 20px !important; width: 1200px !important; height: 40px !important; flex-direction: row; gap: 7px; }
+#sfh-projection .sfh-stage[data-look="newscast"] [data-slot="vitals"] { left: 40px !important; top: 78px !important; width: 272px !important; height: 300px !important; }
+#sfh-projection .sfh-stage[data-look="newscast"] [data-slot="defenses"] { left: 40px !important; top: 392px !important; width: 272px !important; height: 282px !important; }
+#sfh-projection .sfh-stage[data-look="newscast"] [data-slot="projection"] { left: 330px !important; top: 78px !important; width: 620px !important; height: 596px !important; }
+#sfh-projection .sfh-stage[data-look="newscast"] [data-slot="readout"] { left: 968px !important; top: 78px !important; width: 272px !important; height: 474px !important; }
+#sfh-projection .sfh-stage[data-look="newscast"] [data-slot="identity"] { left: 40px !important; top: 690px !important; width: 1200px !important; height: 88px !important; }
+#sfh-projection .sfh-stage[data-look="newscast"] [data-slot="effects"] { left: 40px !important; top: 792px !important; width: 1200px !important; height: 48px !important; }
+#sfh-projection .sfh-stage[data-device][data-look="newscast"] [data-slot="vitals"] > .cap { font-size: 0 !important; }
+#sfh-projection .sfh-stage[data-device][data-look="newscast"] [data-slot="vitals"] > .cap::after { content: 'ON THE SCENE'; font-size: 15px; letter-spacing: 1.5px; }
+#sfh-projection .sfh-stage[data-device][data-look="newscast"] [data-slot="effects"] > .cap { font-size: 0 !important; }
+#sfh-projection .sfh-stage[data-device][data-look="newscast"] [data-slot="effects"] > .cap::after { content: 'YOU LOOK'; font-size: 18px; letter-spacing: 1.8px; }
+#sfh-projection .sfh-stage[data-look="newscast"] .nc-live { left: 968px; top: 566px; width: 272px; height: 108px; }
+
+/* a board of the evening's graphics: studio blue, a white edge with a gold line inside it, a hard shadow */
+#sfh-projection .sfh-stage[data-device][data-look="newscast"] .pnl { border: 2px solid #ffffff; }
+#sfh-projection .sfh-stage[data-device][data-look="newscast"] .cap {
+	background: linear-gradient(180deg, var(--camt), var(--camb)); border-bottom: 2px solid #ffd633; color: #ffffff; min-height: 26px;
+	font: italic 700 15px/1 Rajdhani, sans-serif; letter-spacing: .1em; text-shadow: 2px 2px 0 rgba(0, 0, 0, .5);
+}
+#sfh-projection .sfh-stage[data-device][data-look="newscast"] .proj-t { font: italic 700 32px/1 Rajdhani, sans-serif; letter-spacing: .03em; text-transform: uppercase; color: #ffd633; text-shadow: 3px 3px 0 #000; }
+#sfh-projection .sfh-stage[data-device][data-look="newscast"] .proj-h { border-bottom: 3px solid #ffffff; }
+#sfh-projection .sfh-stage[data-device][data-look="newscast"] .lbl { color: #ffd633; font-weight: 700; letter-spacing: .1em; }
+#sfh-projection .sfh-stage[data-device][data-look="newscast"] :is(.big, .cell .v) { font-family: Rajdhani, sans-serif; font-style: italic; font-weight: 700; font-size: 22px; color: #ffffff; text-shadow: 2px 2px 0 rgba(0, 0, 0, .6); }
+#sfh-projection .sfh-stage[data-device][data-look="newscast"] .cell { background: rgba(0, 0, 50, .35); border: 1px solid rgba(255, 255, 255, .32); }
+#sfh-projection .sfh-stage[data-device][data-look="newscast"] .b { background: linear-gradient(180deg, #f1f4fa, #a9b4cf); border: 0; border-radius: 0; color: #0a1c5e; font-style: italic; font-weight: 700; text-shadow: none; box-shadow: 2px 2px 0 rgba(0, 0, 0, .5); }
+#sfh-projection .sfh-stage[data-device][data-look="newscast"] .b * { color: #0a1c5e; }
+#sfh-projection .sfh-stage[data-device][data-look="newscast"] .b:is(:hover, :focus-visible) { background: #ffffff; }
+#sfh-projection .sfh-stage[data-device][data-look="newscast"] .b.on { background: linear-gradient(180deg, #ffe873, #f0a800); color: #000; }
+#sfh-projection .sfh-stage[data-device][data-look="newscast"] .chip { border-radius: 0; background: #ffffff; border: 0; color: #0a1c5e; text-shadow: none; font-weight: 700; }
+#sfh-projection .sfh-stage[data-device][data-look="newscast"] .foldwrap > .scanfx { display: block; opacity: .7; }
+/* the rundown across the top: the segment on air is red */
+#sfh-projection .sfh-stage[data-device][data-look="newscast"] .cameos .navb {
+	flex: 1; display: flex; flex-direction: row; align-items: center; justify-content: center; gap: 7px; transform: skewX(-14deg);
+	border: 0; border-bottom: 3px solid #ffd633; border-radius: 0; background: linear-gradient(180deg, #4a5d9c, #1a2760); color: #ffffff; box-shadow: 4px 4px 0 rgba(0, 0, 0, .5);
+	font: italic 700 14px/1 Rajdhani, sans-serif; letter-spacing: .08em; text-transform: uppercase; text-shadow: 1.5px 1.5px 0 rgba(0, 0, 0, .6);
+}
+#sfh-projection .sfh-stage[data-device][data-look="newscast"] .cameos .navb svg { width: 16px; height: 16px; }
+#sfh-projection .sfh-stage[data-device][data-look="newscast"] .cameos .navb:is(:hover, :focus-visible) { background: linear-gradient(180deg, #6b7fc2, #2a3a82); }
+#sfh-projection .sfh-stage[data-device][data-look="newscast"] .cameos .navb.on { background: linear-gradient(180deg, #ff5a44, #b3140a); border-bottom-color: #ffffff; }
+/* the lower third: LIVE, the name in white on blue over a gold rule */
+#sfh-projection .sfh-stage[data-device][data-look="newscast"] .ident {
+	display: grid; grid-template-columns: auto 1fr auto auto auto auto; grid-template-rows: 55px 33px; align-items: center; gap: 0 12px;
+	border: 0; box-shadow: 7px 7px 0 rgba(0, 0, 0, .5); padding: 0 16px 0 0;
+	background: linear-gradient(180deg, transparent 0 55px, #ffd633 55px 58px, #f1f4fa 58px), linear-gradient(90deg, #1f44b8, #0a1c5e);
+}
+#sfh-projection .sfh-stage[data-device][data-look="newscast"] .ident > .big:first-child {
+	font-size: 0 !important; letter-spacing: 0 !important; grid-area: 1 / 1 / 3 / 2; align-self: stretch; display: flex; align-items: center; padding: 0 18px; background: linear-gradient(180deg, #ff4a36, #b3140a);
+}
+#sfh-projection .sfh-stage[data-device][data-look="newscast"] .ident > .big:first-child::after { content: '\25CF  LIVE'; white-space: pre; font: italic 700 26px/1 Rajdhani, sans-serif; letter-spacing: .06em; color: #fff; text-shadow: 2px 2px 0 rgba(0, 0, 0, .5); }
+#sfh-projection .sfh-stage[data-device][data-look="newscast"] .ident > span:not(.big):not(.mono) { grid-area: 1 / 2; font-size: 36px !important; font-style: italic; letter-spacing: .02em !important; color: #ffffff !important; text-shadow: 3px 3px 0 #000; white-space: nowrap; }
+#sfh-projection .sfh-stage[data-device][data-look="newscast"] .ident .ticker { grid-area: 2 / 2 / 3 / -1; margin-top: 3px; color: #0a1c5e; font: italic 700 16px/1 Rajdhani, sans-serif; text-transform: uppercase; letter-spacing: .06em; text-shadow: none; border: 0; padding: 0; }
+#sfh-projection .sfh-stage[data-device][data-look="newscast"] .ident > :is(.mono, button) { grid-row: 1; }
+#sfh-projection .sfh-stage[data-device][data-look="newscast"] .ident > .mono { border: 0 !important; color: #ffd633; font-style: italic; font-weight: 700; font-size: 20px; }
+/* the ticker along the foot: what is on the character, running under the picture */
+#sfh-projection .sfh-stage[data-device][data-look="newscast"] [data-slot="effects"] { flex-direction: row; align-items: stretch; background: #f1f4fa; border: 0; box-shadow: 7px 7px 0 rgba(0, 0, 0, .5); }
+#sfh-projection .sfh-stage[data-device][data-look="newscast"] [data-slot="effects"] .cap { border-bottom: 0; padding: 0 18px; font-size: 18px; flex: none; }
+#sfh-projection .sfh-stage[data-device][data-look="newscast"] [data-slot="effects"] .slot-in { flex-direction: row !important; align-items: center; padding: 0 12px !important; gap: 12px !important; }
+#sfh-projection .sfh-stage[data-device][data-look="newscast"] [data-slot="effects"] .scroll.grow { flex-wrap: nowrap !important; gap: 16px !important; overflow: hidden; align-items: center; align-content: center !important; flex: 1; min-width: 0; }
+#sfh-projection .sfh-stage[data-device][data-look="newscast"] [data-slot="effects"] .hd { display: none; }
+#sfh-projection .sfh-stage[data-device][data-look="newscast"] [data-slot="effects"] .chip { flex: none; background: none; color: #0a1c5e; font: italic 700 16px/1 Rajdhani, sans-serif; white-space: nowrap; text-transform: uppercase; }
+#sfh-projection .sfh-stage[data-device][data-look="newscast"] [data-slot="effects"] .chip::before { content: '■ '; color: #b3140a; }
+#sfh-projection .sfh-stage[data-device][data-look="newscast"] [data-slot="effects"] .sel { flex: none; width: 190px; background: #0a1c5e; color: #fff; border: 0; }
+#sfh-projection .sfh-stage[data-device][data-look="newscast"] [data-slot="defenses"] .cells > :last-child:nth-child(odd) { grid-column: 1 / -1; }
+#sfh-projection .sfh-stage[data-device][data-look="newscast"] [data-slot="defenses"] .cells { grid-template-columns: 1fr 1fr !important; grid-auto-flow: row !important; grid-auto-columns: auto !important; }
+/* the corner box: live from the scene, the camera, the date and the hour */
+#sfh-projection .sfh-stage[data-look="newscast"] .nc-live {
+	display: grid; grid-template-columns: auto 1fr; align-items: center; gap: 4px 12px; padding: 12px 16px; box-sizing: border-box;
+	background: rgba(0, 0, 0, .62); border: 2px solid #ffffff; box-shadow: 7px 7px 0 rgba(0, 0, 0, .5); color: #fff; font: italic 700 17px/1.1 Rajdhani, sans-serif; text-shadow: 1.5px 1.5px 0 #000;
+}
+#sfh-projection .sfh-stage[data-look="newscast"] .nc-live b { grid-row: span 2; padding: 8px 12px; background: linear-gradient(180deg, #ff4a36, #b3140a); font-size: 24px; letter-spacing: .06em; }
+#sfh-projection .sfh-stage[data-look="newscast"] .nc-live i { color: #ffd633; }
+#sfh-projection .sfh-stage[data-look="newscast"] .nc-live em { grid-column: 1 / -1; font-style: italic; font-size: 14px; letter-spacing: .14em; color: #b9c8f5; }
+
+/* the foot of the screen: the control room's switcher, a row of lit keys and an ON AIR lamp */
+body[data-sfh-look="newscast"] #sfh-device:not(:has(svg.sfh-art)) #sfh-deck {
+	align-items: center; gap: 10px; padding: 8px 16px; margin-bottom: 12px; border: 1px solid #000; border-radius: 3px;
+	background: linear-gradient(180deg, #4b4f57, #2a2d33 12%, #1b1d21); box-shadow: inset 0 1px 0 rgb(255 255 255 / 20%), 0 6px 18px rgb(0 0 0 / 60%);
+}
+body[data-sfh-look="newscast"] #sfh-deck #action-bar .slot { border: 1px solid #000; border-radius: 3px; background: linear-gradient(180deg, #d9dce2, #8f95a1); box-shadow: inset 0 -4px 0 rgb(0 0 0 / 22%), inset 0 1px 0 rgb(255 255 255 / 70%); }
+body[data-sfh-look="newscast"] #sfh-deck #action-bar .slot.full { background: linear-gradient(180deg, #a8ff9c, #2fb84a); box-shadow: inset 0 -4px 0 rgb(0 0 0 / 22%), 0 0 12px rgb(80 255 110 / 70%); }
+body[data-sfh-look="newscast"] #sfh-deck #action-bar .slot:hover { background: linear-gradient(180deg, #ff9c8c, #e0281a); border-color: #000; box-shadow: inset 0 -4px 0 rgb(0 0 0 / 22%), 0 0 14px rgb(255 70 50 / 80%); }
+body[data-sfh-look="newscast"] #sfh-deck #action-bar .slot .key { color: #1b1d21; font-weight: 700; }
+body[data-sfh-look="newscast"] #sfh-deck #action-bar .slot.full .key { color: #06300f; }
+body[data-sfh-look="newscast"] #sfh-deck .sfh-power { border-radius: 3px; border: 1px solid #000; background: #3a1512; color: #7a2a22; }
+body[data-sfh-look="newscast"][data-sfh-power="on"] #sfh-deck #sfh-power { background: linear-gradient(180deg, #ff5a44, #c41a0c); color: #fff; box-shadow: 0 0 18px rgb(255 60 40 / 85%); }
+
+@media (prefers-reduced-motion: reduce) {
+	#sfh-projection .sfh-stage[data-look="vault"] :is(.vault-lock, .vault-wheel, .vault-door) { animation: none !important; }
+}

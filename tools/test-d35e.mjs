@@ -377,7 +377,7 @@ const results = await page.evaluate(async () => {
 
 	/* ---- dying ---- */
 	actor.system.attributes.hp.value = -3;
-	game.settings.set(null, 'device', 'omni');
+	SFH.redraw();
 	await wait(250);
 	check('below zero, dying shows', /Dying/.test(stage().querySelector('[data-slot="vitals"]').textContent));
 	actor.system.attributes.hp.value = 18;

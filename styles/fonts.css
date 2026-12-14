@@ -180,3 +180,16 @@
 	font-style: italic;
 	font-display: swap;
 }
+
+/*
+ * The High-rise's numerals: seven-segment digits, as on an elevator's floor indicator. Drawn for
+ * this module from nothing (design/make-segment.py), so it is the module's own and under its
+ * license. It holds the digits and the few signs that stand among them; letters fall through to
+ * the next face named.
+ */
+@font-face {
+	font-family: "SFH Segment";
+	src: url("../fonts/SFHSegment.woff2") format("woff2");
+	font-weight: 400;
+	font-display: swap;
+}

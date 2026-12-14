@@ -1,4 +1,5 @@
-import { esc, sgn, lbl, bar, actBtn, rollBtn, nameBtn, ro } from './helpers.mjs';
+import { esc, sgn, lbl, bar, actBtn, rollBtn, nameBtn, ro, pos } from './helpers.mjs';
+import { HIGHRISE } from './layout.mjs';
 
 /**
  * The panels around the projection, built exactly as the mock-up builds them
@@ -45,7 +46,9 @@ export function renderIdentity(c, device) {
 			data-commit="level" aria-label="${esc(game.i18n.localize('SFH.Projection.Level'))}">`
 		: `<span class="big" style="font-size:21px">${c.level}</span>`;
 	const levelName = c.levelLabel ?? game.i18n.localize('SFH.Projection.Level');
-	const level = `<div class="lvl"${c.xp ? ' data-menu="xp"' : ''}>${lbl(levelName)}${levelValue}</div>`;
+	// a system with no levels (Outgunned) has none to show
+	const leveled = c.level != null;
+	const level = leveled ? `<div class="lvl"${c.xp ? ' data-menu="xp"' : ''}>${lbl(levelName)}${levelValue}</div>` : '';
 
 	if (device === 'journal') {
 		// the page's heading: whose journal this is, and beside it the level, experience and the rests
@@ -56,14 +59,20 @@ export function renderIdentity(c, device) {
 	if (device === 'wrist') {
 		return `<div class="lbl">Operator</div><div class="nm">${esc(c.name)}</div><div class="st">${esc(c.sub)}</div>
 			<div class="row" style="margin-top:auto"><div class="grow">${c.xp ? bar(c.xp.value, c.xp.max) : ''}</div>
-			<span class="mono" style="font-size:17px">${c.levelLabel ? esc(c.levelLabel.toUpperCase()) : 'LV'} ${esc(c.level)}</span></div>
+			${leveled ? `<span class="mono" style="font-size:17px">${c.levelLabel ? esc(c.levelLabel.toUpperCase()) : 'LV'} ${esc(c.level)}</span>` : ''}</div>
 			<div class="row">${rest}<span class="grow"></span>${sheet}${gear}</div>`;
 	}
 	if (device === 'gdi' || device === 'nod') {
 		return `<span class="big hot" style="font-family:var(--display);font-size:24px;font-weight:800;letter-spacing:.3em">EVA</span>
 			<div class="ticker" id="sfh-ticker">&gt; ${esc(c.name)} · unit ready<i>▌</i></div>
 			<span style="font-weight:700;letter-spacing:.08em;color:var(--acc);font-size:17px;text-transform:uppercase">${esc(c.name)}</span>
-			<span class="mono hot" style="padding:3px 9px;border:1px solid var(--line)">${c.levelLabel ? esc(c.levelLabel.toUpperCase()) : 'LV'} ${esc(c.level)}</span>${rest}${sheet}${gear}`;
+			${leveled ? `<span class="mono hot" style="padding:3px 9px;border:1px solid var(--line)">${c.levelLabel ? esc(c.levelLabel.toUpperCase()) : 'LV'} ${esc(c.level)}</span>` : ''}${rest}${sheet}${gear}`;
+	}
+	if (device === 'highrise') {
+		// the sign on the roof, then who is in the building
+		return `<span class="hr-sign">Plaza Tower</span>
+			<div class="hr-who"><span class="nm" title="${esc(c.name)}">${esc(c.name)}</span><span class="st">${esc(c.sub)}</span></div>
+			${leveled ? `<span class="mono hot hr-lv">${c.levelLabel ? esc(c.levelLabel.toUpperCase()) : 'LV'} ${esc(c.level)}</span>` : ''}${rest}${sheet}${gear}`;
 	}
 	return `<div style="display:flex;flex-direction:column;flex:1 1 auto;min-width:0">
 		<div class="nm">${esc(c.name)}</div><div class="st">${esc(c.sub)}</div></div>${xp}${level}${rest}${sheet}${gear}`;
@@ -96,6 +105,8 @@ export function renderVitals(c) {
 			${actBtn('Damage', 'damage', '', { cls: 'sm ghost', extra: 'grow' })}</div></div>`;
 
 	const v = c.vitals;
+	// Outgunned has no hit points: a Hero stands on Grit, and what is left of it is the whole panel
+	if (v.kind === 'outgunned') return `<div class="cells scroll og-vitals">${heroVitals(v)}</div>`;
 	let cells = '';
 	if (v.kind === 'pf2e') {
 		// the system has already taken doomed off dying's maximum; those points show as locked
@@ -133,6 +144,34 @@ export function renderVitals(c) {
 	return `<div class="cells scroll">${hp}${cells}</div>`;
 }
 
+/**
+ * A Hero's resources, as the Hero Sheet keeps them. Grit is boxes filled in as it is lost: the
+ * eighth is the Bad box (a Condition), the last the Hot box (two Adrenaline). Six Adrenaline can
+ * be turned into a Spotlight, and the Death Roulette is spun when all Grit is gone.
+ */
+function heroVitals(v) {
+	const g = v.grit;
+	const boxes = Array.from({ length: g.max }, (_, i) => {
+		const n = i + 1;
+		const kind = n === g.max ? 'hot' : n === g.bad ? 'badbox' : '';
+		const tip = kind === 'hot' ? g.hotLabel : kind ? g.badLabel : '';
+		return `<button type="button" class="seg og-grit ${kind} ${n <= g.value ? 'on' : ''}" data-act="grit" data-k="${n === g.value ? i : n}"${tip ? ` data-tooltip="${esc(tip)}"` : ''}
+			aria-label="${esc(`${g.label} ${n}${tip ? ` (${tip})` : ''}`)}"></button>`;
+	}).join('');
+	const left = g.max - g.value;
+	const title = `${g.label}: ${left} / ${g.max}`;
+	const grit = `<div class="cell trk wide og-gritcell ${left <= 0 ? 'alert' : ''}" data-tooltip="${esc(title)}" aria-label="${esc(title)}">
+		<div class="trk-h">${lbl(g.label)}<span class="mono og-left">${left} / ${g.max}</span>${v.broken ? '<span class="chip og-broken">Broken</span>' : ''}</div>
+		<div class="segs" role="group" aria-label="${esc(g.label.toLowerCase())}">${boxes}</div></div>`;
+	if (!v.adrenaline) return grit;
+	const a = v.adrenaline;
+	const take = a.value >= a.max ? actBtn('Spotlight!', 'takeSpotlight', '', { cls: 'sm trk-roll og-take', title: a.convert }) : '';
+	return `${grit}
+		${track(a.label, a, 'adrenaline', { extra: take, wide: true })}
+		${track(v.spotlight.label, v.spotlight, 'spotlight')}
+		${track(v.roulette.label, v.roulette, 'deathRoulette', { bad: true, quiet: true, extra: actBtn('Spin', 'deathRoll', '', { cls: 'sm trk-roll', title: v.roulette.roll }) })}`;
+}
+
 /** A pool kept beside hit points (Stamina, Resolve, a special resource), typed against its maximum. */
 const pool = (r) => `<div class="cell sfh-pool" data-tooltip="${esc(`${r.label}: ${r.value} / ${r.max}`)}">${lbl(r.label)}<span class="row" style="gap:2px;justify-content:center;align-items:baseline">
 	<input class="sfh-in mono" type="number" inputmode="numeric" min="0" max="${r.max}" value="${r.value}" data-commit="resource" data-k="${esc(r.key)}"
@@ -149,13 +188,13 @@ const counter = (label, value, key, lit = '') => `<div class="cell">${lbl(label)
  * clicking the last lit one takes it back off. `locked` adds dead segments at the end, for
  * points the maximum has lost; a dying track above zero puts its cell on alert.
  */
-const track = (label, { value, max }, act, { bad = false, locked = 0, extra = '', menu = '' } = {}) => {
+const track = (label, { value, max }, act, { bad = false, locked = 0, extra = '', menu = '', wide = false, quiet = false } = {}) => {
 	const name = label.toLowerCase();
 	const segs = Array.from({ length: max }, (_, i) => `<button type="button" class="seg ${bad ? 'bad' : ''} ${i < value ? 'on' : ''}"
 		data-act="${act}" data-k="${i + 1 === value ? i : i + 1}" aria-label="${esc(`${label} ${i + 1}`)}"></button>`).join('')
 		+ '<span class="seg lock" aria-hidden="true"></span>'.repeat(Math.max(0, locked));
 	const title = `${label}: ${value} / ${max}`;
-	return `<div class="cell trk ${bad && value > 0 ? 'alert' : ''}" ${menu ? `data-menu="${menu}"` : ''} data-tooltip="${esc(title)}" aria-label="${esc(title)}"><div class="trk-h">${lbl(label)}${extra}</div>
+	return `<div class="cell trk ${wide ? 'wide' : ''} ${bad && value > 0 && !quiet ? 'alert' : ''}" ${menu ? `data-menu="${menu}"` : ''} data-tooltip="${esc(title)}" aria-label="${esc(title)}"><div class="trk-h">${lbl(label)}${extra}</div>
 		<div class="segs" role="group" aria-label="${esc(name)}">${segs}</div></div>`;
 };
 
@@ -164,8 +203,8 @@ const track = (label, { value, max }, act, { bad = false, locked = 0, extra = ''
 /* -------------------------------------------- */
 
 export function renderDefenses(c, device) {
-	// the EVA lays its defenses out as one strip along the bottom of the console
-	const eva = device === 'gdi' || device === 'nod';
+	// the EVA lays its defenses out as one strip along the bottom of the console, and the High-rise along the foot of the floor
+	const eva = device === 'gdi' || device === 'nod' || device === 'highrise';
 	// the panels only two boxes wide (layout.mjs): an odd one out at the end takes the whole
 	// row rather than leaving a hole beside it
 	const pairs = device === 'omni' || device === 'tron' || device === 'vambrace' || (device === 'wrist' && !!c.extras);
@@ -333,11 +372,12 @@ const ICON = {
 	effects: 'M8 12a4 4 0 1 0 8 0a4 4 0 1 0-8 0M3 12a9 9 0 0 1 9-9M21 12a9 9 0 0 1-9 9',
 	biography: 'M5 4h11a2 2 0 0 1 2 2v14H7a2 2 0 0 1-2-2zM5 18a2 2 0 0 1 2-2h11',
 	notes: 'M6 3h9l4 4v14H6zM14 3v5h5M9 12h7M9 16h7',
+	rides: 'M3 12a9 9 0 1 0 18 0a9 9 0 1 0-18 0M10 12a2 2 0 1 0 4 0a2 2 0 1 0-4 0M12 3v7M4.2 16.5l6-3.2M19.8 16.5l-6-3.2',
 };
 
 const svgIcon = (id) => `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${ICON[id] ?? ICON.character}"/></svg>`;
 
-export function renderNav(c, device, L, current) {
+export function renderNav(c, device, L, current, was = current) {
 	const tabs = c.tabs;
 	const btn = (tab, style, cls = '') => `<button type="button" class="navb ${cls} ${tab.id === current ? 'on' : ''}"
 		data-act="tab" data-k="${tab.id}" aria-label="${esc(tab.label)}" aria-current="${tab.id === current}"
@@ -372,6 +412,23 @@ export function renderNav(c, device, L, current) {
 		const ci = Math.max(0, tabs.findIndex((t) => t.id === current));
 		const label = tabs[ci]?.label ?? '';
 		return buttons + `<div class="mono" style="position:absolute;left:${ci < half ? 52 : 1156}px;top:${top + (ci < half ? ci : ci - half) * 76 + 54}px;width:72px;text-align:center;font-size:14px;line-height:1;color:var(--hot)">${esc(label.toUpperCase())}</div>`;
+	}
+
+	/*
+	 * The High-rise: each tab is a floor of the tower, the first at the foot. Beside them the
+	 * elevator rides from the floor that was showing to the one chosen, and the indicator over
+	 * the lobby's doors says where it is.
+	 */
+	if (device === 'highrise') {
+		const { floors: F, shaft: S, indicator: I, first } = HIGHRISE;
+		const n = tabs.length;
+		const at = Math.max(0, tabs.findIndex((t) => t.id === current));
+		const from = Math.max(0, tabs.findIndex((t) => t.id === was));
+		const floors = tabs.map((tab, i) => `<button type="button" class="navb hr-floor ${i === at ? 'on' : ''}" data-act="tab" data-k="${tab.id}"
+			aria-label="${esc(tab.label)}" aria-current="${i === at}" style="--n:${i};--m:${n - 1 - i}"><span class="hr-no" aria-hidden="true">${first + i}</span>${svgIcon(tab.id)}<span class="hr-name">${esc(tab.label)}</span></button>`).join('');
+		return `<div class="slot hr-floors" style="${pos([F.x, F.y, F.w, F.h])};gap:${F.gap}px">${floors}</div>
+			<div class="slot hr-shaft" style="${pos([S.x, S.y, S.w, S.h])};--floors:${n};--at:${at};--from:${from};--step:${((F.h + F.gap) / n).toFixed(3)}px" aria-hidden="true"><i class="hr-car"></i></div>
+			<div class="slot hr-ind${at < from ? ' down' : ''}" style="${pos([I.x, I.y, I.w, I.h])}" aria-hidden="true"><i></i><b>${first + at}</b></div>`;
 	}
 
 	const N = L.nav;
