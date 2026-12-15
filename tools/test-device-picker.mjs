@@ -48,7 +48,9 @@ const results = await page.evaluate(async () => {
 		return { select, category: select.previousElementSibling, offered: [...select.options].map((o) => o.value) };
 	};
 	const scifi = Object.values(DEVICES).filter((d) => d.genre === 'scifi').map((d) => d.id);
-	const fantasy = Object.values(DEVICES).filter((d) => d.genre === 'fantasy').map((d) => d.id);
+	// the fantasy looks are offered group by group, in the groups' order, and in their own order within one
+	const { GROUPS } = await import('../scripts/constants.mjs');
+	const fantasy = Object.keys(GROUPS).flatMap((g) => Object.values(DEVICES).filter((d) => d.genre === 'fantasy' && d.group === g).map((d) => d.id));
 
 	let form = draw('omni', '');
 	let world = parts(form, 'worldDevice');
@@ -68,10 +70,22 @@ const results = await page.evaluate(async () => {
 	world.category.dispatchEvent(new Event('change'));
 	world = parts(form, 'worldDevice');
 	check('another category offers its own looks', world.offered.join() === fantasy.join(), world.offered);
+	check('every fantasy device and look is in a group', fantasy.length === Object.values(DEVICES).filter((d) => d.genre === 'fantasy').length && fantasy.length === 14, fantasy);
+	{
+		const heads = [...world.select.querySelectorAll('optgroup')];
+		check('fantasy is sorted under Magician, Adventurer and Warrior, in that order', heads.map((g) => g.dataset.group).join() === 'magician,adventurer,warrior'
+			&& heads.map((g) => g.label).join() === 'Magician,Adventurer,Warrior' && world.select.querySelectorAll(':scope > option').length === 0, heads.map((g) => g.label));
+		const under = (g) => [...world.select.querySelectorAll(`optgroup[data-group="${g}"] option`)].map((o) => o.value);
+		check('the Magician has the Vambrace and every look over it', ['vambrace', 'reliquary', 'runeforge', 'witchfire', 'orb', 'astrolabe', 'cards'].every((id) => under('magician').includes(id)) && under('magician').length === 7, under('magician'));
+		check('the Adventurer has the Journal, its looks and the Lantern', ['journal', 'grove', 'chart', 'logbook', 'lantern'].every((id) => under('adventurer').includes(id)) && under('adventurer').length === 5, under('adventurer'));
+		check('the Warrior has the two sheets and nothing else', under('warrior').join() === 'shield,banner', under('warrior'));
+		check('each option still says its own name', [...world.select.options].every((o) => o.textContent === game.i18n.localize(DEVICES[o.value].label)));
+	}
 	check("and puts its first in, as a change Foundry's form sees", world.select.value === fantasy[0] && changed === 1 && new FormData(form).get(`${MOD}.worldDevice`) === fantasy[0]);
 	world.category.value = 'scifi';
 	world.category.dispatchEvent(new Event('change'));
 	check('and back again', parts(form, 'worldDevice').select.value === scifi[0]);
+	check('science fiction has no headings', parts(form, 'worldDevice').select.querySelectorAll('optgroup').length === 0);
 
 	mine.category.value = 'fantasy';
 	mine.category.dispatchEvent(new Event('change'));
@@ -85,7 +99,8 @@ const results = await page.evaluate(async () => {
 	form.remove();
 
 	form = draw('reliquary', 'crystal');
-	check('a fantasy look is found under fantasy', parts(form, 'worldDevice').category.value === 'fantasy' && parts(form, 'worldDevice').select.value === 'reliquary');
+	check('a fantasy look is found under fantasy, in its group', parts(form, 'worldDevice').category.value === 'fantasy' && parts(form, 'worldDevice').select.value === 'reliquary'
+		&& parts(form, 'worldDevice').select.selectedOptions[0].parentElement.dataset.group === 'magician');
 	check('the Crystal core is science fiction, though it dresses the Vambrace', parts(form, 'device').category.value === 'scifi' && parts(form, 'device').select.value === 'crystal');
 	form.remove();
 	return out;

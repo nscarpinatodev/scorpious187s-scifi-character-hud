@@ -659,12 +659,17 @@ const results = await page.evaluate(async () => {
 		log.innerHTML = card('') + card('compact');
 		document.body.append(log);
 		await wait(120);
+		// a computed color comes back as rgb(), color(srgb …) from a color-mix() or oklab() from a mix in
+		// that space: painted on a canvas, each is its red, green and blue
+		const paint = Object.assign(document.createElement('canvas'), { width: 1, height: 1 }).getContext('2d', { willReadFrequently: true });
 		const luminance = (css) => {
-			const m = css.match(/[\d.]+/g)?.map(Number);
+			paint.clearRect(0, 0, 1, 1);
+			paint.fillStyle = '#000';
+			paint.fillStyle = css;
+			paint.fillRect(0, 0, 1, 1);
+			const m = paint.getImageData(0, 0, 1, 1).data;
 			// a faint tint over the panel is not a light background
-			if (!m || (m.length > 3 && m[3] < 0.2)) return null;
-			// color-mix() hands back color(srgb …), on a 0–1 scale
-			if (css.startsWith('color(')) for (let i = 0; i < 3; i++) m[i] *= 255;
+			if (m[3] < 0.2 * 255) return null;
 			return (0.2126 * m[0] + 0.7152 * m[1] + 0.0722 * m[2]) / 255;
 		};
 		for (const device of ['omni', 'wrist', 'gdi', 'nod', 'tron', 'journal', 'vambrace']) {

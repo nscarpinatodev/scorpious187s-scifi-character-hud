@@ -58,7 +58,7 @@ const results = await page.evaluate(async () => {
 	const token = (name) => getComputedStyle(document.body).getPropertyValue(name).trim();
 
 	// every device and look, and the two that have a dark interface, in the dark
-	const wearing = [...Object.keys(DEVICES).map((id) => [id, false]), ['journal', true], ['grove', true]];
+	const wearing = [...Object.keys(DEVICES).map((id) => [id, false]), ['journal', true], ['grove', true], ['chart', true], ['logbook', true]];
 	const fails = {};
 	const note = (what, id, detail) => ((fails[what] ??= []).push(detail === undefined ? id : `${id}: ${detail}`));
 
@@ -95,7 +95,8 @@ const results = await page.evaluate(async () => {
 
 		const thumb = tab.querySelector('img.thumbnail');
 		const tile = css(thumb, 'backgroundColor');
-		const page = lum(panel) > 0.4;
+		// a page is written on in ink: pale paper, or a strong color under black (the Smuggler's Log's sea green)
+		const page = lum(panel) > 0.4 || lum(token('--sfh-text')) < lum(panel);
 		if (page && (rgba(tile)[3] < 200 || lum(tile) > 0.2)) note("white placeholder art has an ink tile on a page", label, tile);
 		if (!page && rgba(tile)[3] > 10) note('and nothing behind it on glass', label, tile);
 

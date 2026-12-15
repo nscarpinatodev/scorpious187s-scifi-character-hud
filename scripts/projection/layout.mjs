@@ -22,7 +22,13 @@ export const BOARD = {
 	journal: { w: 1280, h: 860 },
 	// the tower stands the whole height of the board at its left, the panels beside it
 	highrise: { w: 1280, h: 860 },
+	// the Warrior's sheets: the inside of a raised shield, whose boards run on past the board's foot, and a banner hung from its spar
+	shield: { w: 1280, h: 860 },
+	banner: { w: 1280, h: 860 },
 };
+
+/** The Warrior's two sheets, which lay out alike: the name at the head, the tabs in a row under it, the sheet between two columns. */
+export const WARRIOR = new Set(['shield', 'banner']);
 
 /** The dossier's parts, in board pixels: its heading, a shields bar, a Paragon or Renegade track. */
 const DOSSIER = { head: 20, shields: 34, track: 36, kit: 18, gap: 10 };
@@ -43,7 +49,7 @@ export function dossierHeight(device, x) {
 		NARROW.has(device) && x.credits != null && x.omniGel && DOSSIER.kit].filter(Boolean);
 	const body = rows.reduce((h, row) => h + DOSSIER.gap + row, 0);
 	// the EVA's caption and bay padding stand in for the panel's own heading
-	if (device === 'gdi' || device === 'nod' || device === 'highrise') return 46 + body - DOSSIER.gap;
+	if (device === 'gdi' || device === 'nod' || device === 'highrise' || WARRIOR.has(device)) return 46 + body - DOSSIER.gap;
 	return 26 + DOSSIER.head + body;
 }
 
@@ -121,6 +127,44 @@ export function layout(device, dossier = 0) {
 			nav: [F.x, F.y, F.w, F.h],
 		};
 	}
+	/*
+	 * The Raised Shield: the inside of a shield held up before the face (ornaments.mjs). The name is
+	 * on a plate under the arch of its rim, and the tabs are tongues of the arm strap that crosses
+	 * the boards under it. Below, the sheet is a hide nailed up in the middle, between iron plates:
+	 * life and limb and what is on the character at the left, the readout at the right, and the
+	 * defenses along the hide's foot. The dossier, where there is one, takes the foot of the right.
+	 */
+	if (device === 'shield') {
+		const d = Math.min(dossier, 214);
+		return {
+			identity: [340, 54, 600, 54],
+			nav: [92, 126, 1096, 46],
+			vitals: [56, 204, 250, 300],
+			effects: [56, 516, 250, 320],
+			projection: [322, 204, 636, 540],
+			defenses: [322, 758, 636, 78],
+			readout: extras ? [974, 204, 250, 620 - d] : [974, 204, 250, 632],
+			extras: [974, 836 - d, 250, d],
+		};
+	}
+	/*
+	 * The War Banner: one cloth hung from a spar, everything on it ruled off and printed in black.
+	 * The name runs across its head with the tabs in a row of blocks under it, and the rest is
+	 * three columns as the shield's are, down to where the cloth is cut into tails.
+	 */
+	if (device === 'banner') {
+		const d = Math.min(dossier, 214);
+		return {
+			identity: [64, 40, 1152, 54],
+			nav: [64, 104, 1152, 42],
+			vitals: [64, 158, 250, 300],
+			effects: [64, 468, 250, 364],
+			projection: [326, 158, 628, 582],
+			defenses: [326, 750, 628, 82],
+			readout: extras ? [966, 158, 250, 664 - d] : [966, 158, 250, 674],
+			extras: [966, 832 - d, 250, d],
+		};
+	}
 	// EVA, both schemes: the effects and the dossier share the bay under the vitals, 530–836
 	const d = Math.min(dossier, 214);
 	return {
@@ -160,7 +204,7 @@ export const EVA_CAP = {
 
 /**
  * What a device calls its panels, where it captions them: the EVA console its bays, the High-rise
- * the plates on its desk. The High-rise names the panel of what is on the character as the
+ * the plates on its desk, the Warrior's sheets their iron plates and printed blocks. The High-rise names the panel of what is on the character as the
  * character's own tab for it is named (Outgunned's "You Look").
  * @param {string} device
  * @param {object} c  The character as its adapter read it.
@@ -170,6 +214,10 @@ export function captions(device, c) {
 	if (device === 'gdi' || device === 'nod') return EVA_CAP;
 	if (device === 'highrise') {
 		return { vitals: 'Security Desk', effects: c?.tabs?.find((t) => t.id === 'effects')?.label ?? 'Effects', extras: 'Dossier', readout: 'Intel' };
+	}
+	// the Warrior's sheets name theirs in a soldier's words, and what is on the character as its own tab is named
+	if (WARRIOR.has(device)) {
+		return { vitals: 'Life & Limb', effects: c?.tabs?.find((t) => t.id === 'effects')?.label ?? 'Conditions', extras: 'Dossier', readout: 'Lore' };
 	}
 	return null;
 }

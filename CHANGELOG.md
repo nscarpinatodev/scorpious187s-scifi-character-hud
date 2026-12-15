@@ -1,5 +1,76 @@
 # Changelog
 
+## Unreleased
+
+- **Fantasy, sorted three ways: Magician, Adventurer and Warrior.** With Fantasy chosen, the
+  device menu lists its devices and looks under those three headings instead of in one run. The
+  Vambrace and its looks (Witchfire, the Reliquary and the Runeforge among them) are the
+  Magician's, the Journal and the Grove the Adventurer's, and the Warrior's are the two new
+  devices below. Nothing that was there has gone or changed its name, and a choice already made
+  is kept.
+- **Two new devices for the Warrior, each a sheet of its own.** The **Raised Shield** is the back
+  of a shield held up in front of you: planks and an iron rim, the name on a plate at the top, the
+  tabs as studded tags along the arm strap, the sheet a hide nailed to the boards, and iron plates
+  to either side. The **War Banner** hangs from a spar: red cloth with everything on it in black
+  ink, ruled off in black, the tabs a row of blocks under the name, and what is chosen printed red
+  on black. Neither is projected: each is raised from the foot of the screen and lowered again.
+- **Three new looks for the Magician**, over the Vambrace: the **Scrying Orb** (a crystal ball on
+  a brass stand, violet glass), the **Astrolabe** (brass rings and a night sky) and the **Fortune
+  Cards** (black ink on violet card).
+- **Three new looks for the Adventurer.** Over the Journal, the **Chart Case** (blue canvas and
+  sea-chart paper) and the **Smuggler's Log** (black oilskin, black ink on sea-green pages); and
+  the **Lantern**, a brass lantern on a stone sill that throws the sheet in its own warm light.
+  The Journal's dark interface setting covers the Chart Case and the Smuggler's Log too.
+  On the Smuggler's Log a chat message is a slip of pale paper pasted on the green, so a game
+  system's colored inks can still be read there.
+- **Black ink on color, one in each group:** the Fortune Cards, the Smuggler's Log and the War
+  Banner.
+
+- **Pathfinder and Starfinder chat that can be read on the device's cards.** PF2e (and SF2e,
+  built on it) inks its chat for parchment, in colors fixed in its own stylesheet: a success in
+  pure blue, a critical success in dark green, each type of damage in a deep shade of its color,
+  a note for the GM alone on pale gray. On a dark card most of that could not be read. Measured
+  on an ordinary run of messages (strikes at each degree of success, damage in every type, a
+  spell, an action, a condition, saving throws, a whisper, a blind roll, damage taken), 116
+  pieces of text and icons on the omni-tool were under 3:1, which nobody reads: "Hit" at 1.9:1,
+  void damage at 1.0:1, a GM-only note at 1.1:1, a table at 1.1:1. Across the nineteen devices
+  and looks a PF2e world can wear, and the Journal and the Grove in the dark, it was 2,191
+  pieces. It is none now, and all text in a message reads at WCAG's 4.5:1 or better and every
+  icon at 3:1, but for the number on Foundry's own red die face at 4.1:1. Each color keeps its
+  meaning and its hue and changes its depth, lighter on a dark card and darker on a light one:
+  the four degrees of success (green, blue, orange, red), a raised or lowered DC, the nineteen
+  types of damage with their icons and the bands that head each part of a roll, what only the
+  GM is shown, a modifier's tag, a table, the mark on the damage button that fits the roll, the
+  drawings on the double and triple buttons, the faded half of the half-damage heart and the
+  plus on the healing one. The roll's own account (the action, the target and DC, the result,
+  the notes) is set as text and a heading, not in the dim ink Foundry's one-line flavor gets.
+  PF2e's grooved white rules are the device's lines. Which way a color goes is worked out from
+  the look's own panel, so the Journal's and the Grove's paper and the Crystal's light glass
+  get dark inks and every other look light ones, with no look named.
+- **A critical total on the Crystal look** was light green on light glass, 1.1:1, in any system.
+  It is a dark green there now, by the same means, and the light green it was everywhere else.
+- **Chat a step larger.** On the device's cards a message is set 10% larger than Foundry's: its
+  text from 14px to 15.4, its header, flavor and footer from 12 to 13.2, a system's tags from
+  10 to 11, a card's heading from 16 to 17.6, its buttons with it, and the box you type in from
+  15 to 16.5. Nothing outside chat changes, and nothing overruns the sidebar's 300px for it,
+  docked or popped out. One number sets it (`--sfh-chat-type`).
+- **The time, the user and "To:" on a whisper or a blind roll.** Those cards are tinted, and on
+  the tint a few looks' dim ink fell under 4.5:1 (the Datapad's to 3.6:1), as the sender's name
+  did on three. In chat the dim ink and, on a tinted card, the name are drawn a little toward
+  white or black, enough to hold there.
+- **The lit message mode in the Journal's and the Grove's dark interface** had a cream icon on
+  the lifted red (3.0:1) and the lifted green (1.9:1). Under chat its icon is dark now. The
+  tabs and the scene's tools, which are faded until the pointer is on them, are as they were.
+- With "Chat cards in the device's colors" off, chat is Foundry's and the system's own as
+  before: their colors and their sizes.
+- `tools/test-dnd5e.mjs` reads a card's colors off a canvas, so that a color mixed in oklab
+  (the dim ink in chat is one now) is read as the color it is.
+- Tools: `tools/harness-chat-pf2e.html` stands PF2e's chat cards under Foundry's stylesheet,
+  PF2e's from the local install and the module's, in the layers Foundry loads them in;
+  `tools/scan-chat-contrast.mjs` measures them under every device and look, and
+  `tools/test-chat-pf2e.mjs` holds the result. Both say so and pass by when PF2e is not
+  installed. The measuring the two contrast scans share is `tools/contrast-kit.mjs`.
+
 ## 1.9.0 — 2026-12-14
 
 - **Outgunned.** The HUD now works in a world of the Outgunned system (14.5, on Foundry 14).

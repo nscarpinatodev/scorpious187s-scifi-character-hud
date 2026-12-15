@@ -299,6 +299,8 @@ globalThis.Hooks = {
 
 // ?mockup=80s brings in looks still being drawn (tools/mockup-80s.mjs), before the settings learn the devices
 if (new URLSearchParams(location.search).get('mockup') === '80s') await import('./mockup-80s.mjs');
+// ?mockup=fantasy brings in the fantasy looks still being drawn (tools/mockup-fantasy.mjs)
+if (new URLSearchParams(location.search).get('mockup') === 'fantasy') await import('./mockup-fantasy.mjs');
 
 const { DeviceChrome } = await import('../scripts/device/chrome.mjs');
 const { registerSettings } = await import('../scripts/settings.mjs');

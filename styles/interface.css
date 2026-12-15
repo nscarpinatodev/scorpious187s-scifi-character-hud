@@ -974,6 +974,8 @@ body[data-sfh-device][data-sfh-chat="on"] .chat-message .dice-roll .dice-total:i
 	background: color-mix(in srgb, #2fbf5f 20%, var(--sfh-panel));
 	border-color: #4bd67a;
 	color: #8dffb0;
+	/* that light green on a dark panel, and a dark one on a look whose panel is light (--sfh-chat-pole, below) */
+	color: oklch(from var(--sfh-chat-pole) calc(0.42 + 0.49 * l) calc(0.11 + 0.04 * l) 150);
 }
 
 /* on the Journal's paper a light green would vanish, so its critical is inked in a dark one */
@@ -1051,6 +1053,284 @@ body[data-sfh-device][data-sfh-chat="on"] .chat-message a:not(.content-link, .in
 	color: var(--sfh-hot);
 }
 
+/* ---------------------------------------------------------------- chat type */
+/*
+ * Chat is the most read text in the sidebar and the smallest: Foundry sets a message in 14px and
+ * its header in 12px, a system's tags go down to 10px, and the devices' faces are narrower than
+ * Foundry's own. On the device's cards all of it is a step larger. Foundry and the systems size
+ * chat with Foundry's font-size variables, so scaling those where chat is drawn scales a message,
+ * its header, a card's text, its tags and its buttons together, and nothing outside chat.
+ * One number does it; a device or a look that wants another sets --sfh-chat-type.
+ */
+body[data-sfh-device] {
+	--sfh-chat-type: 1.1;
+}
+
+body[data-sfh-device][data-sfh-chat="on"] :is(.chat-log, #chat-notifications) {
+	--font-size-8: calc(0.5rem * var(--sfh-chat-type));
+	--font-size-9: calc(0.5625rem * var(--sfh-chat-type));
+	--font-size-10: calc(0.625rem * var(--sfh-chat-type));
+	--font-size-11: calc(0.6875rem * var(--sfh-chat-type));
+	--font-size-12: calc(0.75rem * var(--sfh-chat-type));
+	--font-size-13: calc(0.8125rem * var(--sfh-chat-type));
+	--font-size-14: calc(0.875rem * var(--sfh-chat-type));
+	--font-size-15: calc(0.9375rem * var(--sfh-chat-type));
+	--font-size-16: calc(1rem * var(--sfh-chat-type));
+	--font-size-17: calc(1.0625rem * var(--sfh-chat-type));
+	--font-size-18: calc(1.125rem * var(--sfh-chat-type));
+	--font-size-19: calc(1.1875rem * var(--sfh-chat-type));
+	--font-size-20: calc(1.25rem * var(--sfh-chat-type));
+	--font-size-21: calc(1.3125rem * var(--sfh-chat-type));
+	--font-size-22: calc(1.375rem * var(--sfh-chat-type));
+	--font-size-23: calc(1.4375rem * var(--sfh-chat-type));
+	--font-size-24: calc(1.5rem * var(--sfh-chat-type));
+	--font-size-25: calc(1.5625rem * var(--sfh-chat-type));
+	--font-size-26: calc(1.625rem * var(--sfh-chat-type));
+	--font-size-27: calc(1.6875rem * var(--sfh-chat-type));
+	--font-size-28: calc(1.75rem * var(--sfh-chat-type));
+	--font-size-30: calc(1.875rem * var(--sfh-chat-type));
+	--font-size-32: calc(2rem * var(--sfh-chat-type));
+	--font-size-34: calc(2.125rem * var(--sfh-chat-type));
+	--font-size-36: calc(2.25rem * var(--sfh-chat-type));
+	--font-size-40: calc(2.5rem * var(--sfh-chat-type));
+	--font-size-42: calc(2.625rem * var(--sfh-chat-type));
+	--font-size-46: calc(2.875rem * var(--sfh-chat-type));
+	--font-size-48: calc(3rem * var(--sfh-chat-type));
+}
+
+/*
+ * PF2e and SF2e give the two lines beside a portrait, the name and the user, a fixed height each.
+ * Larger lettering needs the lines that much taller, or the name's tail is cut off.
+ */
+body[data-sfh-device][data-sfh-chat="on"] .chat-message .message-header.with-image {
+	grid-template-rows: calc(1.375rem * var(--sfh-chat-type)) calc(1.125rem * var(--sfh-chat-type)) var(--spacer-4, 4px) min-content 1fr;
+}
+
+/* the name's line is set as tall as its lettering and no taller, and clipped: a display face stands taller than that */
+body[data-sfh-device][data-sfh-chat="on"] .chat-message .message-header.with-image h4.message-sender {
+	line-height: 1.2;
+}
+
+/* ---------------------------------------------------------------- chat: Pathfinder 2e and Starfinder 2e */
+/*
+ * PF2e (and SF2e, which is built on it) inks its cards for parchment, in colors fixed in its own
+ * stylesheet whatever the theme: a success in pure blue and a critical success in dark green,
+ * each type of damage in a deep shade of its color, its rules in white, a note for the GM alone
+ * on pale gray. On a dark panel the blue and the deep shades cannot be read at all, and the GM's
+ * note has the device's light lettering on its pale ground.
+ *
+ * Each color keeps its meaning and its hue and changes its depth: it is mixed toward white on a
+ * dark panel and toward black on a light one, far enough to be read there (WCAG's 4.5:1 for
+ * text, 3:1 for the icons). Which way is worked out from the panel's own lightness, so a look
+ * with a light panel gets dark inks without being named here. The two rules before it are for a
+ * browser that cannot work that out.
+ */
+body[data-sfh-device][data-sfh-chat="on"] {
+	--sfh-chat-pole: #fff;
+}
+
+body[data-sfh-device="journal"]:not([data-sfh-dark="on"])[data-sfh-chat="on"] {
+	--sfh-chat-pole: #000;
+}
+
+@supports (color: oklch(from red calc(1 - l) 0 0)) {
+	body[data-sfh-device][data-sfh-chat="on"],
+	body[data-sfh-device="journal"]:not([data-sfh-dark="on"])[data-sfh-chat="on"] {
+		/* solid, whatever the panel lets through: an ink mixed with it must not go see-through too */
+		--sfh-chat-pole: oklch(from var(--sfh-panel) calc((0.6 - l) * 1000) 0 0 / 1);
+	}
+}
+
+/*
+ * The device's dim ink is for a label on its own panel. In chat it is the time, the user and who
+ * a whisper is to, and under a whisper or a blind roll the card is tinted: there some looks' dim
+ * fell under 4.5:1. In chat it is drawn a little toward the same pole, enough to hold on the tint.
+ */
+body[data-sfh-device][data-sfh-chat="on"] {
+	--sfh-chat-dim: color-mix(in oklab, var(--sfh-dim) 74%, var(--sfh-chat-pole));
+}
+
+body[data-sfh-device][data-sfh-chat="on"] :is(.chat-log, #chat-notifications, .chat-message) {
+	--sfh-dim: var(--sfh-chat-dim);
+}
+
+/* and the sender's name, which is the heading color: on a tinted card it is drawn in as the dim ink is */
+body[data-sfh-device][data-sfh-chat="on"] .chat-message:is(.whisper, .blind) .message-header .message-sender {
+	color: color-mix(in oklab, var(--sfh-heading) 72%, var(--sfh-chat-pole));
+}
+
+body[data-sfh-device][data-sfh-chat="on"] :is(.chat-log, #chat-notifications, .chat-message) {
+	/*
+	 * The four degrees of success, in PF2e's own order of colors: green, blue, orange, red. Its
+	 * orange and its red are near neighbors, and drawn toward white they would be nearer still,
+	 * so the failure is set a little toward amber and paler, the critical failure a full red.
+	 */
+	--color-pf-text-critical-success: color-mix(in oklab, #1fa31f 50%, var(--sfh-chat-pole));
+	--color-pf-text-success: color-mix(in oklab, #3d5cff 50%, var(--sfh-chat-pole));
+	--color-pf-text-failure: color-mix(in oklab, #f08a00 48%, var(--sfh-chat-pole));
+	--color-pf-text-critical-failure: color-mix(in oklab, #f0143c 60%, var(--sfh-chat-pole));
+	/* a number a condition has raised or lowered */
+	--color-pf-text-adjusted-higher: color-mix(in oklab, #00a896 50%, var(--sfh-chat-pole));
+	--color-pf-text-adjusted-lower: color-mix(in oklab, #e0431c 50%, var(--sfh-chat-pole));
+	--color-text-dark-improved: color-mix(in oklab, #00a896 50%, var(--sfh-chat-pole));
+	/* what PF2e sets in the light theme's dark grays: a modifier's tag, "effect applied", a table */
+	--color-text-dark-secondary: var(--sfh-text);
+	--color-text-tertiary: var(--sfh-dim);
+	--text-dark: var(--sfh-text);
+	--tag-color: var(--sfh-dim);
+	--bg-dark: var(--sfh-cell);
+	--color-border-divider: var(--sfh-line);
+	/* what only the GM, or only its owner, is shown: a tinted ground the device's lettering reads on */
+	--visibility-gm-bg: color-mix(in srgb, var(--sfh-whisper) 22%, var(--sfh-cell));
+	--visibility-owner-bg: color-mix(in srgb, var(--sfh-self) 20%, var(--sfh-cell));
+}
+
+body[data-sfh-device][data-sfh-chat="on"] .chat-message [data-visibility="gm"]:not(.dice-result > *) {
+	outline-color: color-mix(in srgb, var(--sfh-whisper) 70%, transparent);
+	color: var(--sfh-text);
+}
+
+/*
+ * Foundry's flavor is a line of small print over a roll, and the device sets it in its dim ink.
+ * PF2e's is the roll itself: what was done, against whom and what DC, how it came out, and why.
+ * The action is its heading; the rest is text.
+ */
+body[data-sfh-device][data-sfh-chat="on"] .chat-message > .message-header .flavor-text :is(.target-dc-result, .tags.modifiers, ul.notes, .effect) {
+	color: var(--sfh-text);
+}
+
+body[data-sfh-device][data-sfh-chat="on"] .chat-message > .message-header .flavor-text h4.action {
+	color: var(--sfh-bright);
+}
+
+/*
+ * Damage, by type. PF2e gives each type three colors on the element itself: a deep one for the
+ * text, a border, and a faint fill. The border's is the type's own color; the ink is made from
+ * it, its lightness drawn in toward the middle first, so that void's near-black and vitality's
+ * near-white come out as readable as fire's orange, but only as far as that takes: what is left
+ * of the difference is what tells cold from mental and evil from force, which share a hue. The fill is the
+ * ink's too: vitality's own near-white laid a pale band under its pale lettering.
+ */
+body[data-sfh-device][data-sfh-chat="on"] .chat-message .damage.color {
+	--sfh-type-ink: oklch(from var(--sfh-type, var(--sfh-text)) calc(0.3 + 0.6 * l) calc(c * 1.5) h);
+	background-color: color-mix(in srgb, var(--sfh-type-ink) 15%, transparent);
+	border-color: color-mix(in oklab, var(--sfh-type-ink) 70%, var(--sfh-chat-pole));
+	color: color-mix(in oklab, var(--sfh-type-ink) 50%, var(--sfh-chat-pole));
+}
+
+body[data-sfh-device][data-sfh-chat="on"] .chat-message .damage.color i[class^="fa-"] {
+	color: color-mix(in oklab, var(--sfh-type-ink) 62%, var(--sfh-chat-pole));
+}
+
+body[data-sfh-device][data-sfh-chat="on"] .chat-message .damage.color.acid { --sfh-type: var(--color-border-acid, #007300); }
+body[data-sfh-device][data-sfh-chat="on"] .chat-message .damage.color.bleed { --sfh-type: var(--color-border-bleed, #99001a); }
+body[data-sfh-device][data-sfh-chat="on"] .chat-message .damage.color:is(.bludgeoning, .piercing, .slashing) { --sfh-type: var(--color-border-physical, #3c3c3c); }
+body[data-sfh-device][data-sfh-chat="on"] .chat-message .damage.color.chaotic { --sfh-type: var(--color-border-chaotic, #a600a6); }
+body[data-sfh-device][data-sfh-chat="on"] .chat-message .damage.color.cold { --sfh-type: var(--color-border-cold, #2f2fa6); }
+body[data-sfh-device][data-sfh-chat="on"] .chat-message .damage.color.electricity { --sfh-type: var(--color-border-electricity, #b8860b); }
+body[data-sfh-device][data-sfh-chat="on"] .chat-message .damage.color.evil { --sfh-type: var(--color-border-evil, #4b0082); }
+/* PF2e's fire is a red-orange a few degrees from bleed's crimson: at the depth a light panel asks, the two were one brown. A truer orange. */
+body[data-sfh-device][data-sfh-chat="on"] .chat-message .damage.color.fire { --sfh-type: #b84a00; }
+body[data-sfh-device][data-sfh-chat="on"] .chat-message .damage.color.force { --sfh-type: var(--color-border-force, #6300aa); }
+body[data-sfh-device][data-sfh-chat="on"] .chat-message .damage.color.good { --sfh-type: var(--color-border-good, #9d730a); }
+body[data-sfh-device][data-sfh-chat="on"] .chat-message .damage.color.lawful { --sfh-type: var(--color-border-lawful, #402600); }
+body[data-sfh-device][data-sfh-chat="on"] .chat-message .damage.color.mental { --sfh-type: var(--color-border-mental, #191970); }
+body[data-sfh-device][data-sfh-chat="on"] .chat-message .damage.color.poison { --sfh-type: var(--color-border-poison, #5b7332); }
+body[data-sfh-device][data-sfh-chat="on"] .chat-message .damage.color.sonic { --sfh-type: var(--color-border-sonic, #008b8b); }
+body[data-sfh-device][data-sfh-chat="on"] .chat-message .damage.color.spirit { --sfh-type: var(--color-border-spirit, #5a5585); }
+body[data-sfh-device][data-sfh-chat="on"] .chat-message .damage.color.vitality { --sfh-type: var(--color-border-vitality, #ffffe0); }
+body[data-sfh-device][data-sfh-chat="on"] .chat-message .damage.color.void { --sfh-type: var(--color-border-void, #00001f); }
+
+/* a part of the roll's breakdown is headed by its type on a darker band: PF2e's is a gray made for parchment */
+body[data-sfh-device][data-sfh-chat="on"] .chat-message .damage-roll .instance.tooltip-part > header {
+	background: color-mix(in srgb, var(--sfh-type-ink) 12%, transparent);
+}
+
+/* the star beside a total that something raised */
+body[data-sfh-device][data-sfh-chat="on"] .chat-message .damage-roll .dice-total .total .increased-from {
+	color: var(--sfh-text);
+}
+
+/*
+ * The buttons that apply the damage. Double and triple are drawings in black, which a dark
+ * button swallows: drawn white and laid on as a difference, they come out light on a dark button
+ * and dark on a light one. The half-damage heart is half faded, in a gray made for a light
+ * button; here it fades from the button's own lettering.
+ */
+body[data-sfh-device][data-sfh-chat="on"] .chat-message .damage-application button > img {
+	filter: invert(1);
+	mix-blend-mode: difference;
+}
+
+body[data-sfh-device][data-sfh-chat="on"] .chat-message .damage-application button.half-damage > i,
+body[data-sfh-device][data-sfh-chat="on"] .chat-message .damage-application button.half-damage:hover > i {
+	background-image: linear-gradient(to right, currentColor 50%, color-mix(in srgb, currentColor 45%, transparent) 50%);
+}
+
+/* the mark on the damage button that fits the roll: PF2e's is a dark red on a dark border */
+body[data-sfh-device][data-sfh-chat="on"] .chat-message .message-buttons button .cue i {
+	--fa-primary-color: var(--sfh-bright);
+	--fa-secondary-color: var(--sfh-hot);
+	--fa-secondary-opacity: 0.85;
+}
+
+/* PF2e rules its cards in grooved white, for parchment: the device's lines instead */
+body[data-sfh-device][data-sfh-chat="on"] .chat-message hr {
+	border-top: 1px solid var(--sfh-line);
+}
+
+body[data-sfh-device][data-sfh-chat="on"] .chat-message .pf2e.chat-card :is(.card-header, footer) {
+	border-top: 1px solid var(--sfh-line);
+}
+
+body[data-sfh-device][data-sfh-chat="on"] .chat-message .pf2e.chat-card .tags {
+	border-bottom: 1px solid var(--sfh-line);
+}
+
+body[data-sfh-device][data-sfh-chat="on"] .chat-message .pf2e.chat-card:not(:has(.card-content)) .tags {
+	border-bottom: none;
+}
+
+body[data-sfh-device][data-sfh-chat="on"] .chat-message .pf2e.chat-card footer span:not(:last-child) {
+	border-right: 1px solid var(--sfh-line);
+}
+
+body[data-sfh-device][data-sfh-chat="on"] .chat-message .pf2e.chat-card .card-header h3 {
+	color: var(--sfh-bright);
+}
+
+/* a modifier's tag is an outline, drawn in a black that a dark panel hides */
+body[data-sfh-device][data-sfh-chat="on"] .chat-message .tags .tag.tag_transparent {
+	box-shadow: inset 0 0 0 1px var(--sfh-line);
+}
+
+/* the target and the result are two lines PF2e sets closer than their own height: at this size they would touch */
+body[data-sfh-device][data-sfh-chat="on"] .chat-message > .message-header .flavor-text .target-dc-result {
+	line-height: 1.2;
+}
+
+/* a table in a message: PF2e stripes it in cream and heads it in dark red, with the light theme's dark text */
+body[data-sfh-device][data-sfh-chat="on"] .chat-message table:is(.pf2e, .pf2-table) {
+	--pf2-table-header-bg: var(--sfh-cell);
+	--pf2-table-stripe-odd: color-mix(in srgb, var(--sfh-text) 8%, transparent);
+	--pf2-table-stripe-even: transparent;
+	color: var(--sfh-text);
+}
+
+body[data-sfh-device][data-sfh-chat="on"] .chat-message table:is(.pf2e, .pf2-table) :is(th, td) {
+	border-color: var(--sfh-line);
+}
+
+body[data-sfh-device][data-sfh-chat="on"] .chat-message table:is(.pf2e, .pf2-table) th {
+	color: var(--sfh-bright);
+}
+
+/* the plus on the healing heart is cut out of the heart: PF2e's gray is cut for a dark heart on a light button */
+body[data-sfh-device][data-sfh-chat="on"] .chat-message .damage-application button .fa-stack i.fa-inverse {
+	color: var(--sfh-panel);
+	color: rgb(from var(--sfh-panel) r g b / 1);
+}
+
 /* the box you type in */
 body[data-sfh-device] #chat-message {
 	--text-color: var(--sfh-text);
@@ -1061,6 +1341,8 @@ body[data-sfh-device] #chat-message {
 	border: 1px solid var(--sfh-line);
 	border-radius: var(--sfh-radius);
 	color: var(--sfh-text);
+	/* a step larger, as the messages over it are (chat type, above) */
+	font-size: calc(1em * var(--sfh-chat-type));
 }
 
 body[data-sfh-device] #chat-message:focus {
@@ -1102,6 +1384,17 @@ body[data-sfh-device="journal"] :is(#ui-left, #ui-right, #ui-middle, #hud, #menu
 	--control-active-bg-color: var(--sfh-hot);
 	--control-active-border-color: #7a1c14;
 	--control-active-icon-color: #fbf3df;
+}
+
+/*
+ * In the dark the red is lifted so that it reads on leather (and the Grove's green likewise), and
+ * a cream icon on the lifted color does not: 3:1 on the red, under 2:1 on the green. The lit
+ * message mode under chat is drawn at full strength, so there the icon is the leather's own dark.
+ * (The tabs and the scene's tools are faded until the pointer is on them, their lit ground with
+ * them: on that the cream is the better of the two, and they are left as they were.)
+ */
+body[data-sfh-device="journal"][data-sfh-dark="on"] :is(#chat-controls, #message-modes) .ui-control {
+	--control-active-icon-color: rgb(var(--sfh-bg-rgb));
 }
 
 /*
@@ -1182,7 +1475,7 @@ body[data-sfh-device="journal"][data-sfh-dark="on"][data-sfh-chat="on"] .chat-me
 /* the sender is a heading, which the interface sets in the display face: here it is the title hand */
 body[data-sfh-device="journal"][data-sfh-chat="on"] :is(#ui-left, #ui-right, #ui-middle, #chat-notifications) .chat-message .message-header .message-sender {
 	font-family: "IM Fell English", var(--sfh-face);
-	font-size: 17px;
+	font-size: calc(17px * var(--sfh-chat-type));
 	letter-spacing: 0;
 }
 

@@ -142,12 +142,91 @@ function highriseTower() {
 	</svg>`;
 }
 
+/*
+ * The two Warrior sheets (layout.mjs). The Raised Shield is the inside of a shield held up before
+ * the face: its arched top and iron rim frame the board, and its oak boards run down behind
+ * everything and off the foot of the screen. The War Banner is one cloth hung from a black spar,
+ * its foot cut into tails.
+ */
+const range = (n) => Array.from({ length: n }, (_, i) => i);
+const IRON = (id) => `<linearGradient id="${id}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#d3d9e0"/><stop offset=".45" stop-color="#7c8590"/><stop offset="1" stop-color="#2b3037"/></linearGradient>`;
+
+/** The inside of the shield, behind the panels: drawn on the board and on past its foot. */
+function shieldBack() {
+	const arch = (t) => [(1 - t) ** 2 * 96 + 2 * t * (1 - t) * 640 + t * t * 1184, (1 - t) ** 2 * 70 + 2 * t * (1 - t) * -34 + t * t * 70];
+	const rivets = [...range(19).map((i) => arch(0.05 + i * 0.05)), ...range(13).flatMap((i) => [[26, 190 + i * 70], [1254, 190 + i * 70]])];
+	const outline = 'M26 1070 V 150 Q 26 84 96 70 Q 640 -34 1184 70 Q 1254 84 1254 150 V 1070 Z';
+	const seams = [186, 346, 506, 666, 826, 986, 1146];
+	return `<svg class="wr-back wr-shieldback" width="1280" height="1070" viewBox="0 0 1280 1070" style="position:absolute;left:0;top:0;overflow:visible;pointer-events:none" aria-hidden="true">
+		<defs>
+			<linearGradient id="sfh-fy-sb-oak" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#76522e"/><stop offset=".35" stop-color="#4a3219"/><stop offset="1" stop-color="#24160a"/></linearGradient>
+			<linearGradient id="sfh-fy-sb-hide" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#8a4e2c"/><stop offset=".5" stop-color="#673519"/><stop offset="1" stop-color="#42200f"/></linearGradient>
+			${IRON('sfh-fy-sb-iron')}
+			<clipPath id="sfh-fy-sb-clip"><path d="${outline}"/></clipPath>
+			<filter id="sfh-fy-sb-grain" x="0" y="0" width="100%" height="100%">
+				<feTurbulence type="fractalNoise" baseFrequency=".2 .006" numOctaves="3" seed="7" result="n"/>
+				<feColorMatrix in="n" type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 -1.5 .8" result="a"/>
+				<feComposite in="a" in2="SourceAlpha" operator="in" result="g"/>
+				<feMerge><feMergeNode in="SourceGraphic"/><feMergeNode in="g"/></feMerge>
+			</filter>
+		</defs>
+		<path d="${outline}" fill="url(#sfh-fy-sb-oak)" filter="url(#sfh-fy-sb-grain)"/>
+		<g clip-path="url(#sfh-fy-sb-clip)">
+			<g stroke="#120a04" stroke-width="3" stroke-opacity=".85">${seams.map((x) => `<path d="M${x} 0 V 1070"/>`).join('')}</g>
+			<g stroke="#b88a54" stroke-width="1.2" stroke-opacity=".25">${seams.map((x) => `<path d="M${x + 2.5} 0 V 1070"/>`).join('')}</g>
+			<path d="${outline}" fill="none" stroke="#000" stroke-opacity=".4" stroke-width="70"/>
+			<!-- the arm strap, from rim to rim: the tabs are on it -->
+			<rect x="26" y="112" width="1228" height="74" fill="url(#sfh-fy-sb-hide)" stroke="#1e0c06" stroke-width="1.5"/>
+			<path d="M26 120 H 1254 M26 178 H 1254" stroke="#e8c496" stroke-opacity=".45" stroke-width="1.3" stroke-dasharray="7 6"/>
+			${[38, 1202].map((x) => `<rect x="${x}" y="106" width="40" height="86" rx="2" fill="url(#sfh-fy-sb-iron)" stroke="#15181c" stroke-width="1.2"/>
+			<g fill="#eef1f4" stroke="#2b3037" stroke-width=".8"><circle cx="${x + 20}" cy="122" r="3.4"/><circle cx="${x + 20}" cy="176" r="3.4"/></g>`).join('')}
+		</g>
+		<path d="${outline}" fill="none" stroke="url(#sfh-fy-sb-iron)" stroke-width="22"/>
+		<path d="${outline}" fill="none" stroke="#f4f7fa" stroke-opacity=".5" stroke-width="1.5" transform="translate(0 -6)"/>
+		<path d="M38 1070 V 152 Q 38 96 98 82 Q 640 -20 1182 82 Q 1242 96 1242 152 V 1070" fill="none" stroke="#08090b" stroke-opacity=".8" stroke-width="2"/>
+		<g fill="#eef1f4" stroke="#2b3037" stroke-width="1">${rivets.map(([x, y]) => `<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="4.2"/>`).join('')}</g>
+	</svg>`;
+}
+
+/** The cloth and the spar it hangs from, behind the panels. */
+function bannerBack() {
+	const tails = range(6).map((i) => `L ${1246 - i * 202 - 101} 934 L ${1246 - (i + 1) * 202} 850`).join(' ');
+	const cloth = `M34 12 H 1246 V 850 ${tails} Z`;
+	return `<svg class="wr-back wr-bannerback" width="1440" height="1010" viewBox="-80 -50 1440 1010" style="position:absolute;left:-80px;top:-50px;overflow:visible;pointer-events:none" aria-hidden="true">
+		<defs>
+			<linearGradient id="sfh-fy-bb-cloth" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#e6604a"/><stop offset="1" stop-color="#e15a44"/></linearGradient>
+			<linearGradient id="sfh-fy-bb-folds" x1="0" y1="0" x2="202" y2="0" gradientUnits="userSpaceOnUse" spreadMethod="repeat">
+				<stop offset="0" stop-color="#000" stop-opacity=".03"/><stop offset=".5" stop-color="#fff" stop-opacity=".07"/><stop offset="1" stop-color="#000" stop-opacity=".03"/>
+			</linearGradient>
+			<linearGradient id="sfh-fy-bb-lacquer" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#5a5a62"/><stop offset=".3" stop-color="#1a1a1e"/><stop offset="1" stop-color="#040405"/></linearGradient>
+			${IRON('sfh-fy-bb-iron')}
+			<clipPath id="sfh-fy-bb-clip"><path d="${cloth}"/></clipPath>
+			<filter id="sfh-fy-bb-drop" x="-5%" y="-5%" width="110%" height="115%"><feDropShadow dx="0" dy="10" stdDeviation="12" flood-opacity=".55"/></filter>
+		</defs>
+		<path d="${cloth}" fill="url(#sfh-fy-bb-cloth)" filter="url(#sfh-fy-bb-drop)"/>
+		<g clip-path="url(#sfh-fy-bb-clip)">
+			<rect x="34" y="12" width="1212" height="930" fill="url(#sfh-fy-bb-folds)"/>
+			<path d="${cloth}" fill="none" stroke="#0a0403" stroke-width="12"/>
+			<path d="M52 30 H 1228 V 842" fill="none" stroke="#0a0403" stroke-width="1.5" transform="translate(0 0)"/>
+			<path d="M52 842 V 30" fill="none" stroke="#0a0403" stroke-width="1.5"/>
+		</g>
+		<g fill="#0a0403">${range(6).map((i) => `<circle cx="${1246 - i * 202 - 101}" cy="940" r="7"/>`).join('')}</g>
+		<!-- the ties, the spar and its two heads -->
+		<g stroke="#0a0403" stroke-width="7" stroke-linecap="round">${range(9).map((i) => `<path d="M${80 + i * 140} 18 V -26"/>`).join('')}</g>
+		<rect x="-14" y="-30" width="1308" height="18" rx="9" fill="url(#sfh-fy-bb-lacquer)" stroke="#000"/>
+		<path d="M-14 -36 L -62 -21 L -14 -6 Z M1294 -36 L 1342 -21 L 1294 -6 Z" fill="url(#sfh-fy-bb-iron)" stroke="#0a0a0c"/>
+		<g fill="url(#sfh-fy-bb-iron)" stroke="#0a0a0c">${[10, 1250].map((x) => `<rect x="${x}" y="-33" width="20" height="24" rx="2"/>`).join('')}</g>
+	</svg>`;
+}
+
 /** Behind the panels, and outside the fold: housing that stays put. A look may bring its own. */
 export function ornBack(device, c, look = null) {
 	if (look === 'retro') return retroTerminal();
 	if (device === 'journal') return journalBook(c);
 	if (device === 'vambrace') return vambraceSigil();
 	if (device === 'highrise') return highriseTower();
+	if (device === 'shield') return shieldBack();
+	if (device === 'banner') return bannerBack();
 	if (device === 'omni') {
 		return `<svg width="1280" height="740" viewBox="0 0 1280 740" style="position:absolute;inset:0" aria-hidden="true">
 			<defs><pattern id="sfh-hx" width="28" height="48.5" patternUnits="userSpaceOnUse">

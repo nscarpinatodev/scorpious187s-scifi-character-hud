@@ -13,6 +13,8 @@
  * Coordinates are the same ones the approved mock-up uses, cropped to the arm.
  */
 
+import { STRAP, SPAR, LANTERN, ORB, ASTROLABE, CARDS, CHART, LOGBOOK } from './art-fantasy.mjs';
+
 /** The arm, in mock-up coordinates cropped to `viewBox`. */
 export const ARM = {
 	viewBox: '276 728 728 132',
@@ -137,7 +139,7 @@ const clutter = (id) => `
 		</g>
 	</g>`;
 
-function satchel(p) {
+export function satchel(p) {
 	const back = (inside) => `
 	<path d="M292 762 V 726 Q 292 712 308 712 H 972 Q 988 712 988 726 V 762 Z" fill="url(#${inside})" stroke="${p.seam}" stroke-width="1.5"/>
 	<path d="M300 724 Q 300 718 310 718 H 970 Q 980 718 980 724" fill="none" stroke="${p.stitch}" stroke-opacity=".3" stroke-width="1.1" stroke-dasharray="6 5"/>
@@ -230,7 +232,7 @@ const LOZENGE = (p) => `
 		<rect x="617" y="747" width="46" height="46" rx="6" transform="rotate(45 640 770)" fill="${p.setting[0]}" stroke="${p.setting[1]}" stroke-width="3"/>
 		<rect class="sfh-gem" x="623" y="753" width="34" height="34" rx="5" transform="rotate(45 640 770)" fill="url(#sfh-gem-dark)" stroke="${p.gemEdge}" stroke-width="2"/>`;
 
-function bracer(p) {
+export function bracer(p) {
 	return {
 		viewBox: ARM.viewBox,
 		deck: ARM.deck,
@@ -577,9 +579,12 @@ export const LONESTAR = {
 	</g>`,
 };
 
-const ART = {
+/** Every art layer by its id. Exported so a mock-up can add one of its own (tools/mockup-*.mjs). */
+export const ART = {
 	arm: ARM, disc: DISC, satchel: SATCHEL, grove: GROVE, bracer: BRACER, reliquary: RELIQUARY, runeforge: RUNEFORGE, witchfire: WITCHFIRE,
-	holoprojector: HOLOPROJECTOR, gauntlet: GAUNTLET, comm: COMM, crystal: CRYSTAL, cyberdeck: CYBERDECK, lonestar: LONESTAR,
+	holoprojector: HOLOPROJECTOR, gauntlet: GAUNTLET, comm: COMM, crystal: CRYSTAL, cyberdeck: CYBERDECK, lonestar: LONESTAR,	// the fantasy groups (art-fantasy.mjs): two Warrior devices, and looks for the Vambrace, the Journal and the omni-tool's layout
+	strap: STRAP, spar: SPAR, lantern: LANTERN, orb: bracer(ORB), astrolabe: bracer(ASTROLABE), cards: bracer(CARDS),
+	chart: satchel(CHART), logbook: satchel(LOGBOOK),
 };
 
 /** The art layer for a device, or null when it draws nothing at the foot of the screen. */

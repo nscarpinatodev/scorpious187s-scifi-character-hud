@@ -30,15 +30,26 @@ export const DEVICES = {
 	gdi: { id: 'gdi', genre: 'scifi', label: 'SFH.Device.Gdi', hint: 'SFH.Device.GdiHint', art: null, sequence: 'crt', switch: 'bar' },
 	nod: { id: 'nod', genre: 'scifi', label: 'SFH.Device.Nod', hint: 'SFH.Device.NodHint', art: null, sequence: 'crt', switch: 'bar' },
 	tron: { id: 'tron', genre: 'scifi', label: 'SFH.Device.Tron', hint: 'SFH.Device.TronHint', art: 'disc', sequence: 'rez', switch: 'band' },
-	vambrace: { id: 'vambrace', genre: 'fantasy', label: 'SFH.Device.Vambrace', hint: 'SFH.Device.VambraceHint', art: 'bracer', sequence: 'sigil', switch: 'band' },
-	journal: { id: 'journal', genre: 'fantasy', label: 'SFH.Device.Journal', hint: 'SFH.Device.JournalHint', art: 'satchel', sequence: 'book', switch: 'band', projects: false },
+	vambrace: { id: 'vambrace', genre: 'fantasy', group: 'magician', label: 'SFH.Device.Vambrace', hint: 'SFH.Device.VambraceHint', art: 'bracer', sequence: 'sigil', switch: 'band' },
+	journal: { id: 'journal', genre: 'fantasy', group: 'adventurer', label: 'SFH.Device.Journal', hint: 'SFH.Device.JournalHint', art: 'satchel', sequence: 'book', switch: 'band', projects: false },
 	// the High-rise: a tower whose floors are the tabs, for action games set in the 1980s (it is where a world of Outgunned starts)
 	highrise: { id: 'highrise', genre: 'action', label: 'SFH.Device.Highrise', hint: 'SFH.Device.HighriseHint', art: null, sequence: 'floors', switch: 'bar' },
+	// the Warrior's two sheets, each a device with a layout of its own: the inside of a shield held up, and a war banner printed in black on red
+	shield: { id: 'shield', genre: 'fantasy', group: 'warrior', label: 'SFH.Device.Shield', hint: 'SFH.Device.ShieldHint', art: 'strap', sequence: 'raise', switch: 'band' },
+	banner: { id: 'banner', genre: 'fantasy', group: 'warrior', label: 'SFH.Device.Banner', hint: 'SFH.Device.BannerHint', art: 'spar', sequence: 'raise', switch: 'band' },
 	// looks over the Vambrace and the Journal
-	reliquary: { id: 'reliquary', genre: 'fantasy', label: 'SFH.Device.Reliquary', hint: 'SFH.Device.ReliquaryHint', base: 'vambrace', art: 'reliquary', sequence: 'sigil', switch: 'band' },
-	runeforge: { id: 'runeforge', genre: 'fantasy', label: 'SFH.Device.Runeforge', hint: 'SFH.Device.RuneforgeHint', base: 'vambrace', art: 'runeforge', sequence: 'sigil', switch: 'band' },
-	witchfire: { id: 'witchfire', genre: 'fantasy', label: 'SFH.Device.Witchfire', hint: 'SFH.Device.WitchfireHint', base: 'vambrace', art: 'witchfire', sequence: 'sigil', switch: 'band' },
-	grove: { id: 'grove', genre: 'fantasy', label: 'SFH.Device.Grove', hint: 'SFH.Device.GroveHint', base: 'journal', art: 'grove', sequence: 'book', switch: 'band', projects: false },
+	reliquary: { id: 'reliquary', genre: 'fantasy', group: 'magician', label: 'SFH.Device.Reliquary', hint: 'SFH.Device.ReliquaryHint', base: 'vambrace', art: 'reliquary', sequence: 'sigil', switch: 'band' },
+	runeforge: { id: 'runeforge', genre: 'fantasy', group: 'magician', label: 'SFH.Device.Runeforge', hint: 'SFH.Device.RuneforgeHint', base: 'vambrace', art: 'runeforge', sequence: 'sigil', switch: 'band' },
+	witchfire: { id: 'witchfire', genre: 'fantasy', group: 'magician', label: 'SFH.Device.Witchfire', hint: 'SFH.Device.WitchfireHint', base: 'vambrace', art: 'witchfire', sequence: 'sigil', switch: 'band' },
+	grove: { id: 'grove', genre: 'fantasy', group: 'adventurer', label: 'SFH.Device.Grove', hint: 'SFH.Device.GroveHint', base: 'journal', art: 'grove', sequence: 'book', switch: 'band', projects: false },
+	// the Magician's looks over the Vambrace: a crystal ball on velvet, a star-reader's brass, a fortune-teller's deck in black on violet
+	orb: { id: 'orb', genre: 'fantasy', group: 'magician', label: 'SFH.Device.Orb', hint: 'SFH.Device.OrbHint', base: 'vambrace', art: 'orb', sequence: 'sigil', switch: 'band' },
+	astrolabe: { id: 'astrolabe', genre: 'fantasy', group: 'magician', label: 'SFH.Device.Astrolabe', hint: 'SFH.Device.AstrolabeHint', base: 'vambrace', art: 'astrolabe', sequence: 'sigil', switch: 'band' },
+	cards: { id: 'cards', genre: 'fantasy', group: 'magician', label: 'SFH.Device.Cards', hint: 'SFH.Device.CardsHint', base: 'vambrace', art: 'cards', sequence: 'sigil', switch: 'band' },
+	// the Adventurer's: a navigator's atlas and a smuggler's log in black on sea green over the Journal, and a lantern over the omni-tool's layout
+	chart: { id: 'chart', genre: 'fantasy', group: 'adventurer', label: 'SFH.Device.Chart', hint: 'SFH.Device.ChartHint', base: 'journal', art: 'chart', sequence: 'book', switch: 'band', projects: false },
+	logbook: { id: 'logbook', genre: 'fantasy', group: 'adventurer', label: 'SFH.Device.Logbook', hint: 'SFH.Device.LogbookHint', base: 'journal', art: 'logbook', sequence: 'book', switch: 'band', projects: false },
+	lantern: { id: 'lantern', genre: 'fantasy', group: 'adventurer', label: 'SFH.Device.Lantern', hint: 'SFH.Device.LanternHint', base: 'omni', art: 'lantern', sequence: 'rise', switch: 'band' },
 	// looks for science fiction, each over the device it is closest to
 	holoprojector: { id: 'holoprojector', genre: 'scifi', label: 'SFH.Device.Holoprojector', hint: 'SFH.Device.HoloprojectorHint', base: 'omni', art: 'holoprojector', sequence: 'flicker', switch: 'band' },
 	datapad: { id: 'datapad', genre: 'scifi', label: 'SFH.Device.Datapad', hint: 'SFH.Device.DatapadHint', base: 'wrist', art: null, sequence: 'fold', switch: 'bar' },
@@ -52,6 +63,12 @@ export const DEVICES = {
 };
 
 export const DEFAULT_DEVICE = 'omni';
+
+/**
+ * The fantasy devices and looks are sorted by who would carry them, and the settings offer them
+ * under these headings, in this order (interface/device-picker.mjs).
+ */
+export const GROUPS = { magician: 'SFH.Settings.GroupMagician', adventurer: 'SFH.Settings.GroupAdventurer', warrior: 'SFH.Settings.GroupWarrior' };
 
 /** The device a world of a system starts on, where the omni-tool would be out of place. Anything else can still be chosen. */
 export const SYSTEM_DEVICE = { outgunned: 'highrise' };
@@ -111,6 +128,8 @@ export const SEQ_LONG = {
 	flicker: { on: 1450, off: 780 }, type: { on: 2250, off: 780 }, glitch: { on: 1200, off: 780 },
 	// the High-rise lights its floors from the street up, and goes dark from the roof down (styles/highrise.css)
 	floors: { on: 1150, off: 820 },
+	// a Warrior's sheet is raised from the foot of the screen, as a shield or a standard is (styles/warrior.css)
+	raise: { on: 700, off: 460 },
 };
 
 /** How long a device's or a look's sequence runs, in ms. */

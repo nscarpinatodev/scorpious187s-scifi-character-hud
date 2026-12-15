@@ -663,3 +663,249 @@ body[data-sfh-look="lonestar"] #sfh-device .sfh-ls-halo { opacity: 0; transition
 body[data-sfh-power="on"][data-sfh-look="lonestar"] #sfh-device .sfh-ls-halo { opacity: .75; }
 body[data-sfh-power="on"][data-sfh-look="lonestar"] #sfh-device .sfh-ls-bulb { fill: url(#sfh-ls-lamp-on); }
 body[data-sfh-power="off"][data-sfh-look="lonestar"] #sfh-band { filter: none; }
+
+/* =========================================================================
+   The fantasy groups: looks for the Magician and the Adventurer.
+
+     Magician    the Scrying Orb, the Astrolabe, the Fortune Cards   (over the Vambrace)
+     Adventurer  the Chart Case, the Smuggler's Log   (over the Journal)
+                 the Lantern                          (over the omni-tool's layout)
+
+   The Warrior's two sheets are devices of their own (styles/warrior.css). The Fortune
+   Cards and the Smuggler's Log are the dark ones: black ink on a strong color, each
+   chosen light enough that black on it keeps WCAG's 4.5:1.
+
+   Their art is scripts/device/art-fantasy.mjs.
+   ========================================================================= */
+
+/* the light behind a switch drawn for these, and the mark cut into it, wake with the projection */
+#sfh-device .sfh-fy-glow { opacity: 0; transition: opacity 400ms; }
+body[data-sfh-power="on"] #sfh-device .sfh-fy-glow { opacity: .6; }
+#sfh-device .sfh-fy-lit { stroke: #4a4038; transition: stroke 300ms, fill 300ms, filter 300ms; }
+#sfh-device .sfh-fy-lit.sfh-fy-cut { fill: #050506; stroke: #8d939b; }
+body[data-sfh-power="on"] #sfh-device .sfh-fy-lit { stroke: var(--sfh-hot); filter: drop-shadow(0 0 4px var(--sfh-glow)); }
+body[data-sfh-power="on"] #sfh-device .sfh-fy-lit.sfh-fy-cut { fill: var(--sfh-hot); stroke: var(--sfh-bright); }
+
+/* ---------------------------------------------------------------- Magician: the Scrying Orb */
+/* violet velvet and silver, the light in the glass a pale violet, the stars sewn in gold */
+body[data-sfh-device][data-sfh-look="orb"] {
+	--sfh-bg-rgb: 22 12 38; --sfh-hot: #cdb0ff; --sfh-glow: rgb(190 150 255 / 50%); --sfh-bright: #fbf8ff; --sfh-text: #e9e2f6; --sfh-dim: #ab9dc8;
+	--sfh-line: rgb(205 176 255 / 50%); --sfh-line-2: rgb(205 176 255 / 16%); --sfh-hover: rgb(205 176 255 / 12%);
+	--sfh-panel: rgb(24 13 42 / 93%); --sfh-cell: rgb(14 7 26 / 88%); --sfh-acc: #f0d27a; --sfh-bad: #ff8a8a;
+	--sfh-rune-dark: #6a4f96; --sfh-rune-lit: #f6e6a8; --sfh-rune-glow: #f0d27a;
+	--sfh-socket-line: #8a7ab0; --sfh-socket-a: #2a1a48; --sfh-socket-b: #120a22; --sfh-socket-lit: #cdb0ff;
+	--sfh-edge: linear-gradient(150deg, #ece6f7, #7a6aa0 38%, #d8d0ea 72%, #5a4a80);
+	--sfh-face: Alegreya, Georgia, serif; --sfh-display: Cinzel, Georgia, serif; --sfh-mono: Alegreya, Georgia, serif; --sfh-radius: 4px;
+}
+#sfh-projection .sfh-stage[data-device][data-look="orb"] {
+	--pnl: rgba(24, 13, 42, .9); --pnl2: rgba(205, 176, 255, .05);
+	--line: rgba(205, 176, 255, .5); --line2: rgba(205, 176, 255, .16); --text: #e9e2f6; --bright: #fbf8ff; --dim: #ab9dc8;
+	--hot: #cdb0ff; --hotbg: rgba(190, 150, 255, .18); --hover: rgba(205, 176, 255, .12); --glow: rgba(190, 150, 255, .55);
+	--acc: #f0d27a; --accbg: rgba(240, 210, 122, .14); --bad: #ff8a8a;
+	--pshadow: 0 0 24px rgba(150, 100, 255, .2), 0 12px 28px rgba(0, 0, 0, .55);
+	--edge: linear-gradient(150deg, #ece6f7, #7a6aa0 38%, #d8d0ea 72%, #5a4a80);
+	--corner: '☾ ✦'; --mote: #e6d6ff; --mote2: #f0d27a; --sigil: #cdb0ff;
+	--bolt: #b48cff; --bolt-core: #fbf8ff; --bolt-fork: #e6d6ff; --bolt-ring: #cdb0ff;
+}
+/* the mist in the glass turns slowly behind every panel */
+body[data-sfh-look] #sfh-projection .sfh-stage[data-device][data-look="orb"] .pnl {
+	border-width: 2px;
+	background:
+		radial-gradient(ellipse 70% 50% at 20% 0%, rgba(205, 176, 255, .16), transparent 70%) padding-box,
+		radial-gradient(ellipse 60% 45% at 85% 100%, rgba(120, 90, 255, .16), transparent 70%) padding-box,
+		linear-gradient(var(--pnl), var(--pnl)) padding-box,
+		var(--edge) border-box;
+}
+
+/* ---------------------------------------------------------------- Magician: the Astrolabe */
+/* brass on the night sky: panels of deep blue pricked with stars and edged in brass */
+body[data-sfh-device][data-sfh-look="astrolabe"] {
+	--sfh-bg-rgb: 8 13 32; --sfh-hot: #f0d27a; --sfh-glow: rgb(240 210 122 / 45%); --sfh-bright: #fffaf0; --sfh-text: #e8e6dc; --sfh-dim: #a9afc4;
+	--sfh-line: rgb(232 207 138 / 50%); --sfh-line-2: rgb(232 207 138 / 16%); --sfh-hover: rgb(240 210 122 / 12%);
+	--sfh-panel: rgb(9 14 34 / 93%); --sfh-cell: rgb(5 8 22 / 88%); --sfh-acc: #9cc4ff; --sfh-bad: #ff8a7a;
+	--sfh-rune-dark: #5a4410; --sfh-rune-lit: #fff2c0; --sfh-rune-glow: #f0d27a;
+	--sfh-socket-line: #a88a3a; --sfh-socket-a: #141c3c; --sfh-socket-b: #060a1c; --sfh-socket-lit: #f0d27a;
+	--sfh-edge: linear-gradient(140deg, #fff2c0, #a8842c 38%, #f0d27a 72%, #6a5214);
+	--sfh-face: Alegreya, Georgia, serif; --sfh-display: Cinzel, Georgia, serif; --sfh-mono: Alegreya, Georgia, serif; --sfh-radius: 4px;
+}
+#sfh-projection .sfh-stage[data-device][data-look="astrolabe"] {
+	--pnl: rgba(9, 14, 34, .92); --pnl2: rgba(156, 196, 255, .05);
+	--line: rgba(232, 207, 138, .5); --line2: rgba(232, 207, 138, .16); --text: #e8e6dc; --bright: #fffaf0; --dim: #a9afc4;
+	--hot: #f0d27a; --hotbg: rgba(240, 210, 122, .16); --hover: rgba(240, 210, 122, .12); --glow: rgba(240, 210, 122, .45);
+	--acc: #9cc4ff; --accbg: rgba(156, 196, 255, .14); --bad: #ff8a7a;
+	--pshadow: 0 0 22px rgba(240, 210, 122, .12), 0 12px 28px rgba(0, 0, 0, .55);
+	--edge: linear-gradient(140deg, #fff2c0, #a8842c 38%, #f0d27a 72%, #6a5214);
+	--corner: '☉ ☽'; --mote: #fff2c0; --mote2: #9cc4ff; --sigil: #f0d27a;
+	--bolt: #f0d27a; --bolt-core: #fffaf0; --bolt-fork: #fff2c0; --bolt-ring: #9cc4ff;
+}
+body[data-sfh-look] #sfh-projection .sfh-stage[data-device][data-look="astrolabe"] .pnl {
+	border-width: 2px;
+	background:
+		radial-gradient(circle, rgba(255, 255, 255, .5) 0 .7px, transparent 1.2px) 12px 18px / 97px 83px padding-box,
+		radial-gradient(circle, rgba(255, 242, 192, .4) 0 .6px, transparent 1.1px) 48px 52px / 71px 113px padding-box,
+		radial-gradient(circle, rgba(156, 196, 255, .4) 0 .6px, transparent 1.1px) 30px 6px / 131px 67px padding-box,
+		linear-gradient(var(--pnl), var(--pnl)) padding-box,
+		var(--edge) border-box;
+}
+
+/* ---------------------------------------------------------------- Magician: the Fortune Cards */
+/* every panel a card: black ink on violet, a double rule round the edge, a star in each corner */
+body[data-sfh-device][data-sfh-look="cards"] {
+	--sfh-bg-rgb: 12 8 20; --sfh-hot: #c3a2f2; --sfh-glow: rgb(180 140 255 / 45%); --sfh-bright: #ffffff; --sfh-text: #ece6f6; --sfh-dim: #a99cc0;
+	--sfh-line: rgb(180 140 255 / 55%); --sfh-line-2: rgb(180 140 255 / 18%); --sfh-hover: rgb(180 140 255 / 14%);
+	--sfh-panel: rgb(14 9 22 / 95%); --sfh-cell: rgb(7 4 12 / 90%); --sfh-acc: #ece6f6; --sfh-bad: #ff8a8a;
+	--sfh-rune-dark: #3c3c46; --sfh-rune-lit: #d8c8ff; --sfh-rune-glow: #b48cff;
+	--sfh-socket-line: #6a6a74; --sfh-socket-a: #1a1a20; --sfh-socket-b: #060608; --sfh-socket-lit: #b48cff;
+	--sfh-edge: linear-gradient(150deg, #8a8a96, #1a1a1e 45%, #6a6a74);
+	--sfh-face: Alegreya, Georgia, serif; --sfh-display: Cinzel, Georgia, serif; --sfh-mono: Alegreya, Georgia, serif; --sfh-radius: 4px;
+}
+#sfh-projection .sfh-stage[data-device][data-look="cards"] {
+	--pnl: #9d74d9; --pnl2: rgba(255, 244, 255, .08); --line: rgba(10, 6, 18, .85); --line2: rgba(10, 6, 18, .36); --text: #0c0616; --bright: #000000; --dim: #160828;
+	--hot: #0a0612; --hotbg: rgba(255, 255, 255, .28); --hover: rgba(255, 255, 255, .16); --glow: transparent;
+	--acc: #3a0828; --accbg: rgba(10, 6, 18, .1); --bad: #4a0010; --good: #041a10;
+	--pshadow: 0 10px 24px rgba(0, 0, 0, .6); --edge: linear-gradient(#0a0612, #0a0612); --r: 10px;
+	--corner: '✦ ✦'; --mote: transparent; --mote2: transparent; --sigil: #b48cff;
+	--bolt: #b48cff; --bolt-core: #ffffff; --bolt-fork: #e6d6ff; --bolt-ring: #c9a8ff;
+}
+#sfh-projection .sfh-stage[data-device][data-look="cards"] * { text-shadow: none; }
+body[data-sfh-look] #sfh-projection .sfh-stage[data-device][data-look="cards"] .pnl {
+	border-width: 3px; backdrop-filter: none;
+	background:
+		radial-gradient(ellipse 70% 50% at 20% 0%, rgba(255, 255, 255, .14), transparent 70%) padding-box,
+		linear-gradient(160deg, #a983e2, #9469d2) padding-box,
+		var(--edge) border-box;
+	box-shadow: inset 0 0 0 4px #9f77db, inset 0 0 0 5.5px #0a0612, var(--pshadow);
+}
+#sfh-projection .sfh-stage[data-device][data-look="cards"] .cell { border-color: rgba(10, 6, 18, .5); }
+/* the dossier's two tracks are inked as the rest is */
+#sfh-projection .sfh-stage[data-device][data-look="cards"] .pr-paragon { --pr: #0a1c5a; }
+#sfh-projection .sfh-stage[data-device][data-look="cards"] .pr-renegade { --pr: #42000c; }
+#sfh-projection .sfh-stage[data-device][data-look="cards"] { --pr-trough: rgba(10, 6, 18, .2); --pr-mark: rgba(10, 6, 18, .55); }
+#sfh-projection .sfh-stage[data-device][data-look="cards"] .pr-fill { box-shadow: none; }
+/* a used-up row is struck through instead of fading: faded black on violet cannot be read */
+#sfh-projection .sfh-stage[data-device][data-look="cards"] .li.spent > :not(.b) { opacity: 1; }
+#sfh-projection .sfh-stage[data-device][data-look="cards"] .li.spent .nm { text-decoration: line-through; text-decoration-color: rgba(10, 6, 18, .7); }
+#sfh-projection .sfh-stage[data-device][data-look="cards"] :is(.sel, .sfh-in, select, input) { background: rgba(255, 255, 255, .24); color: #000; border-color: rgba(10, 6, 18, .7); }
+#sfh-projection .sfh-stage[data-device][data-look="cards"] :is(.sel, select) option { background: #a47cde; color: #000; }
+#sfh-projection .sfh-stage[data-device][data-look="cards"] .b.on { background: #0a0612; border-color: #0a0612; color: #cdb0ff; }
+#sfh-projection .sfh-stage[data-device][data-look="cards"] .b.on * { color: #cdb0ff; }
+/* what stands off the cards, over the scene, is lit instead of inked */
+#sfh-projection .sfh-stage[data-device][data-look="cards"] .navb { background: #9d74d9; border: 2px solid #0a0612; color: #0a0612; box-shadow: 0 4px 10px rgba(0, 0, 0, .6); }
+#sfh-projection .sfh-stage[data-device][data-look="cards"] .navb.on { background: #0a0612; border-color: #cdb0ff; color: #cdb0ff; box-shadow: 0 0 14px rgba(180, 140, 255, .6); }
+#sfh-projection .sfh-stage[data-device][data-look="cards"] .navlbl { color: #e6d6ff; text-shadow: 0 1px 3px #000, 0 0 8px #000; }
+
+/* ---------------------------------------------------------------- Adventurer: the Chart Case */
+/* a navigator's atlas: sea-blue binding, chart paper ruled with a faint graticule, navy ink */
+body[data-sfh-device][data-sfh-look="chart"] {
+	--sfh-bg-rgb: 232 228 206; --sfh-hot: #1f5670; --sfh-glow: rgb(20 30 40 / 22%); --sfh-bright: #0c1a28; --sfh-text: #18283a; --sfh-dim: #3c4e62;
+	--sfh-icon-filter: brightness(0) invert(.12) sepia(1) hue-rotate(165deg);
+	--sfh-line: rgb(40 64 88 / 50%); --sfh-line-2: rgb(40 64 88 / 18%); --sfh-hover: #d2dcd4;
+	--sfh-panel: rgb(232 228 206 / 97%); --sfh-cell: rgb(242 240 224 / 94%); --sfh-acc: #8a3a1c; --sfh-bad: #b0281c;
+	--sfh-face: "EB Garamond", Georgia, serif; --sfh-display: "IM Fell English SC", "EB Garamond", Georgia, serif; --sfh-mono: "EB Garamond", Georgia, serif; --sfh-radius: 2px;
+}
+/* the Chart Case in the dark: the case's blue canvas, its ink pale, the sea's blue for the main color */
+body[data-sfh-device][data-sfh-look="chart"][data-sfh-dark="on"] {
+	--sfh-bg-rgb: 14 26 36; --sfh-hot: #8fc4dc; --sfh-glow: rgb(0 0 0 / 40%); --sfh-bright: #f2f6f4; --sfh-text: #dfe8e6; --sfh-dim: #9fb2bc;
+	--sfh-line: rgb(160 200 220 / 38%); --sfh-line-2: rgb(160 200 220 / 14%); --sfh-hover: #1f3a4c;
+	--sfh-panel: rgb(17 31 42 / 96%); --sfh-cell: rgb(25 44 58 / 92%); --sfh-acc: #e6b06a; --sfh-bad: #ff7a64;
+}
+body[data-sfh-device][data-sfh-look="chart"] :is(#ui-left, #ui-right, #ui-middle, #hud, #menu) :is(.ui-control, .placeable-hud) { --control-active-border-color: #16384a; }
+
+#sfh-projection .sfh-stage[data-device][data-look="chart"] {
+	--hot: #1f5670; --hotbg: rgba(31, 86, 112, .12); --hover: rgba(31, 86, 112, .08);
+	--line: rgba(40, 64, 88, .45); --line2: rgba(40, 64, 88, .16);
+	--text: #18283a; --bright: #0c1a28; --dim: #44566a; --acc: #8a3a1c; --accbg: rgba(138, 58, 28, .12);
+	--jb-l1: #2c4a60; --jb-l2: #1c3444; --jb-l3: #10222e; --jb-paper: #e8e4ce;
+}
+/* the graticule of a chart under the writing of the left-hand page, and a compass rose where it is bare */
+#sfh-projection .sfh-stage[data-device][data-look="chart"] .jb-page.l::after {
+	content: '';
+	position: absolute;
+	inset: 0;
+	pointer-events: none;
+	background:
+		url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='-100 -100 200 200' fill='none' stroke='%231f5670' stroke-opacity='.4'%3E%3Ccircle r='62' stroke-width='1.4'/%3E%3Ccircle r='54' stroke-width='.7'/%3E%3Ccircle r='24' stroke-width='.8'/%3E%3Cpath d='M0 -96 L9 0 L0 96 L-9 0 Z M-96 0 L0 -9 L96 0 L0 9 Z' stroke-width='1.4' fill='%231f5670' fill-opacity='.14'/%3E%3Cpath d='M-52 -52 L5 0 L52 52 L-5 0 Z M52 -52 L0 5 L-52 52 L0 -5 Z' stroke-width='1' fill='%231f5670' fill-opacity='.08'/%3E%3Cpath d='M-98 -40 L98 40 M-98 40 L98 -40 M-40 -98 L40 98 M40 -98 L-40 98' stroke-width='.5'/%3E%3C/svg%3E") right 70px bottom 36px / 210px 210px no-repeat,
+		repeating-linear-gradient(0deg, rgba(31, 86, 112, .06) 0 1px, transparent 1px 64px),
+		repeating-linear-gradient(90deg, rgba(31, 86, 112, .06) 0 1px, transparent 1px 64px);
+}
+
+/* ---------------------------------------------------------------- Adventurer: the Smuggler's Log */
+/* black oilskin, and black ink on pages dyed sea green */
+body[data-sfh-device][data-sfh-look="logbook"] {
+	--sfh-bg-rgb: 70 158 146; --sfh-hot: #0b0b0b; --sfh-glow: rgb(0 0 0 / 28%); --sfh-bright: #000000; --sfh-text: #07110f; --sfh-dim: #0e2824;
+	--sfh-icon-filter: brightness(0);
+	--sfh-line: rgb(4 20 18 / 60%); --sfh-line-2: rgb(4 20 18 / 22%); --sfh-hover: #5cb3a6;
+	--sfh-panel: rgb(70 158 146 / 97%); --sfh-cell: rgb(92 176 164 / 94%); --sfh-acc: #3a0a10; --sfh-bad: #4a0008;
+	--sfh-face: "EB Garamond", Georgia, serif; --sfh-display: "IM Fell English SC", "EB Garamond", Georgia, serif; --sfh-mono: "EB Garamond", Georgia, serif; --sfh-radius: 2px;
+}
+/* the Smuggler's Log in the dark: the black oilskin, its ink pale, the pages' sea green for the main color */
+body[data-sfh-device][data-sfh-look="logbook"][data-sfh-dark="on"] {
+	--sfh-bg-rgb: 10 14 14; --sfh-hot: #5fc4b4; --sfh-glow: rgb(0 0 0 / 40%); --sfh-bright: #f0faf8; --sfh-text: #d8e8e4; --sfh-dim: #94b0aa;
+	--sfh-line: rgb(95 196 180 / 40%); --sfh-line-2: rgb(95 196 180 / 14%); --sfh-hover: #16302c;
+	--sfh-panel: rgb(13 18 18 / 96%); --sfh-cell: rgb(20 30 29 / 92%); --sfh-acc: #e6c06a; --sfh-bad: #ff7a64;
+}
+body[data-sfh-device][data-sfh-look="logbook"] :is(#ui-left, #ui-right, #ui-middle, #hud, #menu) :is(.ui-control, .placeable-hud) { --control-active-border-color: #000000; }
+/*
+ * A message in chat is a slip of pale paper pasted on the page, as the log's own notes are. A game
+ * system's colored inks (a degree of success, a type of damage) keep their hue only on a pale
+ * ground: on the sea green they would have to be all but black to be read.
+ */
+body[data-sfh-device][data-sfh-look="logbook"]:not([data-sfh-dark="on"])[data-sfh-chat="on"] { --sfh-chat-pole: #000; }
+body[data-sfh-device][data-sfh-look="logbook"]:not([data-sfh-dark="on"])[data-sfh-chat="on"] .chat-message {
+	--sfh-panel: rgb(240 234 214 / 98%); --sfh-cell: rgb(250 246 232 / 94%); --sfh-hover: #e0dac2;
+	--sfh-line: rgb(4 20 18 / 55%); --sfh-line-2: rgb(4 20 18 / 20%);
+}
+
+#sfh-projection .sfh-stage[data-device][data-look="logbook"] {
+	--hot: #0b0b0b; --hotbg: rgba(255, 255, 255, .24); --hover: rgba(255, 255, 255, .14);
+	--line: rgba(4, 20, 18, .65); --line2: rgba(4, 20, 18, .26);
+	--text: #07110f; --bright: #000000; --dim: #0a1f1c; --acc: #3a0a10; --accbg: rgba(58, 10, 16, .12); --good: #04200c; --bad: #4a0008;
+	--jb-l1: #2a2c2e; --jb-l2: #17191a; --jb-l3: #0a0b0c; --jb-paper: #469e92;
+}
+#sfh-projection .sfh-stage[data-device][data-look="logbook"] .pr-paragon { --pr: #0a2450; }
+#sfh-projection .sfh-stage[data-device][data-look="logbook"] .pr-renegade { --pr: #480606; }
+
+/* ---------------------------------------------------------------- Adventurer: the Lantern */
+/* lamplight in the dark: warm black panels, amber lines, and the beam is the lantern's own */
+/* the omni-tool's hologram dressing has no place by lamplight: no scan lines, no hexagons, no clipped corners */
+#sfh-projection .sfh-stage[data-device][data-look="lantern"] {
+	--scan: transparent; --clip: none;
+	--font: Alegreya, Georgia, serif; --display: Cinzel, Georgia, serif; --mono: Alegreya, Georgia, serif;
+}
+#sfh-projection .sfh-stage[data-device][data-look="lantern"] .hexbg { display: none; }
+#sfh-projection .sfh-stage[data-device][data-look="lantern"] :is(.proj-t, .cap) { letter-spacing: .14em; }
+body[data-sfh-device][data-sfh-look="lantern"] {
+	--sfh-bg-rgb: 22 16 9; --sfh-hot: #ffc24a; --sfh-glow: rgb(255 180 60 / 50%); --sfh-bright: #fffaec; --sfh-text: #f6e6c4; --sfh-dim: #c4a878;
+	--sfh-line: rgb(255 194 74 / 50%); --sfh-line-2: rgb(255 194 74 / 16%); --sfh-hover: rgb(255 194 74 / 12%);
+	--sfh-panel: rgb(26 19 11 / 94%); --sfh-cell: rgb(14 10 5 / 90%); --sfh-acc: #8fd0c0; --sfh-bad: #ff7a64;
+	--sfh-face: Alegreya, Georgia, serif; --sfh-display: Cinzel, Georgia, serif; --sfh-mono: Alegreya, Georgia, serif; --sfh-radius: 3px;
+}
+#sfh-projection .sfh-stage[data-device][data-look="lantern"] {
+	--pnl: rgba(26, 19, 11, .93); --pnl2: rgba(255, 194, 74, .05);
+	--line: rgba(255, 194, 74, .5); --line2: rgba(255, 194, 74, .16); --text: #f6e6c4; --bright: #fffaec; --dim: #c4a878;
+	--hot: #ffc24a; --hotbg: rgba(255, 180, 60, .18); --hover: rgba(255, 194, 74, .12); --glow: rgba(255, 180, 60, .5);
+	--acc: #8fd0c0; --accbg: rgba(143, 208, 192, .14); --bad: #ff7a64; --good: #a8d88a;
+	--r: 3px; --pshadow: 0 0 26px rgba(255, 170, 50, .14), 0 12px 28px rgba(0, 0, 0, .6);
+}
+body[data-sfh-look] #sfh-projection .sfh-stage[data-device][data-look="lantern"] .pnl {
+	background:
+		radial-gradient(ellipse 90% 70% at 50% 115%, rgba(255, 180, 60, .2), transparent 70%),
+		linear-gradient(180deg, rgba(34, 25, 14, .95), rgba(18, 13, 7, .95));
+}
+#sfh-projection .sfh-stage[data-device][data-look="lantern"] .big { color: var(--hot); text-shadow: 0 0 10px var(--glow); }
+#sfh-projection .sfh-stage[data-device][data-look="lantern"] .navb { background: rgba(22, 16, 9, .92); border-color: var(--line); border-radius: 3px; }
+#sfh-projection .sfh-stage[data-device][data-look="lantern"] .navb.on { background: var(--hotbg); border-color: var(--hot); box-shadow: 0 0 12px var(--glow); }
+
+/* shuttered until the projection wakes: the flame, and the pool of light on the stones */
+#sfh-device .sfh-fy-flame { opacity: 0; transition: opacity 300ms; transform-box: fill-box; transform-origin: 50% 100%; }
+body[data-sfh-power="on"] #sfh-device .sfh-fy-flame { opacity: 1; animation: sfh-fy-flicker 1.9s ease-in-out infinite; }
+body[data-sfh-power="on"] #sfh-device .sfh-fy-glass { fill: #5a3408; }
+@keyframes sfh-fy-flicker {
+	0%, 100% { transform: scale(1, 1); }
+	35% { transform: scale(.92, 1.08); }
+	70% { transform: scale(1.06, .94); }
+}
+@media (prefers-reduced-motion: reduce) {
+	body[data-sfh-power="on"] #sfh-device .sfh-fy-flame { animation: none; }
+	#sfh-device :is(.sfh-fy-glow, .sfh-fy-lit, .sfh-fy-flame, .sfh-fy-seal) { transition: none; }
+}

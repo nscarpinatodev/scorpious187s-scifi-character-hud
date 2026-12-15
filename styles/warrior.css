@@ -1,0 +1,172 @@
+/* =========================================================================
+   The Warrior's two sheets: devices of their own, for fantasy.
+
+   The Raised Shield is the inside of a shield held up before the face. Its
+   arched top and iron rim frame the board and its oak boards run down behind
+   everything and off the foot of the screen (the drawing is in
+   projection/ornaments.mjs). What the sheet shows is fastened to the boards:
+   iron plates at the sides, a hide nailed up in the middle and written in brown
+   ink, and the arm strap across the boards carries the tabs. At the foot of the
+   screen is the hand's own strap with the macro bar on it; its buckle is the
+   switch (device/art-fantasy.mjs).
+
+   The War Banner is one red cloth hung from a black spar: everything on it is
+   ruled off and printed in black, what is chosen is printed the other way
+   about, and its foot is cut into tails. The other spar lies at the foot of the
+   screen with the macro bar on it, and its seal is the switch. The red is light
+   enough that black on it keeps WCAG's 4.5:1.
+
+   Where each panel stands is projection/layout.mjs; the name bar and the row
+   of tabs are drawn by projection/panels.mjs.
+   ========================================================================= */
+
+/* ---------------------------------------------------------------- what the two share */
+#sfh-projection .sfh-stage:is([data-device="shield"], [data-device="banner"]) {
+	--scan: transparent; --bg: transparent; --glow: transparent; --clip: none; --fs: 14px;
+	--font: Alegreya, Georgia, serif; --display: Cinzel, Georgia, serif; --mono: Alegreya, Georgia, serif;
+	font-family: var(--font);
+	/* the shield's boards and the banner's tails reach past the board */
+	overflow: visible;
+}
+#sfh-projection .sfh-stage:is([data-device="shield"], [data-device="banner"]) * { text-shadow: none; }
+#sfh-projection .sfh-stage:is([data-device="shield"], [data-device="banner"]) .pnl::after { content: none; }
+#sfh-projection .sfh-stage:is([data-device="shield"], [data-device="banner"]) .slot.pnl { padding-top: 0; }
+/* the plate names the panel, so a heading of its own inside would say it twice */
+#sfh-projection .sfh-stage:is([data-device="shield"], [data-device="banner"]) .slot-in > .hd,
+#sfh-projection .sfh-stage:is([data-device="shield"], [data-device="banner"]) [data-slot="effects"] .hd { display: none; }
+#sfh-projection .sfh-stage:is([data-device="shield"], [data-device="banner"]) .cap { font: 700 12px/1 Cinzel, Georgia, serif; letter-spacing: .24em; }
+#sfh-projection .sfh-stage:is([data-device="shield"], [data-device="banner"]) .proj-h { padding: 6px 14px 0; }
+
+/* the name stands at the head of the sheet */
+#sfh-projection .sfh-stage:is([data-device="shield"], [data-device="banner"]) .ident { justify-content: flex-start; gap: 12px; padding: 0 18px; }
+#sfh-projection .sfh-stage:is([data-device="shield"], [data-device="banner"]) .wr-who { flex: 1 1 auto; min-width: 0; display: flex; align-items: baseline; gap: 14px; }
+#sfh-projection .sfh-stage:is([data-device="shield"], [data-device="banner"]) .wr-who .nm { flex: 0 1 auto; min-width: 0; font: 700 25px/1.1 Cinzel, Georgia, serif; letter-spacing: .08em; color: var(--bright); }
+#sfh-projection .sfh-stage:is([data-device="shield"], [data-device="banner"]) .wr-who .st { flex: 1 1 0; min-width: 0; }
+#sfh-projection .sfh-stage:is([data-device="shield"], [data-device="banner"]) .wr-lv { flex: none; padding: 3px 9px; border: 1px solid var(--line); color: var(--hot); white-space: nowrap; }
+
+/* the tabs: one row under the name */
+#sfh-projection .sfh-stage:is([data-device="shield"], [data-device="banner"]) .wr-tabs { flex-direction: row; gap: 8px; overflow: visible; }
+#sfh-projection .sfh-stage:is([data-device="shield"], [data-device="banner"]) .wr-tab {
+	position: relative; flex: 1 1 0; min-width: 0; flex-direction: row; align-items: center; justify-content: center; gap: 6px; padding: 0 15px;
+	font: 700 11px/1 Cinzel, Georgia, serif; letter-spacing: .05em; text-transform: uppercase; white-space: nowrap;
+}
+#sfh-projection .sfh-stage:is([data-device="shield"], [data-device="banner"]) .wr-tab svg { flex: none; width: 17px; height: 17px; }
+#sfh-projection .sfh-stage:is([data-device="shield"], [data-device="banner"]) .wr-tab span { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+
+/* the sheet comes up from the foot of the screen, as a shield or a standard is raised, and what is on it after */
+#sfh-projection .sfh-seq-on.sfh-stage:is([data-device="shield"], [data-device="banner"]) { animation: sfh-wr-raise .55s cubic-bezier(.2, .9, .3, 1) backwards; }
+#sfh-projection .sfh-seq-on.sfh-stage:is([data-device="shield"], [data-device="banner"]) :is([data-slot], .wr-tab) { animation: sfh-evaWake .3s ease-out backwards; animation-delay: calc(280ms + var(--d, 0ms)); }
+#sfh-projection .sfh-seq-off.sfh-stage:is([data-device="shield"], [data-device="banner"]) { animation: sfh-wr-lower .42s ease-in forwards; }
+@keyframes sfh-wr-raise { from { transform: translateY(55%); opacity: 0; } to { transform: none; opacity: 1; } }
+@keyframes sfh-wr-lower { from { transform: none; opacity: 1; } to { transform: translateY(55%); opacity: 0; } }
+
+/* nothing is projected: the sheet is the thing itself, held up */
+body:is([data-sfh-device="shield"], [data-sfh-device="banner"]) #sfh-beam { display: none; }
+
+/* ---------------------------------------------------------------- the Raised Shield */
+/* (the interface around each is colored in styles/device.css, with the other devices') */
+#sfh-projection .sfh-stage[data-device="shield"] {
+	--pnl: #2b2f35; --pnl2: rgba(0, 0, 0, .28); --line: rgba(205, 212, 220, .5); --line2: rgba(205, 212, 220, .2); --text: #eceff2; --bright: #ffffff; --dim: #b4bcc6;
+	--hot: #ffa252; --hotbg: rgba(255, 130, 60, .24); --hover: rgba(255, 154, 74, .12);
+	--acc: #ffd28a; --accbg: rgba(255, 210, 138, .14); --bad: #ff8a74; --good: #a8d88a; --r: 2px;
+	--pshadow: inset 0 1px 0 rgba(255, 255, 255, .22), inset 0 -2px 0 rgba(0, 0, 0, .45), 0 8px 20px rgba(0, 0, 0, .65);
+}
+/* a panel is an iron plate riveted to the boards, its name struck into a darker strip */
+#sfh-projection .sfh-stage[data-device="shield"] .pnl {
+	border: 1px solid #0b0c0e;
+	background:
+		radial-gradient(circle at 8px 8px, #eef1f4 0 2.2px, #15181c 2.8px 3.8px, transparent 4.2px), radial-gradient(circle at calc(100% - 8px) 8px, #eef1f4 0 2.2px, #15181c 2.8px 3.8px, transparent 4.2px),
+		radial-gradient(circle at 8px calc(100% - 8px), #eef1f4 0 2.2px, #15181c 2.8px 3.8px, transparent 4.2px), radial-gradient(circle at calc(100% - 8px) calc(100% - 8px), #eef1f4 0 2.2px, #15181c 2.8px 3.8px, transparent 4.2px),
+		repeating-linear-gradient(100deg, rgba(255, 255, 255, .02) 0 2px, transparent 2px 5px),
+		linear-gradient(170deg, #4c525a, #272b31 45%, #343940 72%, #1b1e22);
+}
+#sfh-projection .sfh-stage[data-device="shield"] .cap {
+	background: linear-gradient(180deg, #1c1f23, #111316); border-bottom: 1px solid #000; box-shadow: 0 1px 0 rgba(255, 255, 255, .14);
+	color: #ffa252; padding-left: 22px;
+}
+#sfh-projection .sfh-stage[data-device="shield"] .cell { background: rgba(0, 0, 0, .28); border-color: rgba(0, 0, 0, .55); box-shadow: 0 1px 0 rgba(255, 255, 255, .1); }
+/* the plate under the arch has room for the name and little else */
+#sfh-projection .sfh-stage[data-device="shield"] .wr-who .st { display: none; }
+/* the tabs are tongues of the arm strap, studded; the one chosen is branded */
+#sfh-projection .sfh-stage[data-device="shield"] .wr-tab {
+	border: 1px solid #1e0c06; border-radius: 3px; color: #f6e6c6; padding: 0 14px; gap: 5px; font-size: 10.5px; letter-spacing: .02em;
+	background:
+		radial-gradient(circle at 9px 50%, #e8c98a 0 2.4px, #3a2410 3px 4px, transparent 4.4px), radial-gradient(circle at calc(100% - 9px) 50%, #e8c98a 0 2.4px, #3a2410 3px 4px, transparent 4.4px),
+		linear-gradient(180deg, #a2603a, #6a3519);
+	box-shadow: inset 0 1px 0 rgba(255, 255, 255, .25), 0 2px 5px rgba(0, 0, 0, .55);
+}
+#sfh-projection .sfh-stage[data-device="shield"] .wr-tab:is(:hover, :focus-visible) {
+	background:
+		radial-gradient(circle at 9px 50%, #e8c98a 0 2.4px, #3a2410 3px 4px, transparent 4.4px), radial-gradient(circle at calc(100% - 9px) 50%, #e8c98a 0 2.4px, #3a2410 3px 4px, transparent 4.4px),
+		linear-gradient(180deg, #b87044, #7a3f1f);
+}
+#sfh-projection .sfh-stage[data-device="shield"] .wr-tab.on { background: linear-gradient(180deg, #2a1208, #140804); color: #ffb06a; border-color: #ffa252; box-shadow: 0 0 12px rgba(255, 122, 60, .6), inset 0 0 12px rgba(255, 122, 60, .28); }
+/* the sheet itself is written on a hide nailed up between the plates, in brown ink */
+#sfh-projection .sfh-stage[data-device="shield"] :is([data-slot="projection"], [data-slot="latest"]) {
+	--pnl: #dcc59a; --text: #2a1a0c; --bright: #140a03; --dim: #47330f; --hot: #681c06; --hotbg: rgba(104, 28, 6, .16); --hover: rgba(104, 28, 6, .08);
+	--line: rgba(74, 48, 22, .6); --line2: rgba(74, 48, 22, .26); --acc: #4a3c08; --accbg: rgba(74, 60, 8, .14); --pnl2: rgba(74, 48, 22, .07);
+	--bad: #9c2016; --good: #2c5519;
+	color: var(--text);
+}
+#sfh-projection .sfh-stage[data-device="shield"] [data-slot="projection"] {
+	border: 0; border-radius: 9px 14px 8px 16px / 14px 8px 16px 9px; padding: 10px;
+	background:
+		radial-gradient(circle at 12px 12px, #3a2410 0 2.6px, rgba(0, 0, 0, .35) 3px 5px, transparent 5.5px), radial-gradient(circle at calc(100% - 12px) 12px, #3a2410 0 2.6px, rgba(0, 0, 0, .35) 3px 5px, transparent 5.5px),
+		radial-gradient(circle at 12px calc(100% - 12px), #3a2410 0 2.6px, rgba(0, 0, 0, .35) 3px 5px, transparent 5.5px), radial-gradient(circle at calc(100% - 12px) calc(100% - 12px), #3a2410 0 2.6px, rgba(0, 0, 0, .35) 3px 5px, transparent 5.5px),
+		radial-gradient(circle at 50% 12px, #3a2410 0 2.6px, rgba(0, 0, 0, .35) 3px 5px, transparent 5.5px), radial-gradient(circle at 50% calc(100% - 12px), #3a2410 0 2.6px, rgba(0, 0, 0, .35) 3px 5px, transparent 5.5px),
+		radial-gradient(ellipse 60% 40% at 78% 82%, rgba(150, 100, 50, .22), transparent 70%), radial-gradient(ellipse 50% 40% at 14% 20%, rgba(255, 240, 210, .3), transparent 70%),
+		linear-gradient(165deg, #e8d5ae, #d8be90 55%, #ccae7e);
+	box-shadow: inset 0 0 46px rgba(110, 70, 30, .34), 0 6px 18px rgba(0, 0, 0, .6);
+}
+/* the latest roll is a strip of the same hide, pinned over the sheet */
+#sfh-projection .sfh-stage[data-device="shield"] [data-slot="latest"] { border: 1px solid rgba(74, 48, 22, .6); background: linear-gradient(165deg, #e8d5ae, #d8be90); box-shadow: 0 3px 8px rgba(0, 0, 0, .5); }
+#sfh-projection .sfh-stage[data-device="shield"] [data-slot="projection"] .proj-t { font: 700 23px/1 Cinzel, Georgia, serif; letter-spacing: .16em; color: #7a2209; }
+/* on the hide a used-up row is struck through in the paler ink instead of fading, as on the Journal's paper */
+#sfh-projection .sfh-stage[data-device="shield"] [data-slot="projection"] .li.spent > :not(.b) { opacity: 1; }
+#sfh-projection .sfh-stage[data-device="shield"] [data-slot="projection"] .li.spent .nm, #sfh-projection .sfh-stage[data-device="shield"] [data-slot="projection"] .li.spent > :is(.cost, .chip) { color: var(--dim); }
+#sfh-projection .sfh-stage[data-device="shield"] [data-slot="projection"] .li.spent .nm { text-decoration: line-through; text-decoration-color: rgba(71, 51, 15, .65); }
+/* on the iron the dossier's red track is a lighter red, to read on the plate */
+#sfh-projection .sfh-stage[data-device="shield"] .pr-renegade { --pr: #ff7a66; }
+#sfh-projection .sfh-stage[data-device="shield"] [data-slot="projection"] .cell { background: rgba(255, 250, 235, .32); border: 1px solid rgba(74, 48, 22, .45); box-shadow: none; }
+#sfh-projection .sfh-stage[data-device="shield"] [data-slot="projection"] :is(.sel, .sfh-in, select, input) { background: rgba(255, 250, 235, .55); color: #140a03; border-color: rgba(74, 48, 22, .55); }
+#sfh-projection .sfh-stage[data-device="shield"] [data-slot="projection"] :is(.sel, select) option { background: #e8d5ae; color: #140a03; }
+
+/* ---------------------------------------------------------------- the War Banner */
+/* the seal on the spar is dull wax until the banner is raised */
+#sfh-device .sfh-fy-seal { fill: #5a1810; transition: fill 300ms; }
+body[data-sfh-power="on"] #sfh-device .sfh-fy-seal { fill: #ef5a44; }
+/* on the cloth everything is black ink: the writing, the rules, and what would be lit elsewhere */
+#sfh-projection .sfh-stage[data-device="banner"] {
+	--pnl: #e35d47; --pnl2: rgba(255, 240, 232, .1); --line: rgba(10, 4, 3, .85); --line2: rgba(10, 4, 3, .38); --text: #140403; --bright: #000000; --dim: #1e0504;
+	--hot: #0a0403; --hotbg: rgba(255, 255, 255, .24); --hover: rgba(255, 255, 255, .14);
+	--acc: #1a0530; --accbg: rgba(10, 4, 3, .1); --bad: #3a0000; --good: #031c0b; --r: 0px; --pshadow: none;
+}
+#sfh-projection .sfh-stage[data-device="banner"] .pnl { border: 2px solid #0a0403; background: none; box-shadow: none; color: var(--text); }
+#sfh-projection .sfh-stage[data-device="banner"] .ident { border-width: 0 0 4px; }
+#sfh-projection .sfh-stage[data-device="banner"] .cap { background: #0a0403; color: #f06a52; border: 0; }
+#sfh-projection .sfh-stage[data-device="banner"] .proj-t { font: 700 24px/1 Cinzel, Georgia, serif; letter-spacing: .16em; color: #0a0403; }
+#sfh-projection .sfh-stage[data-device="banner"] .lbl { color: var(--dim); }
+#sfh-projection .sfh-stage[data-device="banner"] .cell { border-color: rgba(10, 4, 3, .5); }
+#sfh-projection .sfh-stage[data-device="banner"] :is(.sel, .sfh-in, select, input) { background: rgba(255, 255, 255, .22); color: #000; border-color: rgba(10, 4, 3, .7); }
+#sfh-projection .sfh-stage[data-device="banner"] :is(.sel, select) option { background: #e35d47; color: #000; }
+/* the dossier's two tracks are inked too, a dark blue and a dark red that black's neighbors can be told from */
+#sfh-projection .sfh-stage[data-device="banner"] .pr-paragon { --pr: #06123a; }
+#sfh-projection .sfh-stage[data-device="banner"] .pr-renegade { --pr: #300000; }
+#sfh-projection .sfh-stage[data-device="banner"] { --pr-trough: rgba(10, 4, 3, .2); --pr-mark: rgba(10, 4, 3, .55); }
+#sfh-projection .sfh-stage[data-device="banner"] .pr-fill { box-shadow: none; }
+/* the latest roll is a strip of the cloth, ruled off like the rest */
+#sfh-projection .sfh-stage[data-device="banner"] [data-slot="latest"] { background: #e35d47; }
+/* a used-up row is struck through instead of fading: faded black on red cannot be read */
+#sfh-projection .sfh-stage[data-device="banner"] .li.spent > :not(.b) { opacity: 1; }
+#sfh-projection .sfh-stage[data-device="banner"] .li.spent .nm { text-decoration: line-through; text-decoration-color: rgba(10, 4, 3, .7); }
+/* what is chosen is printed the other way about: red on black */
+#sfh-projection .sfh-stage[data-device="banner"] .b.on, #sfh-projection .sfh-stage[data-device="banner"] .wr-tab.on { background: #0a0403; border-color: #0a0403; color: #f4735b; }
+#sfh-projection .sfh-stage[data-device="banner"] .b.on * { color: #f4735b; }
+#sfh-projection .sfh-stage[data-device="banner"] .wr-tabs { gap: 6px; }
+#sfh-projection .sfh-stage[data-device="banner"] .wr-tab { border: 2px solid #0a0403; color: #0a0403; background: rgba(255, 255, 255, .1); }
+#sfh-projection .sfh-stage[data-device="banner"] .wr-tab:is(:hover, :focus-visible) { background: rgba(255, 255, 255, .26); }
+
+@media (prefers-reduced-motion: reduce) {
+	#sfh-projection .sfh-stage:is([data-device="shield"], [data-device="banner"]):is(.sfh-seq-on, .sfh-seq-off),
+	#sfh-projection .sfh-stage:is([data-device="shield"], [data-device="banner"]) :is([data-slot], .wr-tab) { animation: none !important; }
+}

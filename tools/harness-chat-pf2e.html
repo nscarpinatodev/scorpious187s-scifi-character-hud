@@ -1,0 +1,321 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>PF2e chat harness</title>
+<!--
+	Pathfinder 2e's chat cards in the sidebar's chat log, under Foundry's own stylesheet, PF2e's own
+	stylesheet from the local install, and the module's over both, in the cascade layers Foundry
+	loads them in (templates/views/layouts/main.hbs: a system's styles in the layer "system", a
+	module's in "modules"). The markup is PF2e's (systems/pf2e/templates/chat, templates/dice and
+	what its code adds to a message); the words in it are made up.
+
+	Where PF2e's stylesheet is comes in the address, since it sits in the user's own data folder:
+	  harness-chat-pf2e.html?pf2e=file:///C:/Users/<you>/AppData/Local/FoundryVTT/Data/systems/pf2e/styles/pf2e.css
+	tools/scan-chat-contrast.mjs and tools/test-chat-pf2e.mjs find it and pass it. Opened by hand
+	without it, the box in the corner takes the path and remembers it.
+
+	SFH.wear(device), SFH.dark(bool), SFH.chat(bool), SFH.popout(), SFH.pf2e (whether PF2e's styles loaded).
+-->
+<link rel="stylesheet" href="file:///C:/Program Files/Foundry Virtual Tabletop/resources/app/public/css/foundry2.css">
+<style>@import "file:///C:/Program Files/Foundry Virtual Tabletop/resources/app/public/fonts/fontawesome/css/all.min.css" layer(variables);</style>
+<script>
+	// PF2e's stylesheet, then the module's, as Foundry's layout imports them
+	globalThis.PF2E_CSS = new URLSearchParams(location.search).get('pf2e') || localStorage.getItem('sfh-pf2e-css') || '';
+	globalThis.PF2E_ROOT = PF2E_CSS.replace(/styles\/pf2e\.css.*$/, '');
+	document.write('<style>' + (PF2E_CSS ? '@import "' + PF2E_CSS + '" layer(system);' : '')
+		+ ['fonts', 'device', 'interface', 'looks', 'highrise', 'warrior'].map((f) => '@import "../styles/' + f + '.css" layer(modules);').join('') + '</style>');
+</script>
+<style>
+	html, body { height: 100%; margin: 0; }
+	body.game { background: radial-gradient(ellipse at 40% 40%, #2a3340 0%, #10141a 70%); color: #ddd; }
+	#interface { display: flex; position: relative; height: 100%; }
+	#ui-middle { flex: 1; }
+	#ui-right { display: flex; align-items: flex-start; gap: 16px; padding: 16px 16px 14px; pointer-events: none; height: 100%; box-sizing: border-box; }
+	#sidebar { height: 100%; display: flex; align-items: flex-start; pointer-events: none; }
+	#sidebar-content { pointer-events: all; height: 100%; }
+	#sidebar-tabs > menu { display: flex; flex-direction: column; margin: 0; padding: 0; list-style: none; }
+	#rig { position: fixed; left: 16px; top: 16px; z-index: 100; display: flex; flex-direction: column; gap: 6px; padding: 10px; max-width: 420px;
+		background: #1b1e24; border: 1px solid #445; border-radius: 6px; font: 13px system-ui; color: #ccd; }
+	#rig input[type="text"] { width: 400px; }
+</style>
+</head>
+<body class="vtt game system-pf2e theme-dark" data-sfh-chat="on" data-sfh-dark="off">
+<div id="rig">
+	<label>Device <select id="rigDevice"></select></label>
+	<label><input type="checkbox" id="rigDark"> The paper devices' interface in the dark</label>
+	<label><input type="checkbox" id="rigChat" checked> The device's chat colors</label>
+	<label id="rigPath" hidden>PF2e's stylesheet is not loaded. Its address:<br><input type="text" id="rigCss" placeholder="file:///C:/Users/…/FoundryVTT/Data/systems/pf2e/styles/pf2e.css"></label>
+</div>
+<div id="interface" class="themed theme-dark">
+	<div id="ui-middle"></div>
+	<div id="ui-right">
+		<div id="ui-right-column-1" class="flexcol"></div>
+		<aside id="sidebar" class="sidebar">
+			<div id="sidebar-content" class="flexcol expanded active-chat">
+				<section id="chat" class="tab sidebar-tab chat-sidebar flexcol themed theme-dark active" data-tab="chat">
+					<div class="chat-scroll"><ol class="chat-log plain themed theme-light" id="log"></ol></div>
+					<form class="chat-form">
+						<div id="chat-controls">
+							<div id="message-modes" class="split-button">
+								<button type="button" class="ui-control icon fa-solid fa-globe" data-action="messageMode" data-mode="publicroll" aria-pressed="true" aria-label="Public Roll"></button>
+								<button type="button" class="ui-control icon fa-solid fa-user-secret" data-action="messageMode" data-mode="gmroll" aria-pressed="false" aria-label="Private GM Roll"></button>
+								<button type="button" class="ui-control icon fa-solid fa-eye-slash" data-action="messageMode" data-mode="blindroll" aria-pressed="false" aria-label="Blind GM Roll"></button>
+								<button type="button" class="ui-control icon fa-solid fa-user" data-action="messageMode" data-mode="selfroll" aria-pressed="false" aria-label="Self Roll"></button>
+							</div>
+							<div class="control-buttons">
+								<button type="button" class="ui-control icon fa-solid fa-floppy-disk" data-action="export" aria-label="Export Chat Log"></button>
+								<button type="button" class="ui-control icon fa-solid fa-trash" data-action="flush" aria-label="Clear Chat Log"></button>
+							</div>
+						</div>
+						<prose-mirror id="chat-message" class="chat-input" name="message" aria-label="Chat" style="--chat-message-placeholder: 'Enter a message';"></prose-mirror>
+					</form>
+				</section>
+			</div>
+			<nav id="sidebar-tabs" class="tabs faded-ui" role="tablist" data-tooltip-direction="LEFT"><menu class="flexcol">
+				<li><button type="button" class="ui-control plain icon fa-solid fa-comments" data-action="tab" data-tab="chat" role="tab" aria-pressed="true" data-group="primary" aria-label="chat"></button></li>
+				<li><button type="button" class="ui-control plain icon fa-solid fa-swords" data-action="tab" data-tab="combat" role="tab" aria-pressed="false" data-group="primary" aria-label="combat"></button></li>
+			</menu></nav>
+		</aside>
+	</div>
+</div>
+<script type="module">
+const ICONS = 'file:///C:/Program Files/Foundry Virtual Tabletop/resources/app/public/icons/svg';
+const { DEVICES } = await import('../scripts/constants.mjs');
+
+/* ---- a message, as Foundry's templates/sidebar/chat-message.hbs and PF2e's portrait and user name make it ---- */
+const message = ({ who, user = 'Dana', img = 'mystery-man.svg', cls = '', whisper = '', flavor = '', content = '', id }) => `
+<li class="chat-message message flexcol ${cls}" data-message-id="${id}">
+	<header class="message-header flexrow with-image">
+		<div class="portrait token"><img alt="${who}" src="${ICONS}/${img}" inert></div>
+		<h4 class="message-sender">${who}</h4>
+		<span class="message-metadata"><time class="message-timestamp">2m ago</time>
+			<a aria-label="Delete" class="message-delete" data-action="deleteMessage"><i class="fa-solid fa-trash" inert></i></a></span>
+		${whisper ? `<span class="whisper-to">To: ${whisper}</span>` : ''}
+		${flavor ? `<span class="flavor-text">${flavor}</span>` : ''}
+		<span class="user">${user}</span>
+	</header>
+	<div class="message-content">${content}</div>
+</li>`;
+
+/* ---- the pieces of a check: templates/chat/action/header.hbs, the tags its code builds, check/target-dc-result.hbs ---- */
+const DEGREES = { criticalSuccess: ['Critical Hit', 'Critical Success'], success: ['Hit', 'Success'], failure: ['Miss', 'Failure'], criticalFailure: ['Critical Miss', 'Critical Failure'] };
+const heading = (title, glyph, outcome, attack) => `<h4 class="action"><strong>${title}</strong>${glyph ? ` <span class="action-glyph">${glyph}</span>` : ''}${
+	outcome ? ` <span class="subtitle degree-of-success">(<span class="${outcome}">${DEGREES[outcome][attack ? 0 : 1]}</span>)</span>` : ''}</h4>`;
+const traits = (main, rest = '') => `<div class="tags" data-tooltip-class="pf2e">${main.map((t) => `<span class="tag" data-trait="${t.toLowerCase()}" data-tooltip="${t}">${t}</span>`).join('')}${
+	rest ? `<hr class="vr">${rest}` : ''}</div>`;
+const modifiers = (list, hidden = []) => `<div class="tags modifiers">${list.map((m) => `<span class="tag tag_transparent">${m}</span>`).join('')}${
+	hidden.map((m) => `<span class="tag tag_transparent" data-visibility="gm">${m}</span>`).join('')}</div>`;
+const result = ({ target, dcType = 'AC', dc, was, degree, from, by, attack = true, secret = false }) => `
+<div class="target-dc-result" data-tooltip-class="pf2e" data-tooltip-direction="UP">
+	<div class="target-dc">${target ? `<span data-whose="opposer">Target: ${target}</span> ` : ''}<span data-whose="opposer"${secret ? ' data-visibility="gm"' : ''}>${target ? '(' : ''}${dcType} ${
+		was ? `<span class="unadjusted">${was}</span> <span class="adjusted ${dc > was ? 'increased' : 'decreased'}">${dc}</span>` : dc}${target ? ')' : ''}</span></div>
+	<div class="result degree-of-success">Result: ${from ? `<span class="unadjusted">${DEGREES[from][attack ? 0 : 1]}</span> <span class="adjusted ${degree}">${DEGREES[degree][attack ? 0 : 1]}</span>`
+		: `<span class="${degree}">${DEGREES[degree][attack ? 0 : 1]}</span>`} <span data-whose="opposer"${secret ? ' data-visibility="gm"' : ''}>by ${by}</span></div>
+</div>`;
+const notes = (...list) => `<ul class="notes">${list.map(([title, text]) => `<li class="roll-note"><strong>${title}</strong> ${text}</li>`).join(' ')}</ul>`;
+
+/* ---- templates/chat/check/roll.hbs ---- */
+const check = ({ formula, total, nat = '', damage = null, expanded = false }) => `
+<div class="dice-roll${expanded ? ' expanded' : ''}" data-action="expandRoll" data-tooltip-class="pf2e">
+	<div class="dice-result">
+		<div class="dice-formula">${formula}</div>
+		<div class="dice-tooltip"><div class="wrapper"><section class="tooltip-part"><div class="dice">
+			<header class="part-header flexrow"><span class="part-formula">1d20</span><span class="part-total">${total - 11}</span></header>
+			<ol class="dice-rolls"><li class="roll die d20${nat === 'success' ? ' max' : nat === 'failure' ? ' min' : ''}">${total - 11}</li></ol></div></section></div></div>
+		<h4 class="dice-total ${nat}">${total}</h4>
+	</div>
+</div>${damage ? `
+<div class="message-buttons horizontal" data-identifier="strike">
+	<button type="button" class="success" data-action="strike-damage" data-outcome="success">Damage${damage === 'success' ? cue : ''}</button>
+	<button type="button" class="critical-success" data-action="strike-damage" data-outcome="critical-success">Critical${damage === 'criticalSuccess' ? cue : ''}</button>
+</div>` : ''}`;
+const cue = ' <span class="cue"><i class="fa-duotone fa-bullseye-pointer fa-flip-horizontal fa-fw"></i></span>';
+
+/* ---- templates/dice/damage-roll.hbs and damage-tooltip.hbs: a damage roll, its parts by type, the buttons that apply it ---- */
+const TYPES = { acid: 'vial', bleed: 'droplet', bludgeoning: 'hammer', piercing: 'bow-arrow', slashing: 'axe', chaotic: 'face-zany', cold: 'snowflake', electricity: 'bolt', evil: 'face-angry-horns',
+	fire: 'fire', force: 'sparkles', good: 'face-smile-halo', lawful: 'scale-balanced', mental: 'brain', poison: 'spider', sonic: 'waveform-lines', spirit: 'ghost', vitality: 'sun', void: 'skull' };
+const part = ([type, formula, , persistent]) => `<span class="${type} damage instance color" data-tooltip="${type}">${formula}${persistent && type !== 'bleed' ? ' <i class="fa-duotone fa-hourglass icon"></i>' : ' '}<i class="fa-solid fa-${TYPES[type]} icon"></i></span>`;
+const damage = ({ parts, total, expanded = false, healing = false, increased = false }) => `
+<section class="dice-roll damage-roll${expanded ? ' expanded' : ''}" data-action="expandRoll" data-tooltip-class="pf2e">
+	<div class="dice-result">
+		<div class="dice-formula">${healing ? '2d8 + 8' : parts.map(part).join(' + ')}</div>
+		<div class="dice-tooltip"><div class="wrapper">${parts.map(([type, formula, sum]) => `
+			<section class="tooltip-part damage instance color ${type}">
+				<header>${type[0].toUpperCase()}${type.slice(1)} <i class="fa-solid fa-${TYPES[type]}"></i></header>
+				<div class="dice"><header class="part-header flexrow"><span class="part-formula">${formula}</span><span class="part-total">${sum}</span></header>
+					<ol class="dice-rolls"><li class="roll die d8">${Math.min(8, sum)}</li><li class="roll die d8 min">1</li><li class="roll die d8 max">8</li></ol></div>
+			</section>`).join('')}</div></div>
+		<h4 class="dice-total">
+			<span class="total" data-tooltip-direction="LEFT">${total}${increased ? '<span class="increased-from">*</span>' : ''}</span>
+			${healing || parts.length < 2 ? '' : `<div class="instances">(${parts.map(([type, , sum, persistent]) => `<span class="damage instance color ${type}" data-tooltip="${type}">${sum}${
+				persistent && type !== 'bleed' ? ' <i class="fa-duotone fa-hourglass"></i>' : ' '}<i class="fa-solid fa-${TYPES[type]}"></i></span>`).join(' + ')})</div>`}
+		</h4>
+	</div>
+</section>
+<section class="damage-application">${healing ? `
+	<button type="button" class="healing-only" data-action="applyDamage" data-multiplier="-1"><span class="fa-stack fa-fw" inert><i class="fa-solid fa-heart fa-stack-2x"></i><i class="fa-solid fa-plus fa-inverse fa-stack-1x"></i></span>
+		<span class="label">Apply Healing</span></button>` : `
+	<button type="button" data-action="applyDamage" data-multiplier="1"><i class="fa-solid fa-heart-crack fa-fw" inert></i><span class="label">Damage</span></button>
+	<button type="button" class="half-damage" data-action="applyDamage" data-multiplier="0.5"><i class="fa-solid fa-heart-crack fa-fw" inert></i><span class="label">Half</span></button>
+	<button type="button" data-action="applyDamage" data-multiplier="2"><img src="${PF2E_ROOT}icons/damage/double.svg"><span class="label">Double</span></button>
+	<button type="button" data-action="applyDamage" data-multiplier="3"><img src="${PF2E_ROOT}icons/damage/triple.svg"><span class="label">Triple</span></button>
+	<button type="button" data-action="shieldBlock" class="dice-total-shield-btn"><i class="fa-solid fa-shield-blank fa-fw" inert></i><span class="label">Block</span></button>
+	<button type="button" class="apply-healing" data-action="applyDamage" data-multiplier="-1"><span class="fa-stack fa-fw" inert><i class="fa-solid fa-heart fa-stack-2x"></i><i class="fa-solid fa-plus fa-inverse fa-stack-1x"></i></span>
+		<span class="label">Heal</span></button>`}
+</section>`;
+
+/* ---- what Foundry and PF2e put inside a line of text: links, inline rolls, the box that asks for a check ---- */
+const link = (name, icon = 'fa-solid fa-suitcase') => `<a class="content-link" draggable="true" data-link data-uuid="x" data-tooltip="Item"><i class="${icon}" inert></i>${name}</a>`;
+const inlineRoll = (formula, cls = '') => `<a class="inline-roll roll ${cls}" data-mode="roll" data-formula="${formula}"><i class="fa-solid fa-dice-d20" inert></i>${formula}</a>`;
+const inlineCheck = (dc, label, secret = false, gmOnly = false) => `<a class="inline-check with-repost" data-pf2-check="${label.toLowerCase()}" data-pf2-dc="${dc}"${secret ? ' data-pf2-traits="secret"' : ''}><i class="fa-solid fa-dice-d20" inert></i><span class="label"><span data-visibility="${
+	gmOnly ? 'gm' : 'all'}">DC ${dc}</span> ${label}</span><i class="fa-solid fa-comment repost" data-pf2-repost></i></a>`;
+const inlineDamage = (formula, type) => `<a class="inline-roll roll" data-mode="roll" data-formula="${formula}[${type}]" data-damage-roll><i class="fa-solid fa-dice-d20" inert></i>${formula} ${type}</a>`;
+
+const card = (kind, body) => `<div class="pf2e chat-card ${kind}" data-actor-id="a" data-item-id="i">${body}</div>`;
+const cardHeader = (name, img, extra = '') => `<header class="card-header flexrow"><img src="${ICONS}/${img}" alt="${name}"><h3>${name}</h3>${extra}</header>`;
+
+let n = 0;
+const next = () => `m${++n}`;
+const LOG = [
+	/* ---- a strike's attack roll at each of the four degrees ---- */
+	message({ id: next(), who: 'Merisiel', img: 'cowled.svg',
+		flavor: heading('Melee Strike: Longsword', '1') + traits(['Attack'], '<span class="tag tag_alt" data-trait="versatile-p">Versatile P</span><span class="tag tag_secondary" data-slug="range-30">Range 30 ft.</span><span class="tag tag_material" data-material="cold-iron">Cold Iron</span><span class="tag ghost-touch" data-slug="ghost-touch">Ghost Touch</span>')
+			+ '<hr>' + result({ target: 'Goblin Warrior', dc: 16, degree: 'criticalSuccess', by: '+13' })
+			+ modifiers(['Strength +4', 'Expert +8', 'Item +1'], ['Off-Guard +2'])
+			+ notes(['Keen', 'A made-up note about the blade.']),
+		content: check({ formula: '1d20 + 13', total: 29, damage: 'criticalSuccess' }) }),
+	message({ id: next(), who: 'Merisiel', img: 'cowled.svg',
+		flavor: heading('Melee Strike: Longsword', '1') + traits(['Attack']) + '<hr>' + result({ target: 'Goblin Warrior', dc: 18, was: 16, degree: 'success', by: '+2' }) + modifiers(['Strength +4', 'Expert +8', 'MAP -5']),
+		content: check({ formula: '1d20 + 8', total: 20, damage: 'success', expanded: true }) }),
+	message({ id: next(), who: 'Merisiel', img: 'cowled.svg',
+		flavor: heading('Melee Strike: Longsword', '1') + traits(['Attack']) + '<hr>' + result({ target: 'Goblin Warrior', dc: 14, was: 16, degree: 'failure', by: '-3' }) + modifiers(['Strength +4', 'Expert +8', 'MAP -10']),
+		content: check({ formula: '1d20 + 3', total: 11, damage: 'failure' }) }),
+	message({ id: next(), who: 'Merisiel', img: 'cowled.svg',
+		flavor: heading('Melee Strike: Longsword', '1') + traits(['Attack']) + '<hr>' + result({ target: 'Goblin Warrior', dc: 16, degree: 'criticalFailure', from: 'failure', by: '-4' }) + modifiers(['Strength +4', 'Expert +8']),
+		content: check({ formula: '1d20 + 11', total: 12, nat: 'failure' }) }),
+
+	/* ---- damage: a few types, then every type PF2e colors, then healing ---- */
+	message({ id: next(), who: 'Merisiel', img: 'cowled.svg',
+		flavor: heading('Damage Roll: Longsword', '', 'criticalSuccess', true) + traits(['Attack'], '<span class="tag tag_alt" data-trait="versatile-p">Versatile P</span>') + ' <hr>'
+			+ modifiers(['2d8 slashing', 'Strength +4', '1d6 fire', '1d4 persistent bleed'], ['Weakness +5']),
+		content: damage({ parts: [['slashing', '2 × (2d8 + 4)', 30], ['fire', '2 × 1d6', 8], ['bleed', '1d4', 3, true]], total: 41, expanded: true, increased: true }) }),
+	message({ id: next(), who: 'Ezren', img: 'book.svg',
+		flavor: heading('Damage Roll: Prismatic Burst', '', 'success') + ' <hr>' + modifiers(['Every type at once']),
+		content: damage({ parts: Object.keys(TYPES).map((t, i) => [t, i === 3 ? '1d6' : '1d8', i + 2, t === 'acid' || t === 'fire']), total: 209, expanded: true }) }),
+	message({ id: next(), who: 'Kyra', img: 'angel.svg',
+		flavor: heading('Healing Roll: Mend Wounds') + ' <hr>' + modifiers(['2d8 healing', 'Status +8']),
+		content: damage({ parts: [['vitality', '2d8 + 8', 19]], total: 19, healing: true }) }),
+
+	/* ---- the cards: a strike, a spell, an action, a condition, an effect ---- */
+	message({ id: next(), who: 'Merisiel', img: 'cowled.svg', content: card('action-card', cardHeader('Strike: Longsword', 'combat.svg')
+		+ '<div class="card-content"><p>A plain, well-kept blade. This sentence is here to show how a card\'s own text reads.</p></div>'
+		+ `<div class="card-buttons" data-visibility="owner"><button type="button" data-action="strike-attack">Strike +13</button><button type="button" data-action="strike-attack2">Strike +8 (MAP -5)</button><button type="button" data-action="strike-attack3">Strike +3 (MAP -10)</button>
+			<div class="card-buttons-two-column"><button type="button" data-action="strike-damage" data-outcome="success">Damage</button><button type="button" data-action="strike-damage" data-outcome="critical-success">Critical</button></div></div>`
+		+ '<footer><span data-tooltip="t">Versatile P</span><span data-tooltip="t">Cold Iron</span><span>Expert</span></footer>') }),
+	message({ id: next(), who: 'Ezren', img: 'book.svg', content: card('item-card', `<header class="card-header flexrow"><img src="${ICONS}/fire.svg" alt="Ember Lance"><h3>Ember Lance <span class="action-glyph">2</span></h3>
+			<h4 class="rank">Spell 3</h4>
+			<section class="tags paizo-style" data-tooltip-class="pf2e"><span class="tag rarity uncommon" data-trait="uncommon">Uncommon</span><span class="tag" data-trait="concentrate">Concentrate</span><span class="tag" data-trait="fire">Fire</span><span class="tag" data-trait="manipulate">Manipulate</span></section></header>
+		<section class="card-content"><p>A made-up spell. The lance deals ${inlineDamage('6d6', 'fire')} damage with a ${inlineCheck(24, 'Reflex')} save, then leaves ${link('Smoldering', 'fa-solid fa-face-zany')} behind.</p>
+			<p><strong>Requirements</strong> A free hand.</p><hr><p><strong>Heightened (+1)</strong> The damage increases by 2d6.</p></section>
+		<section class="card-buttons"><button type="button" data-action="spell-save" data-save="reflex" data-dc="24">Save DC 24 Basic Reflex</button>
+			<section class="owner-buttons"><div class="spell-attack-buttons"><button type="button" data-action="spell-attack">Attack</button><button type="button" data-action="spell-attack-2">MAP -5</button><button type="button" data-action="spell-attack-3">MAP -10</button></div>
+				<div class="spell-button"><button type="button" data-action="spell-damage">Damage</button></div>
+				<div class="spell-button"><button type="button" data-action="spell-template">Place Measured Template</button><button type="button" class="small" data-action="spell-template-clear"><i class="fa-solid fa-fw fa-trash"></i></button></div></section></section>
+		<footer><span>Range 120 feet</span><span>Area 60-foot line</span><span>Arcane, Primal</span></footer>`) }),
+	message({ id: next(), who: 'Valeros', img: 'combat.svg', content: card('action-card', `<header class="card-header flexrow"><img src="${ICONS}/combat.svg" alt="Sudden Charge"><h3>Sudden Charge <span class="action-glyph">2</span></h3>
+			<div class="tags paizo-style" data-tooltip-class="pf2e"><span class="tag" data-trait="fighter">Fighter</span><span class="tag" data-trait="flourish">Flourish</span><span class="tag size" data-trait="medium">Medium</span></div></header>
+		<div class="card-content"><p>A made-up action. Stride twice, then ${link('Strike', 'fa-solid fa-bolt')}. See ${link('Rules of Movement', 'fa-solid fa-book-open')}. <span data-pf2-action="tumble-through" data-pf2-glyph="A">Tumble Through</span> is one way past.</p>
+			<p>${inlineCheck(18, 'Athletics')} ${inlineCheck(20, 'Perception', true, true)} ${inlineRoll('2d6 + 4')} ${inlineRoll('1d20', 'blindroll')} ${inlineRoll('1d20', 'gmroll')} <a class="effect-area" data-effect-area data-type="burst"><i class="fa-regular fa-circle"></i>20-foot Burst</a></p></div>
+		<footer class="card-footer"><span>Feat 1</span><span>Fighter</span></footer>`) }),
+	message({ id: next(), who: 'Goblin Warrior', img: 'skull.svg', user: 'Gamemaster', content: card('item-card', cardHeader('Frightened 2', 'terror.svg')
+		+ '<div class="card-content"><p>A made-up condition. It gives a <strong>-2 status penalty</strong> to checks and DCs, and goes down by 1 at the end of each turn.</p></div>') }),
+	message({ id: next(), who: 'Kyra', img: 'angel.svg', content: card('item-card', cardHeader('Effect: Guiding Light', 'light.svg')
+		+ `<div class="card-content"><p>A made-up effect, granted by ${link('Guiding Light', 'fa-solid fa-sparkles')}. It lasts 1 minute.</p></div>`)
+		+ '<div class="message-buttons"><span class="effect-applied"><i class="fa-solid fa-check"></i> Effect applied to Valeros</span></div>' }),
+
+	/* ---- a saving throw against a DC, and an action that says what happened ---- */
+	message({ id: next(), who: 'Valeros', img: 'combat.svg',
+		flavor: heading('Reflex Saving Throw') + traits(['Fire']) + '<hr>' + result({ dcType: 'Reflex DC', dc: 24, degree: 'failure', by: '-6', attack: false }) + modifiers(['Dexterity +2', 'Trained +7', 'Item +1']) + notes(['Evasion', 'A made-up note for a success.']),
+		content: check({ formula: '1d20 + 10', total: 18 }) }),
+	message({ id: next(), who: 'Valeros', img: 'combat.svg',
+		flavor: heading('Fortitude Saving Throw') + '<hr>' + result({ dcType: 'DC', dc: 21, degree: 'criticalSuccess', by: '+10', attack: false, secret: true }) + modifiers(['Constitution +4', 'Expert +9']),
+		content: check({ formula: '1d20 + 13', total: 33, nat: 'success' }) }),
+	message({ id: next(), who: 'Valeros', img: 'combat.svg', cls: 'emote',
+		flavor: heading('Raise a Shield', '1') + '<div class="tags paizo-style" data-tooltip-class="pf2e"><span class="tag" data-slug="general">General</span></div><hr class="action-divider">',
+		content: `<p class="action-content"><img src="${ICONS}/shield.svg"><span>Valeros raises a ${link('Steel Shield', 'fa-solid fa-shield')} and gains a +2 circumstance bonus to AC.</span></p>` }),
+
+	/* ---- damage taken, with the line that undoes it ---- */
+	message({ id: next(), who: 'Goblin Warrior', img: 'skull.svg', user: 'Gamemaster',
+		flavor: '<ul class="tags"><li class="tag tag_transparent">Resistance to Fire -5</li><li class="tag tag_transparent">Weakness to Cold Iron +3</li></ul><hr>',
+		content: `<section class="damage-taken"><span class="statements"><span>Goblin Warrior</span> takes 39 damage. Their shield also takes 4 damage, breaking it.</span>
+			<span class="iwr" data-visibility="all"><i class="fa-solid fa-circle-info small"></i></span>
+			<button type="button" class="revert-damage" data-action="revertDamage"><i class="fa-solid fa-rotate-left"></i></button>
+			<section class="persistent"><h4>Persistent Damage</h4><ul><li>1d4 bleed</li><li>1d6 fire</li></ul></section></section>
+			<section class="persistent-damage-recovery"><hr><button type="button" data-action="recoverPersistentDamage"><i class="fa-solid fa-dice-d20" inert></i> Roll Recovery Check</button></section>` }),
+	message({ id: next(), who: 'Kyra', img: 'angel.svg',
+		content: '<section class="damage-taken"><span class="statements"><span>Valeros</span> is healed for 19 damage. <span class="reverted">Kyra takes 3 damage.</span></span></section>' }),
+
+	/* ---- a whisper, a blind roll, and people talking ---- */
+	message({ id: next(), who: 'Gamemaster', user: 'Gamemaster', cls: 'whisper', whisper: 'Dana',
+		content: `<p>The lock is trapped. ${inlineCheck(22, 'Thievery', true)} to notice, and <em>only you</em> saw the wire. <span data-visibility="gm">GM: the wire is a decoy.</span></p>` }),
+	message({ id: next(), who: 'Merisiel', img: 'cowled.svg', cls: 'blind whisper', whisper: 'Gamemaster',
+		flavor: heading('Perception Check') + traits(['Secret']) + '<hr>' + result({ dcType: 'Stealth DC', dc: 19, degree: 'success', by: '+1', attack: false, secret: true }) + modifiers(['Wisdom +1', 'Expert +9']),
+		content: check({ formula: '1d20 + 10', total: 20 }) }),
+	message({ id: next(), who: 'Ezren', img: 'book.svg',
+		content: '<p>I told you the door was warded. Nobody listens to the wizard, and here we are again.</p><table class="pf2-table"><thead><tr><th>d4</th><th>Ward</th></tr></thead><tbody><tr><td>1</td><td>Alarm</td></tr><tr><td>2</td><td>Flame</td></tr></tbody></table>' }),
+];
+document.getElementById('log').innerHTML = LOG.join('');
+
+/* ---- the chat popped out of the sidebar: an application window of its own ---- */
+function popout() {
+	document.querySelector('.sidebar-popout')?.remove();
+	const src = document.getElementById('chat');
+	const win = document.createElement('div');
+	win.id = 'chat-popout';
+	win.className = `application ${src.className.replace(/\b(tab|active)\b/g, '').trim()} sidebar-popout`;
+	win.style.cssText = 'position: fixed; left: 460px; top: 40px; width: 300px; height: calc(100vh - 80px); z-index: 50;';
+	win.innerHTML = `<header class="window-header"><i class="window-icon fa-fw fa-solid fa-comments" inert></i><h1 class="window-title">Chat</h1>
+		<button type="button" class="header-control icon fa-solid fa-xmark" data-action="close" aria-label="Close"></button></header>
+		<section class="window-content">${src.innerHTML.replace(/id="(log|chat-message|chat-controls|message-modes)"/g, 'data-was="$1"')}</section>`;
+	document.body.append(win);
+	return win;
+}
+
+/* ---- what the module's chrome sets on the page ---- */
+function wear(id) {
+	const d = DEVICES[id] ?? DEVICES.omni;
+	document.body.dataset.sfhDevice = d.base ?? d.id;
+	if (d.base) document.body.dataset.sfhLook = d.id;
+	else delete document.body.dataset.sfhLook;
+	document.getElementById('rigDevice').value = d.id;
+}
+function dark(on) {
+	document.body.dataset.sfhDark = on ? 'on' : 'off';
+	document.getElementById('rigDark').checked = !!on;
+}
+function chat(on) {
+	document.body.dataset.sfhChat = on ? 'on' : 'off';
+	document.getElementById('rigChat').checked = !!on;
+}
+const pick = document.getElementById('rigDevice');
+pick.innerHTML = Object.values(DEVICES).map((d) => `<option value="${d.id}">${d.id}${d.base ? ` (over ${d.base})` : ''}</option>`).join('');
+pick.addEventListener('change', () => wear(pick.value));
+document.getElementById('rigDark').addEventListener('change', (e) => dark(e.target.checked));
+document.getElementById('rigChat').addEventListener('change', (e) => chat(e.target.checked));
+document.getElementById('rigCss').addEventListener('change', (e) => { localStorage.setItem('sfh-pf2e-css', e.target.value.trim()); location.reload(); });
+wear(new URLSearchParams(location.search).get('device') || 'omni');
+
+// PF2e's stylesheet is there once its tokens are
+let pf2e = false;
+for (let i = 0; i < 40 && !pf2e; i++) {
+	pf2e = !!getComputedStyle(document.getElementById('log')).getPropertyValue('--color-pf-text-success').trim();
+	if (!pf2e) await new Promise((r) => setTimeout(r, PF2E_CSS ? 100 : 0));
+	if (!PF2E_CSS) break;
+}
+document.getElementById('rigPath').hidden = pf2e;
+await document.fonts.ready;
+globalThis.SFH = { wear, dark, chat, popout, pf2e, ready: true };
+</script>
+</body>
+</html>

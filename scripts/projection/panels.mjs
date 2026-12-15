@@ -1,5 +1,5 @@
 import { esc, sgn, lbl, bar, actBtn, rollBtn, nameBtn, ro, pos } from './helpers.mjs';
-import { HIGHRISE } from './layout.mjs';
+import { HIGHRISE, WARRIOR } from './layout.mjs';
 
 /**
  * The panels around the projection, built exactly as the mock-up builds them
@@ -67,6 +67,11 @@ export function renderIdentity(c, device) {
 			<div class="ticker" id="sfh-ticker">&gt; ${esc(c.name)} · unit ready<i>▌</i></div>
 			<span style="font-weight:700;letter-spacing:.08em;color:var(--acc);font-size:17px;text-transform:uppercase">${esc(c.name)}</span>
 			${leveled ? `<span class="mono hot" style="padding:3px 9px;border:1px solid var(--line)">${c.levelLabel ? esc(c.levelLabel.toUpperCase()) : 'LV'} ${esc(c.level)}</span>` : ''}${rest}${sheet}${gear}`;
+	}
+	if (WARRIOR.has(device)) {
+		// whose shield or banner it is; the banner's head is wide enough for the experience as well
+		return `<div class="wr-who"><span class="nm" title="${esc(c.name)}">${esc(c.name)}</span><span class="st">${esc(c.sub)}</span></div>
+			${device === 'banner' ? xp : ''}${leveled ? `<span class="mono wr-lv">${c.levelLabel ? esc(c.levelLabel.toUpperCase()) : 'LV'} ${esc(c.level)}</span>` : ''}${rest}${sheet}${gear}`;
 	}
 	if (device === 'highrise') {
 		// the sign on the roof, then who is in the building
@@ -204,7 +209,7 @@ const track = (label, { value, max }, act, { bad = false, locked = 0, extra = ''
 
 export function renderDefenses(c, device) {
 	// the EVA lays its defenses out as one strip along the bottom of the console, and the High-rise along the foot of the floor
-	const eva = device === 'gdi' || device === 'nod' || device === 'highrise';
+	const eva = device === 'gdi' || device === 'nod' || device === 'highrise' || WARRIOR.has(device);
 	// the panels only two boxes wide (layout.mjs): an odd one out at the end takes the whole
 	// row rather than leaving a hole beside it
 	const pairs = device === 'omni' || device === 'tron' || device === 'vambrace' || (device === 'wrist' && !!c.extras);
@@ -381,7 +386,7 @@ export function renderNav(c, device, L, current, was = current) {
 	const tabs = c.tabs;
 	const btn = (tab, style, cls = '') => `<button type="button" class="navb ${cls} ${tab.id === current ? 'on' : ''}"
 		data-act="tab" data-k="${tab.id}" aria-label="${esc(tab.label)}" aria-current="${tab.id === current}"
-		data-tooltip="${esc(tab.label)}" style="${style}">${svgIcon(tab.id)}${cls === 'cam' || cls === 'idx' ? `<span>${esc(tab.label)}</span>` : ''}</button>`;
+		data-tooltip="${esc(tab.label)}" style="${style}">${svgIcon(tab.id)}${cls.startsWith('cam') || cls === 'idx' ? `<span>${esc(tab.label)}</span>` : ''}</button>`;
 
 	if (device === 'omni' || device === 'tron' || device === 'vambrace') {
 		const n = tabs.length;
@@ -429,6 +434,11 @@ export function renderNav(c, device, L, current, was = current) {
 		return `<div class="slot hr-floors" style="${pos([F.x, F.y, F.w, F.h])};gap:${F.gap}px">${floors}</div>
 			<div class="slot hr-shaft" style="${pos([S.x, S.y, S.w, S.h])};--floors:${n};--at:${at};--from:${from};--step:${((F.h + F.gap) / n).toFixed(3)}px" aria-hidden="true"><i class="hr-car"></i></div>
 			<div class="slot hr-ind${at < from ? ' down' : ''}" style="${pos([I.x, I.y, I.w, I.h])}" aria-hidden="true"><i></i><b>${first + at}</b></div>`;
+	}
+
+	// the Warrior's sheets: the tabs in one row under the name, tongues of the shield's arm strap or blocks printed on the banner
+	if (WARRIOR.has(device)) {
+		return `<div class="slot wr-tabs" style="${pos(L.nav)}">${tabs.map((tab) => btn(tab, '', 'cam wr-tab')).join('')}</div>`;
 	}
 
 	const N = L.nav;

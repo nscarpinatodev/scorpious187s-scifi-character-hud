@@ -73,10 +73,10 @@ and legendary actions and resistance.
 
 ## What you get
 
-- **Eight devices, and eleven looks.** Omni-tool, wrist computer, EVA (GDI), EVA (Nod) and TRON,
-  for fantasy games the Adventurer's Journal and the Runic Vambrace, and for action games the
-  High-rise. Over them, four fantasy
-  looks (the Reliquary, Runeforge and Witchfire over the Vambrace, the Grove over the Journal)
+- **Ten devices, and seventeen looks.** Omni-tool, wrist computer, EVA (GDI), EVA (Nod) and TRON,
+  for fantasy games the Adventurer's Journal, the Runic Vambrace, the Raised Shield and the War
+  Banner, and for action games the High-rise. Over them, ten fantasy looks, sorted with the
+  fantasy devices under Magician, Adventurer and Warrior,
   and seven for science fiction (the Holoprojector, Armored gauntlet, Comm unit, Datapad, Crystal
   core, Retro terminal and Cyberdeck). Every device and look works with every system. The GM sets
   the world default; each player can pick their own in the module settings.
@@ -92,9 +92,20 @@ and legendary actions and resistance.
   the building's desk down the right, and the macro bar the elevator's panel of round buttons.
 - **The Runic Vambrace.** An engraved bracer whose runes kindle one after another; a sigil turns
   open behind the board and the panels are drawn out of the light in dark glass edged in blue.
-- **Four looks.** The Reliquary (white gold and stained glass, for a cleric or a paladin), the
-  Runeforge (stone and brass, runes like coals) and Witchfire (bone and a green witch-fire) dress
-  the Vambrace; the Grove binds the Journal in green leather with leaves pressed in its pages.
+- **The Raised Shield and the War Banner.** Two sheets for a warrior, neither of them projected.
+  The Raised Shield is the back of a shield held up in front of you: planks and an iron rim, the
+  tabs as studded tags along the arm strap, the sheet a hide nailed to the boards. The War Banner
+  hangs from a spar: red cloth, everything on it in black ink, the tabs a row of blocks under the
+  name.
+- **Ten fantasy looks.** For the Magician, over the Vambrace: the Reliquary (white gold and
+  stained glass, for a cleric or a paladin), the Runeforge (stone and brass, runes like coals),
+  Witchfire (bone and a green witch-fire), the Scrying Orb (a crystal ball, violet glass), the
+  Astrolabe (brass rings and a night sky) and the Fortune Cards (black ink on violet card). For
+  the Adventurer:
+  the Grove (the Journal in green leather with leaves pressed in its pages), the Chart Case (blue
+  canvas and sea-chart paper), the Smuggler's Log (black oilskin, black ink on sea-green pages)
+  and the Lantern (a brass lantern that throws the sheet in its own warm light). The Warrior's
+  two, the Raised Shield and the War Banner, are devices of their own.
   Each has its own art, colors and bolts, and otherwise works as the device it dresses.
 - **Seven sci-fi looks.** The Holoprojector (a disc emitter and a flickering blue hologram), the
   Armored gauntlet (hammered steel and a red display) and the Comm unit (a teal and orange wrist
@@ -228,13 +239,13 @@ first time you load it.
 | Power sequences | user | Play the rise/fold/scan animations. |
 | Macro key size | user | Size of the macro bar keys. The omni-tool's arm and TRON's deck follow it, and their projections follow them. |
 | Wrist computer and EVA projection size | user | How much of the free space those projections take (55% by default). The omni-tool's and TRON's are not affected. |
-| Journal size | user | How large the Journal's book opens, as a share of the room it could take (100% by default). The Grove follows it too. |
+| Journal size | user | How large the Journal's book opens, as a share of the room it could take (100% by default). The Grove, the Chart Case and the Smuggler's Log follow it too. |
 | D&D 5e sheet tabs as a labeled row | user | In a D&D 5e world: the tabs of the character, NPC and vehicle sheets in a row across the sheet with their names, instead of icons down its side. Off by default. |
 | D&D 5e: items named in the color of their rarity | user | In a D&D 5e world: an item's name in its rarity's color, as D&D Beyond colors them, on the projection and on the D&D 5e sheets. On by default. |
 | D&D 5e: gray out unprepared spells | user | In a D&D 5e world: a character's spells that have to be prepared and are not, grayed on the projection and on the character sheet. On by default. |
 | Etched grid | user | The etching on the projection: hexes on the omni-tool, a square grid on TRON. |
 | Sci-fi control icons | user | Sci-fi icons on the scene controls (astronaut, radar, datapad…). Off keeps Foundry's own. |
-| The Journal's interface in the dark | user | With the Adventurer's Journal or the Grove, the sidebar, chat, player list, controls, scene bar and turn order in dark leather with pale ink instead of paper. The journal itself stays paper. Off by default. |
+| The Journal's interface in the dark | user | With the Adventurer's Journal, the Grove, the Chart Case or the Smuggler's Log, the sidebar, chat, player list, controls, scene bar and turn order in dark leather with pale ink instead of paper. The journal itself stays paper. Off by default. |
 | Chat cards in the device's colors | user | Draws chat messages and rolls on the device's panels. Off keeps Foundry's parchment, if a system's or module's cards are hard to read this way. |
 | Heading font, Text font, Number font | user | Your own font in place of the device's. Type its name; the settings window suggests the fonts it finds. Empty keeps the device's. |
 | Clicking a scene in the Scenes tab | user | Views the scene (Shift+click opens its configuration), or Foundry's way round. |

@@ -56,7 +56,8 @@ const results = await page.evaluate(async () => {
 
 	// a look made for one system is checked in a world of that system, below
 	const looks = Object.values(DEVICES).filter((d) => d.base && !d.system);
-	check('four fantasy looks and seven for science fiction', looks.length === 11, looks.map((d) => d.id));
+	check('ten fantasy looks and seven for science fiction', looks.filter((d) => d.genre === 'fantasy').length === 10 && looks.filter((d) => d.genre === 'scifi').length === 7 && looks.length === 17, looks.map((d) => d.id));
+	check('every fantasy look is in one of the three groups', looks.filter((d) => d.genre === 'fantasy').every((d) => ['magician', 'adventurer', 'warrior'].includes(d.group)), looks.filter((d) => d.genre === 'fantasy').map((d) => [d.id, d.group]));
 	const systemLooks = Object.values(DEVICES).filter((d) => d.system);
 	check('and one for Fallout 2d20', systemLooks.length === 1 && systemLooks[0].system === 'fallout', systemLooks.map((d) => d.id));
 	const bases = {};
@@ -98,7 +99,9 @@ const results = await page.evaluate(async () => {
 			check(`${tag}: its own leather and paper`, now.paper !== base.paper, [now.paper, base.paper]);
 			const behind = document.querySelector('#sfh-projection > svg.sfh-satchel-back');
 			check(`${tag}: the back behind the book is its own satchel's`, behind?.dataset.art === look.art, behind?.dataset.art);
-			check(`${tag}: drawn in its own leather`, behind?.innerHTML.includes('#34501f'));
+			// the inside of the bag: the Grove's green leather, the Chart Case's blue canvas, the Smuggler's Log's black oilskin
+			const leather = { grove: '#34501f', chart: '#263c4c', logbook: '#1e2022' }[look.id];
+			check(`${tag}: drawn in its own leather`, leather && behind?.innerHTML.includes(leather), leather);
 		}
 		check(`${tag}: its name and hint are in the language file`, game.i18n.localize(look.label) !== look.label && game.i18n.localize(look.hint) !== look.hint);
 	}
@@ -210,8 +213,10 @@ const dark = await page.evaluate(async () => {
 	const { DeviceChrome: hud } = SFH;
 	const ui = (name) => getComputedStyle(document.body).getPropertyValue(name).trim();
 	const paper = () => getComputedStyle(document.querySelector('#sfh-projection .sfh-stage')).getPropertyValue('--jb-paper').trim();
-	const light = (rgb) => rgb.split(/\s+/).map(Number).reduce((a, b) => a + b, 0) > 3 * 128;
-	for (const id of ['journal', 'grove']) {
+	const sum = (rgb) => rgb.split(/\s+/).map(Number).reduce((a, b) => a + b, 0);
+	// the Smuggler's Log's pages are a strong sea green, not pale paper: in the dark its interface is far darker all the same
+	const darker = (before, now) => sum(now) < 3 * 64 && sum(now) < sum(before) - 200;
+	for (const id of ['journal', 'grove', 'chart', 'logbook']) {
 		if (hud.power) hud.setPower(false, { silent: true });
 		await game.settings.set(null, 'device', id);
 		await game.settings.set(null, 'journalDark', false);
@@ -222,7 +227,7 @@ const dark = await page.evaluate(async () => {
 		await game.settings.set(null, 'journalDark', true);
 		await wait(100);
 		check(`${id} in the dark: the page says so`, document.body.dataset.sfhDark === 'on');
-		check(`${id} in the dark: the interface is dark`, light(before.bg) && !light(ui('--sfh-bg-rgb')), [before.bg, ui('--sfh-bg-rgb')]);
+		check(`${id} in the dark: the interface is dark`, darker(before.bg, ui('--sfh-bg-rgb')), [before.bg, ui('--sfh-bg-rgb')]);
 		check(`${id} in the dark: its own main color`, ui('--sfh-hot') !== before.hot, ui('--sfh-hot'));
 		check(`${id} in the dark: the book is still paper`, paper() === before.paper, paper());
 		await game.settings.set(null, 'journalDark', false);

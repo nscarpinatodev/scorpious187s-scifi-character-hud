@@ -1,0 +1,97 @@
+/*
+ * MOCK-UPS, not part of the module: the colors and dressing of the two Warrior drawings left
+ * unbuilt in tools/mockup-fantasy.mjs (the Guarded Blade and the Great Helm, over the omni-tool's
+ * layout). Seen at tools/harness-device.html?mockup=fantasy.
+ */
+
+/* ------------------------------------------------------------ what the two share */
+
+/* the light behind a switch, and the device cut into it, wake with the projection */
+.mk-glow { opacity: 0; transition: opacity 400ms; }
+body[data-sfh-power="on"] .mk-glow { opacity: .6; }
+.mk-lit { stroke: #4a4038; transition: stroke 300ms, fill 300ms, filter 300ms; }
+.mk-lit.mk-cut { fill: #050506; stroke: #8d939b; }
+body[data-sfh-power="on"] .mk-lit { stroke: var(--sfh-hot); filter: drop-shadow(0 0 4px var(--sfh-glow)); }
+body[data-sfh-power="on"] .mk-lit.mk-cut { fill: var(--sfh-hot); stroke: var(--sfh-bright); }
+
+/* the omni-tool's hologram dressing has no place on steel */
+#sfh-projection .sfh-stage[data-device]:is([data-look="mk-blade"], [data-look="mk-helm"]) {
+	--scan: transparent;
+	--font: Alegreya, Georgia, serif; --display: Cinzel, Georgia, serif; --mono: Alegreya, Georgia, serif;
+	--clip: none;
+}
+#sfh-projection .sfh-stage[data-device]:is([data-look="mk-blade"], [data-look="mk-helm"]) .hexbg { display: none; }
+#sfh-projection .sfh-stage[data-device]:is([data-look="mk-blade"], [data-look="mk-helm"]) :is(.proj-t, .cap) { letter-spacing: .14em; }
+body:is([data-sfh-look="mk-blade"], [data-sfh-look="mk-helm"]) #sfh-beam { display: none; }
+body:is([data-sfh-look="mk-blade"], [data-sfh-look="mk-helm"]) {
+	--sfh-face: Alegreya, Georgia, serif; --sfh-display: Cinzel, Georgia, serif; --sfh-mono: Alegreya, Georgia, serif;
+}
+@media (prefers-reduced-motion: reduce) { .mk-glow, .mk-lit { transition: none; } }
+
+/* ======================================================= Warrior: the Guarded Blade */
+/* bright steel with a ground edge along the top of every plate, the lit things brass */
+body[data-sfh-device][data-sfh-look="mk-blade"] {
+	--sfh-bg-rgb: 22 26 32; --sfh-hot: #f0cc6a; --sfh-glow: rgb(240 204 106 / 45%); --sfh-bright: #f8fafc; --sfh-text: #e4e9ef; --sfh-dim: #a3adba;
+	--sfh-line: rgb(190 200 212 / 55%); --sfh-line-2: rgb(190 200 212 / 16%); --sfh-hover: rgb(240 204 106 / 12%);
+	--sfh-panel: rgb(28 33 40 / 95%); --sfh-cell: rgb(16 19 24 / 90%); --sfh-acc: #9cc4ff; --sfh-bad: #ff7a64; --sfh-radius: 0px;
+}
+#sfh-projection .sfh-stage[data-device][data-look="mk-blade"] {
+	--pnl: rgba(28, 33, 40, .95); --pnl2: rgba(228, 233, 239, .05);
+	--line: rgba(190, 200, 212, .6); --line2: rgba(190, 200, 212, .18); --text: #e4e9ef; --bright: #f8fafc; --dim: #a3adba;
+	--hot: #f0cc6a; --hotbg: rgba(240, 204, 106, .18); --hover: rgba(240, 204, 106, .12); --glow: rgba(240, 204, 106, .45);
+	--acc: #9cc4ff; --accbg: rgba(156, 196, 255, .14); --bad: #ff7a64; --good: #9fe0a8;
+	--r: 0px;
+	--pshadow: 0 10px 26px rgba(0, 0, 0, .6);
+}
+body[data-sfh-look] #sfh-projection .sfh-stage[data-device][data-look="mk-blade"] .pnl {
+	border: 1px solid rgba(190, 200, 212, .5);
+	border-top: 4px solid #f4f7fa;
+	background:
+		linear-gradient(180deg, rgba(244, 247, 250, .2) 0, rgba(244, 247, 250, 0) 10px),
+		linear-gradient(105deg, transparent 30%, rgba(255, 255, 255, .05) 44%, transparent 58%),
+		repeating-linear-gradient(0deg, rgba(255, 255, 255, .018) 0 1px, transparent 1px 3px),
+		linear-gradient(180deg, rgba(58, 66, 77, .96), rgba(28, 33, 40, .96) 40%, rgba(15, 18, 22, .96));
+}
+#sfh-projection .sfh-stage[data-device][data-look="mk-blade"] .big { color: var(--hot); }
+#sfh-projection .sfh-stage[data-device][data-look="mk-blade"] .navb { background: rgba(22, 26, 32, .92); border-color: var(--line); }
+#sfh-projection .sfh-stage[data-device][data-look="mk-blade"] .navb.on { background: var(--hotbg); border-color: var(--hot); box-shadow: 0 0 12px var(--glow); }
+body[data-sfh-look="mk-blade"] .mk-glow { fill: #f0cc6a; }
+
+/* ======================================================= Warrior: the Great Helm */
+/* blackened plate seen from the inside, the lit things the red of a plume */
+body[data-sfh-device][data-sfh-look="mk-helm"] {
+	--sfh-bg-rgb: 18 19 21; --sfh-hot: #ff6a50; --sfh-glow: rgb(255 90 64 / 50%); --sfh-bright: #fafbfc; --sfh-text: #e6e8eb; --sfh-dim: #a4a9b1;
+	--sfh-line: rgb(216 221 227 / 50%); --sfh-line-2: rgb(216 221 227 / 15%); --sfh-hover: rgb(255 106 80 / 12%);
+	--sfh-panel: rgb(24 25 28 / 95%); --sfh-cell: rgb(12 13 15 / 90%); --sfh-acc: #e8c25a; --sfh-bad: #ffb02e; --sfh-radius: 2px;
+}
+#sfh-projection .sfh-stage[data-device][data-look="mk-helm"] {
+	--pnl: rgba(24, 25, 28, .95); --pnl2: rgba(230, 232, 235, .05);
+	--line: rgba(216, 221, 227, .55); --line2: rgba(216, 221, 227, .16); --text: #e6e8eb; --bright: #fafbfc; --dim: #a4a9b1;
+	--hot: #ff6a50; --hotbg: rgba(255, 90, 64, .2); --hover: rgba(255, 106, 80, .12); --glow: rgba(255, 90, 64, .5);
+	--acc: #e8c25a; --accbg: rgba(232, 194, 90, .14); --bad: #ffb02e; --good: #9fe0a8;
+	--r: 2px; --pshadow: inset 0 1px 0 rgba(255, 255, 255, .14), inset 0 -14px 26px rgba(0, 0, 0, .4), 0 10px 26px rgba(0, 0, 0, .6);
+}
+body[data-sfh-look] #sfh-projection .sfh-stage[data-device][data-look="mk-helm"] .pnl {
+	border: 2px solid rgba(216, 221, 227, .55);
+	background:
+		radial-gradient(circle at 8px 8px, #c9ced5 0 2px, #050506 2.6px 3.6px, transparent 4px),
+		radial-gradient(circle at calc(100% - 8px) 8px, #c9ced5 0 2px, #050506 2.6px 3.6px, transparent 4px),
+		linear-gradient(170deg, rgba(60, 63, 68, .96), rgba(24, 25, 28, .96) 42%, rgba(10, 10, 12, .96));
+}
+#sfh-projection .sfh-stage[data-device][data-look="mk-helm"] .big { color: var(--hot); text-shadow: 0 0 8px var(--glow); }
+#sfh-projection .sfh-stage[data-device][data-look="mk-helm"] .navb { background: rgba(18, 19, 21, .92); border-color: var(--line); }
+#sfh-projection .sfh-stage[data-device][data-look="mk-helm"] .navb.on { background: var(--hotbg); border-color: var(--hot); box-shadow: 0 0 12px var(--glow); }
+body[data-sfh-look="mk-helm"] .mk-glow { fill: #ff5a40; }
+
+/* the brow of the helm closes the top of the view, and its cheeks the corners */
+body[data-sfh-look="mk-helm"]::before {
+	content: '';
+	position: fixed;
+	inset: 0;
+	z-index: 1;
+	pointer-events: none;
+	background:
+		radial-gradient(ellipse 62% 16% at 50% -6%, #08090a 0 62%, #3a3d42 63% 66%, rgba(0, 0, 0, .55) 70%, transparent 100%),
+		radial-gradient(ellipse 14% 70% at -5% 50%, #08090a 0 60%, rgba(0, 0, 0, .5) 75%, transparent 100%),
+		radial-gradient(ellipse 14% 70% at 105% 50%, #08090a 0 60%, rgba(0, 0, 0, .5) 75%, transparent 100%);
+}

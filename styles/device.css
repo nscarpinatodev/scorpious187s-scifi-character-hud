@@ -110,6 +110,48 @@ body[data-sfh-device="highrise"] {
 	--sfh-radius: 2px;
 }
 
+/* the Raised Shield: oak and leather, iron for the lines, the lit things an ember's orange */
+body[data-sfh-device="shield"] {
+	--sfh-bg-rgb: 30 20 11;
+	--sfh-hot: #ff9a4a;
+	--sfh-glow: rgb(255 122 60 / 50%);
+	--sfh-bright: #fff6e0;
+	--sfh-text: #f0e2c4;
+	--sfh-dim: #c8ae82;
+	--sfh-line: rgb(190 198 208 / 55%);
+	--sfh-line-2: rgb(190 198 208 / 16%);
+	--sfh-hover: rgb(255 154 74 / 12%);
+	--sfh-panel: rgb(36 24 13 / 95%);
+	--sfh-cell: rgb(22 14 7 / 90%);
+	--sfh-acc: #d8dde3;
+	--sfh-bad: #ff7a64;
+	--sfh-face: Alegreya, Georgia, serif;
+	--sfh-display: Cinzel, Georgia, serif;
+	--sfh-mono: Alegreya, Georgia, serif;
+	--sfh-radius: 2px;
+}
+
+/* the War Banner: black, with the cloth's red for the lit things */
+body[data-sfh-device="banner"] {
+	--sfh-bg-rgb: 14 8 8;
+	--sfh-hot: #ef6a52;
+	--sfh-glow: rgb(224 85 64 / 45%);
+	--sfh-bright: #ffffff;
+	--sfh-text: #f0e4e0;
+	--sfh-dim: #b8a09a;
+	--sfh-line: rgb(224 85 64 / 55%);
+	--sfh-line-2: rgb(224 85 64 / 18%);
+	--sfh-hover: rgb(224 85 64 / 14%);
+	--sfh-panel: rgb(16 9 9 / 95%);
+	--sfh-cell: rgb(8 4 4 / 90%);
+	--sfh-acc: #f0e4e0;
+	--sfh-bad: #ffb02e;
+	--sfh-face: Alegreya, Georgia, serif;
+	--sfh-display: Cinzel, Georgia, serif;
+	--sfh-mono: Alegreya, Georgia, serif;
+	--sfh-radius: 0px;
+}
+
 /* TRON: light lines on black, with the rival programs' orange as the accent */
 body[data-sfh-device="tron"] {
 	--sfh-bg-rgb: 1 6 10;

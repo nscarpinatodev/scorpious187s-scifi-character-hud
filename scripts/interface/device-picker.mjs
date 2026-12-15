@@ -1,9 +1,12 @@
-import { MOD, S, DEVICES } from '../constants.mjs';
+import { MOD, S, DEVICES, GROUPS } from '../constants.mjs';
 
 /**
  * The Default device and My device settings, as two menus: a category (science fiction, fantasy
  * or action, and for My device, following the world's default) and then a look from that category
  * only. Eighteen devices and looks in one list mixed an omni-tool with a satchel.
+ *
+ * The fantasy looks are sorted again inside their menu, under a heading for who would carry them:
+ * the Magician, the Adventurer, the Warrior (constants.mjs GROUPS).
  *
  * Only the settings window changes. The setting still holds the one device or look chosen, so
  * nobody's choice moves, and the category is worked out from it: the look menu is Foundry's own,
@@ -35,8 +38,21 @@ export function splitDevicePicker(app, html) {
 
 		const fill = (chosen, keep) => {
 			const looks = all.filter((o) => (chosen === WORLD ? o.value === '' : o.value && categoryOf(o.value) === chosen));
-			select.replaceChildren(...looks.map((o) => new Option(o.label, o.value)));
-			select.value = looks.some((o) => o.value === keep) ? keep : looks[0]?.value ?? '';
+			// a category whose looks are sorted into groups offers them under each group's heading, in the groups' order
+			const grouped = looks.some((o) => DEVICES[o.value]?.group);
+			const headed = Object.entries(GROUPS).map(([group, label]) => {
+				const og = document.createElement('optgroup');
+				og.label = game.i18n.localize(label);
+				og.dataset.group = group;
+				og.append(...looks.filter((o) => DEVICES[o.value]?.group === group).map((o) => new Option(o.label, o.value)));
+				return og;
+			}).filter((og) => og.children.length);
+			// one with no group of its own is still offered, after them
+			const loose = looks.filter((o) => !GROUPS[DEVICES[o.value]?.group]).map((o) => new Option(o.label, o.value));
+			select.replaceChildren(...(grouped ? [...headed, ...loose] : looks.map((o) => new Option(o.label, o.value))));
+			// the first on offer, as the menu now lists them
+			const first = select.options[0]?.value ?? '';
+			select.value = looks.some((o) => o.value === keep) ? keep : first;
 			// following the world's default leaves nothing to choose but the category
 			select.hidden = chosen === WORLD;
 		};
