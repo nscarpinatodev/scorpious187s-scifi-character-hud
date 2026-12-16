@@ -21,6 +21,7 @@ function journalBook(c) {
 		<g fill="#c9a227"><path d="M0 -52 L7 -7 L0 0 L-7 -7 Z"/><path d="M0 52 L7 7 L0 0 L-7 7 Z" opacity=".7"/><path d="M52 0 L7 7 L0 0 L7 -7 Z" opacity=".7"/><path d="M-52 0 L-7 7 L0 0 L-7 -7 Z" opacity=".7"/></g></svg>`;
 	return `<div class="jb">
 		<div class="jb-board l"></div><div class="jb-board r"></div>
+		<div class="jb-edges l"></div><div class="jb-edges r"></div>
 		<div class="jb-page l"></div><div class="jb-page r"></div>
 		<div class="jb-gutter"></div>
 		<div class="jb-leaf">
@@ -211,11 +212,11 @@ function bannerBack() {
 			<path d="M52 842 V 30" fill="none" stroke="#0a0403" stroke-width="1.5"/>
 		</g>
 		<g fill="#0a0403">${range(6).map((i) => `<circle cx="${1246 - i * 202 - 101}" cy="940" r="7"/>`).join('')}</g>
-		<!-- the ties, the spar and its two heads -->
+		<!-- the ties, the spar and its two heads: no wider than the board, for what stands beside it is not kept clear of more -->
 		<g stroke="#0a0403" stroke-width="7" stroke-linecap="round">${range(9).map((i) => `<path d="M${80 + i * 140} 18 V -26"/>`).join('')}</g>
-		<rect x="-14" y="-30" width="1308" height="18" rx="9" fill="url(#sfh-fy-bb-lacquer)" stroke="#000"/>
-		<path d="M-14 -36 L -62 -21 L -14 -6 Z M1294 -36 L 1342 -21 L 1294 -6 Z" fill="url(#sfh-fy-bb-iron)" stroke="#0a0a0c"/>
-		<g fill="url(#sfh-fy-bb-iron)" stroke="#0a0a0c">${[10, 1250].map((x) => `<rect x="${x}" y="-33" width="20" height="24" rx="2"/>`).join('')}</g>
+		<rect x="28" y="-30" width="1224" height="18" rx="9" fill="url(#sfh-fy-bb-lacquer)" stroke="#000"/>
+		<path d="M30 -37 L 2 -21 L 30 -5 Z M1250 -37 L 1278 -21 L 1250 -5 Z" fill="url(#sfh-fy-bb-iron)" stroke="#0a0a0c"/>
+		<g fill="url(#sfh-fy-bb-iron)" stroke="#0a0a0c">${[34, 1226].map((x) => `<rect x="${x}" y="-33" width="20" height="24" rx="2"/>`).join('')}</g>
 	</svg>`;
 }
 

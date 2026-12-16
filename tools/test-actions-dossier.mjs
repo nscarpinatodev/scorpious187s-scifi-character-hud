@@ -39,6 +39,8 @@ const results = await page.evaluate(async () => {
 	const q = (sel) => document.querySelector(`#sfh-projection ${sel}`);
 	const qa = (sel) => [...document.querySelectorAll(`#sfh-projection ${sel}`)];
 	store.sequences = false;
+	// these checks look at the pages the moment a tab is pressed: the Journal's page turn has its own test (test-journal-spread.mjs)
+	store.journalTurn = false;
 	const wear = async (id) => {
 		if (hud.power) hud.setPower(false, { silent: true });
 		await game.settings.set(null, 'device', id);
@@ -110,6 +112,11 @@ const results = await page.evaluate(async () => {
 	// tall enough for all of it, everywhere
 	for (const id of ['omni', 'tron', 'vambrace', 'journal', 'wrist', 'gdi', 'nod']) {
 		await wear(id);
+		// the Journal keeps the dossier on its first spread, with the rest of the character's own page
+		if (id === 'journal') {
+			q('.navb.idx').click();
+			await wait(120);
+		}
 		const slot = dossier();
 		const box = slot.getBoundingClientRect();
 		const k = box.height / slot.offsetHeight;

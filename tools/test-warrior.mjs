@@ -9,8 +9,9 @@
  * names; that no panel stands on another or leaves the board, with or without the dossier; that
  * nothing overruns on any tab; that the buckle or seal is the switch and no button is added to the
  * macro bar; that nothing is projected; that on the banner the writing is black on the cloth at
- * WCAG's 4.5:1 or better; and that each is raised and lowered with its own sequence. Screenshots
- * for looking at are written to a folder if one is given.
+ * WCAG's 4.5:1 or better; that each is raised and lowered with its own sequence; and that at several
+ * sizes of window nothing drawn behind the panels is off the top of the screen or wider than the board.
+ * Screenshots for looking at are written to a folder if one is given.
  */
 import { createRequire } from 'module';
 import { fileURLToPath } from 'url';
@@ -180,6 +181,46 @@ for (const [who, query, full] of [['pf2e', '', true], ['outgunned', '?system=out
 	}
 	await page.close();
 }
+
+/*
+ * What is drawn behind the panels stays on the screen and no wider than the board: the banner's spar
+ * is above the board's head, and the fit has to leave it its room at every size of window, also
+ * where the height is what limits it.
+ */
+for (const [w, h] of [[1600, 900], [1920, 1080], [2560, 1080], [1280, 720], [3440, 900]]) {
+	const page = await browser.newPage();
+	await page.setViewport({ width: w, height: h });
+	page.on('pageerror', (e) => errors.push(`${w}x${h}: ${e}`));
+	await page.goto(`file:///${dir}/harness-device.html`);
+	await new Promise((r) => setTimeout(r, 900));
+	results.push(...await page.evaluate(async (size) => {
+		const out = [];
+		const wait = (ms) => new Promise((r) => setTimeout(r, ms));
+		const { DeviceChrome: hud, Projection, store } = SFH;
+		store.sequences = false;
+		for (const id of ['shield', 'banner']) {
+			if (hud.power) hud.setPower(false, { silent: true });
+			await game.settings.set(null, 'device', id);
+			await wait(300);
+			hud.setPower(true, { silent: true });
+			await wait(500);
+			hud.fit();
+			Projection.fit();
+			const stage = document.querySelector('#sfh-projection .sfh-stage');
+			const board = stage.getBoundingClientRect();
+			const drawn = [...stage.querySelectorAll('.wr-back :is(path, rect, circle)')].filter((el) => !el.closest('defs')).map((el) => el.getBoundingClientRect()).filter((r) => r.width || r.height);
+			const top = Math.min(...drawn.map((r) => r.top));
+			const [left, right] = [Math.min(...drawn.map((r) => r.left)), Math.max(...drawn.map((r) => r.right))];
+			const by = Projection.lastFit.limitedBy;
+			out.push({ name: `${size}, ${id}: nothing drawn is off the top of the screen (limited by ${by})`, ok: drawn.length > 4 && top >= 0, detail: JSON.stringify({ top: Math.round(top), board: Math.round(board.top) }) });
+			out.push({ name: `${size}, ${id}: and nothing is wider than the board`, ok: left >= board.left - 1 && right <= board.right + 1, detail: JSON.stringify([Math.round(left), Math.round(board.left), Math.round(right), Math.round(board.right)]) });
+		}
+		return out;
+	}, `${w}x${h}`));
+	await page.close();
+}
+// one of those sizes has to have been limited by its height, or the room over the board was never tried
+results.push({ name: 'the banner was tried where the height limits it', ok: results.some((r) => /banner: nothing drawn is off the top.*limited by height/.test(r.name)), detail: JSON.stringify(results.filter((r) => /off the top/.test(r.name)).map((r) => r.name)) });
 
 await browser.close();
 for (const r of results) if (!r.ok) console.log(`FAIL ${r.name} ${r.detail}`);

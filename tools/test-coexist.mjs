@@ -174,6 +174,26 @@ const results = await page.evaluate(async () => {
 		hud.setPower(false, { silent: true });
 		await wait(200);
 	}
+
+	/* ---- PF2e HUD's token HUD goes behind the projection ---- */
+	// PF2e HUD stacks it as a window, with the depth written on the element itself
+	const tokenHud = Object.assign(document.createElement('div'), { id: 'pf2e-hud-token' });
+	tokenHud.style.cssText = 'position:absolute;left:50%;top:50%;width:80px;height:80px;z-index:105';
+	document.body.append(tokenHud);
+	const depth = (el) => Number(getComputedStyle(el).zIndex);
+	for (const id of ['journal', 'omni']) {
+		await game.settings.set(null, 'device', id);
+		await wait(200);
+		check(`${id}: PF2e HUD's token HUD is left where it is while the projection is down`, depth(tokenHud) === 105, depth(tokenHud));
+		hud.setPower(true, { silent: true });
+		await wait(400);
+		const projection = document.getElementById('sfh-projection');
+		check(`${id}: and goes behind the projection while it is up`, projection.classList.contains('sfh-visible') && depth(tokenHud) < depth(projection) && depth(tokenHud) > 0, { hud: depth(tokenHud), projection: depth(projection) });
+		hud.setPower(false, { silent: true });
+		await wait(300);
+		check(`${id}: and comes back when it is put away`, depth(tokenHud) === 105, depth(tokenHud));
+	}
+	tokenHud.remove();
 	return out;
 });
 

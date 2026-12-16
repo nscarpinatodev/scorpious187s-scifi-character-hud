@@ -83,9 +83,12 @@ and legendary actions and resistance.
 - **The Adventurer's Journal.** The sheet is a leather journal kept in a satchel at the foot of
   the screen: the straps pull free, the flap turns back, a traveler's odds and ends come up out
   of the bag, and the book slides out, swings open on its spine and its writing fades in as you
-  watch. The main body is
-  on the left page, everything else kept as notes on the right, with index tabs cut into the
-  pages and the interface around it in ink on paper, dark enough to read wherever it falls:
+  watch. There is a spread to each tab. The tab is written on the left page. On the first
+  spread everything else is kept as notes on the right; on every other the right page is for
+  reading, with whatever you point at written out in full under a running head of hit points,
+  armor and saves. Going to another tab turns the pages between them, and the index tabs cut
+  into the pages turn with them: those already turned on the left edge, the rest on the right.
+  The interface around the book is in ink on paper, dark enough to read wherever it falls:
   the controls Foundry fades until they are pointed at stop fading while the page still reads.
 - **The High-rise.** A tower at night in brass and smoked glass. Its floors are the tabs: press
   one and it lights, and the elevator rides the shaft to it. The sheet is the floor you are on,
@@ -100,12 +103,11 @@ and legendary actions and resistance.
 - **Ten fantasy looks.** For the Magician, over the Vambrace: the Reliquary (white gold and
   stained glass, for a cleric or a paladin), the Runeforge (stone and brass, runes like coals),
   Witchfire (bone and a green witch-fire), the Scrying Orb (a crystal ball, violet glass), the
-  Astrolabe (brass rings and a night sky) and the Fortune Cards (black ink on violet card). For
-  the Adventurer:
-  the Grove (the Journal in green leather with leaves pressed in its pages), the Chart Case (blue
-  canvas and sea-chart paper), the Smuggler's Log (black oilskin, black ink on sea-green pages)
-  and the Lantern (a brass lantern that throws the sheet in its own warm light). The Warrior's
-  two, the Raised Shield and the War Banner, are devices of their own.
+  Astrolabe (brass rings and a night sky) and the Fortune Cards (black ink on violet card); and
+  the Lantern (a brass lantern that throws the sheet in its own warm light). For the Adventurer,
+  over the Journal: the Grove (green leather, with leaves pressed in its pages), the Chart Case
+  (blue canvas and sea-chart paper) and the Smuggler's Log (black oilskin, black ink on sea-green
+  pages). The Warrior's two, the Raised Shield and the War Banner, are devices of their own.
   Each has its own art, colors and bolts, and otherwise works as the device it dresses.
 - **Seven sci-fi looks.** The Holoprojector (a disc emitter and a flickering blue hologram), the
   Armored gauntlet (hammered steel and a red display) and the Comm unit (a teal and orange wrist
@@ -240,6 +242,7 @@ first time you load it.
 | Macro key size | user | Size of the macro bar keys. The omni-tool's arm and TRON's deck follow it, and their projections follow them. |
 | Wrist computer and EVA projection size | user | How much of the free space those projections take (55% by default). The omni-tool's and TRON's are not affected. |
 | Journal size | user | How large the Journal's book opens, as a share of the room it could take (100% by default). The Grove, the Chart Case and the Smuggler's Log follow it too. |
+| Turn the Journal's pages | user | With the Adventurer's Journal, the Grove, the Chart Case or the Smuggler's Log, going from one tab to another turns the pages between them. Turned off, the new pages are simply there. On by default; never played for someone whose system asks for less motion. |
 | D&D 5e sheet tabs as a labeled row | user | In a D&D 5e world: the tabs of the character, NPC and vehicle sheets in a row across the sheet with their names, instead of icons down its side. Off by default. |
 | D&D 5e: items named in the color of their rarity | user | In a D&D 5e world: an item's name in its rarity's color, as D&D Beyond colors them, on the projection and on the D&D 5e sheets. On by default. |
 | D&D 5e: gray out unprepared spells | user | In a D&D 5e world: a character's spells that have to be prepared and are not, grayed on the projection and on the character sheet. On by default. |

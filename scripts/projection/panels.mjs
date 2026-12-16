@@ -1,5 +1,5 @@
 import { esc, sgn, lbl, bar, actBtn, rollBtn, nameBtn, ro, pos } from './helpers.mjs';
-import { HIGHRISE, WARRIOR } from './layout.mjs';
+import { HIGHRISE, WARRIOR, JOURNAL } from './layout.mjs';
 
 /**
  * The panels around the projection, built exactly as the mock-up builds them
@@ -81,6 +81,54 @@ export function renderIdentity(c, device) {
 	}
 	return `<div style="display:flex;flex-direction:column;flex:1 1 auto;min-width:0">
 		<div class="nm">${esc(c.name)}</div><div class="st">${esc(c.sub)}</div></div>${xp}${level}${rest}${sheet}${gear}`;
+}
+
+/**
+ * The running head of the Journal's reading pages: whose book it is and how they stand. The name
+ * turns back to the first spread, where the rest of it is kept; hit points are typed here as they
+ * are there, and right-clicked for the maximum and the temporary pool. Nothing in it is for
+ * reading about: pointing at it must not take the page below from what is being read.
+ */
+export function renderRunning(c) {
+	const v = c.vitals ?? {};
+	const on = c.effects.length + c.conditions.length;
+	const dying = v.dying?.value > 0 ? `<b class="jn-dying">${esc(`Dying ${v.dying.value}`)}</b>` : '';
+	const level = c.level != null ? `${c.levelLabel ?? game.i18n.localize('SFH.Projection.Level')} ${c.level}` : '';
+	const line = [level, game.i18n.format(on === 1 ? 'SFH.Projection.Journal.OneOn' : 'SFH.Projection.Journal.ManyOn', { n: on })].filter(Boolean).join(' · ');
+	const home = game.i18n.localize('SFH.Projection.Journal.Home');
+	const who = `<button type="button" class="jn-rwho" data-act="tab" data-k="${esc(c.tabs[0].id)}" data-tooltip="${esc(home)}" aria-label="${esc(`${c.name}: ${home}`)}">
+		<span class="jn-rn">${esc(c.name)}</span><small>${esc(line)}${dying ? ` · ${dying}` : ''}</small></button>`;
+
+	// a Hero stands on Grit, which is boxes to fill in: here it is only read
+	let stand;
+	if (v.kind === 'outgunned') {
+		const g = v.grit;
+		const left = g.max - g.value;
+		stand = `<span class="jn-stat jn-hp${left <= 0 ? ' out' : ''}">${lbl(g.label)}<b class="mono">${left}<span>/ ${g.max}</span></b>${bar(left, g.max)}</span>`;
+	} else {
+		const digits = Math.max(1, String(c.hp.value).length);
+		stand = `<span class="jn-stat jn-hp${c.hp.value <= 0 ? ' out' : ''}" data-menu="hp">${lbl('Hit Points')}
+			<b class="mono"><input class="sfh-in mono" type="number" inputmode="numeric" value="${c.hp.value}" style="width:calc(${digits + 0.4}ch + 10px)"
+				data-commit="hp" aria-label="Hit points"><span>/ ${c.hp.max}</span></b>${bar(c.hp.value, c.hp.max)}</span>`;
+	}
+
+	// the armor and the saves first, then whatever else there is room for
+	const order = [...c.defenses.filter((d) => d.lead), ...c.defenses.filter((d) => !d.lead && d.act === 'save'), ...c.defenses.filter((d) => !d.lead && d.act !== 'save')];
+	const wide = (d) => Math.max(44, 18 + 7.4 * Math.max(String(d.label).length * 0.82, String(d.value).length));
+	let room = 236;
+	const shown = [];
+	for (const d of order) {
+		if (shown.length === 5 || wide(d) > room) break;
+		room -= wide(d) + 8;
+		shown.push(d);
+	}
+	const stats = shown.map((d) => {
+		const inner = `${lbl(d.label)}<b class="mono">${esc(d.value)}</b>`;
+		return d.act
+			? `<button type="button" class="jn-stat" data-act="${esc(d.act)}" data-k="${esc(d.k ?? '')}">${inner}</button>`
+			: `<span class="jn-stat">${inner}</span>`;
+	}).join('');
+	return `${who}${stand}${stats}`;
 }
 
 /* -------------------------------------------- */
@@ -340,11 +388,13 @@ export function renderLatest(roll, device) {
 /*  Readout                                      */
 /* -------------------------------------------- */
 
-export function renderReadout(entry, device) {
-	// the Journal's readout is a card of field notes, and says so whatever is on it
+export function renderReadout(entry, device, page = false) {
+	// the Journal's readout is a card of field notes, and says so whatever is on it; on a reading
+	// page it has the whole page, and needs no heading
 	const journal = device === 'journal';
-	const head = journal ? `<div class="jn-card">${esc(word(device, 'readout'))}</div>` : '';
+	const head = journal && !page ? `<div class="jn-card">${esc(word(device, 'readout'))}</div>` : '';
 	if (!entry) {
+		if (page) return `<p class="jn-blank">${esc(game.i18n.localize('SFH.Projection.Journal.Blank'))}</p>`;
 		return journal
 			? `${head}<p class="jn-hand">Point at anything on these pages to read about it here.</p>`
 			: `<div class="lbl">${esc(word(device, 'readout'))}</div>
@@ -382,6 +432,33 @@ const ICON = {
 
 const svgIcon = (id) => `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${ICON[id] ?? ICON.character}"/></svg>`;
 
+/**
+ * The Journal's index tabs, cut into the pages' outer edges one under the next, each a different
+ * card. A tab is stuck to the first leaf of its spread: once that leaf is turned it is on the
+ * left, with the tabs of the spreads before it; until then it is on the right.
+ *
+ * @param {object[]} tabs     The character's tabs.
+ * @param {object} L          The layout (its `nav` is the left edge's column).
+ * @param {string} current    The tab that is open.
+ * @param {object} [how]
+ * @param {number[]} [how.only]  Draw only these, by their place: the tabs a turning leaf carries.
+ * @param {string} [how.side]    Put them all on this side ('l' or 'r'), as they are on one face of that leaf.
+ */
+export function journalTabs(tabs, L, current, { only = null, side = null } = {}) {
+	const N = L.nav;
+	const at = Math.max(0, tabs.findIndex((t) => t.id === current));
+	const pitch = Math.min(96, Math.floor(N[3] / tabs.length));
+	return tabs.map((tab, i) => {
+		if (only && !only.includes(i)) return '';
+		const right = (side ?? (i <= at ? 'l' : 'r')) === 'r';
+		const style = `left:${right ? 1280 - N[0] - N[2] : N[0]}px;top:${N[1] + i * pitch}px;width:${N[2]}px;height:${pitch - 8}px;--jb-tint:${JOURNAL.tints[i % JOURNAL.tints.length]}`;
+		// a tab on a leaf in the air is a picture of one
+		if (only) return `<span class="navb idx${right ? ' r' : ''}${tab.id === current ? ' on' : ''}" style="${style}"><span>${esc(tab.label)}</span></span>`;
+		return `<button type="button" class="navb idx${right ? ' r' : ''}${tab.id === current ? ' on' : ''}" data-act="tab" data-k="${tab.id}" data-at="${i}"
+			aria-label="${esc(tab.label)}" aria-current="${tab.id === current}" data-tooltip="${esc(tab.label)}" style="${style}">${svgIcon(tab.id)}<span>${esc(tab.label)}</span></button>`;
+	}).join('');
+}
+
 export function renderNav(c, device, L, current, was = current) {
 	const tabs = c.tabs;
 	const btn = (tab, style, cls = '') => `<button type="button" class="navb ${cls} ${tab.id === current ? 'on' : ''}"
@@ -402,12 +479,7 @@ export function renderNav(c, device, L, current, was = current) {
 		}).join('');
 	}
 
-	if (device === 'journal') {
-		// index tabs cut into the left page's outer edge, one under the next, each a different card
-		const N = L.nav;
-		const pitch = Math.min(96, Math.floor(N[3] / tabs.length));
-		return tabs.map((tab, i) => btn(tab, `left:${N[0]}px;top:${N[1] + i * pitch}px;width:${N[2]}px;height:${pitch - 8}px`, 'idx')).join('');
-	}
+	if (device === 'journal') return journalTabs(tabs, L, current);
 	if (device === 'wrist') {
 		const half = Math.ceil(tabs.length / 2);
 		// the first button is level with the top of the main panel, not tucked under the top row

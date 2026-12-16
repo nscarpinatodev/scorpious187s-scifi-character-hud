@@ -27,6 +27,8 @@ body{font-family:'IBM Plex Sans',system-ui,sans-serif;padding-inline:16px;paddin
 .t-tron{--scan:rgba(111,233,255,.045);--bg:#01060a;--pnl:rgba(2,10,16,.88);--pnl2:rgba(111,233,255,.045);--line:rgba(111,233,255,.75);--line2:rgba(111,233,255,.22);--text:#c9f6ff;--bright:#f0feff;--dim:#74c8dc;--hot:#6fe9ff;--hotbg:rgba(111,233,255,.2);--hover:rgba(111,233,255,.14);--glow:rgba(111,233,255,.75);--acc:#ff9d2e;--accbg:rgba(255,157,46,.16);--bad:#ff6a2a;--good:#9dffe0;--font:Oxanium,sans-serif;--display:Orbitron,Oxanium,sans-serif;--mono:'Share Tech Mono',ui-monospace,monospace;--fs:14px;--r:3px;--clip:none;--pshadow:0 0 12px rgba(111,233,255,.28),inset 0 0 18px rgba(111,233,255,.07)}
 .t-vambrace{--scan:transparent;--bg:transparent;--pnl:rgba(13,16,26,.88);--pnl2:rgba(122,184,255,.05);--line:rgba(122,184,255,.5);--line2:rgba(122,184,255,.16);--text:#dfe6f2;--bright:#f4f8ff;--dim:#8e9bb8;--hot:#7ab8ff;--hotbg:rgba(122,184,255,.18);--hover:rgba(122,184,255,.12);--glow:rgba(122,184,255,.55);--acc:#b48cff;--accbg:rgba(180,140,255,.16);--bad:#ff7a7a;--good:#7fe0a8;--font:Alegreya,Georgia,serif;--display:Cinzel,Georgia,serif;--mono:Alegreya,Georgia,serif;--fs:15px;--r:4px;--clip:none;--pshadow:0 0 22px rgba(122,184,255,.16),0 12px 28px rgba(0,0,0,.5);--edge:linear-gradient(140deg,rgba(122,184,255,.6),rgba(180,140,255,.32) 40%,rgba(122,184,255,.12) 70%,rgba(122,184,255,.5));--corner:'ᚱ ᛟ';--mote:#bfe0ff;--mote2:#d8c8ff;--sigil:#7ab8ff;--bolt:#7ab8ff;--bolt-core:#eef6ff;--bolt-fork:#cfe6ff;--bolt-ring:#9fd0ff}
 .t-journal{--scan:transparent;--bg:transparent;--pnl:transparent;--pnl2:rgba(107,88,66,.05);--line:rgba(80,58,36,.45);--line2:rgba(80,58,36,.16);--text:#2b2118;--bright:#1d150d;--dim:#5e4c38;--hot:#a3271c;--hotbg:rgba(163,39,28,.1);--hover:rgba(163,39,28,.08);--glow:transparent;--acc:#7a5c10;--accbg:rgba(184,144,31,.14);--bad:#b0281c;--good:#3f6b2a;--font:'EB Garamond',Georgia,serif;--display:'IM Fell English SC','EB Garamond',Georgia,serif;--title:'IM Fell English','EB Garamond',Georgia,serif;--hand:Caveat,cursive;--mono:'EB Garamond',Georgia,serif;--fs:14px;--r:2px;--clip:none;--pshadow:none;--jb-l1:#6a2a22;--jb-l2:#4a1914;--jb-l3:#34100d;--jb-paper:#ecdfc0}
+/* the book's shadow is wider than the board: the stage does not cut it off */
+.stage.t-journal{overflow:visible}
 .t-nod{--scan:rgba(255,255,255,.055);--bg:#080404;--pnl:#140707;--pnl2:rgba(0,0,0,.35);--line:rgba(255,60,50,.45);--line2:rgba(255,60,50,.16);--text:#f5d9d4;--bright:#fff3f0;--dim:#c9847c;--hot:#ff3b30;--hotbg:rgba(255,59,48,.22);--hover:rgba(255,59,48,.13);--glow:rgba(255,59,48,.65);--acc:#efe6d2;--accbg:rgba(239,230,210,.14);--bad:#ffd060;--good:#efe6d2;--font:Oxanium,sans-serif;--display:Oxanium,sans-serif;--mono:'Share Tech Mono',ui-monospace,monospace;--fs:14px;--r:0px;--clip:none;--pshadow:inset 0 0 0 1px #000,inset 0 0 24px rgba(0,0,0,.6)}
 
 /* ---------- slots ---------- */
@@ -557,28 +559,48 @@ prose-mirror.sfh-rich menu button:is(:hover,.active){color:var(--bright);backgro
 .t-journal [data-slot="readout"]::before{content:'';position:absolute;top:-11px;left:50%;width:92px;height:24px;transform:translateX(-50%) rotate(-3deg);background:rgba(232,222,190,.82);border:1px solid rgba(160,140,100,.25);box-shadow:0 1px 2px rgba(0,0,0,.12);z-index:4}
 .t-journal .jn-card{font-family:var(--display);font-size:15px;color:var(--hot);border-bottom:1px solid rgba(163,39,28,.3);padding-bottom:3px}
 .t-journal .jn-hand{margin:0;font-family:var(--hand);font-size:21px;line-height:1.15;color:var(--hot)}
-/* index tabs, cut into the left page's fore-edge: they stand out over the cover's overhang,
-   as tabs on a book's pages do, and never past the cover itself */
-.t-journal .navb.idx{flex-direction:column;gap:6px;border:1px solid rgba(80,58,36,.4);border-right:0;border-radius:6px 0 0 6px;box-shadow:-2px 2px 4px rgba(20,12,4,.35);color:#4a3826;font-family:var(--display);font-size:14px;letter-spacing:.04em;background:#e9c9a0;transition:transform .15s}
+/* index tabs, cut into the pages' fore-edges: they stand out over the cover's overhang,
+   as tabs on a book's pages do, and never past the cover itself. A tab is stuck to the first
+   leaf of its spread, so those of the spreads already turned are on the left edge and the
+   rest on the right (.r); each takes its card's color from --jb-tint */
+.t-journal .navb.idx{--jb-tab:color-mix(in srgb,var(--jb-paper) var(--jb-tabs,0%),var(--jb-tint,#e9c9a0));flex-direction:column;gap:6px;border:1px solid var(--jb-tabline,rgba(80,58,36,.4));border-right:0;border-radius:6px 0 0 6px;box-shadow:-2px 2px 4px rgba(20,12,4,.35);color:var(--jb-tabink,#4a3826);font-family:var(--display);font-size:14px;letter-spacing:.04em;background:var(--jb-tab);transition:transform .15s}
 .t-journal .navb.idx span{writing-mode:vertical-rl;transform:rotate(180deg);white-space:nowrap}
 .t-journal .navb.idx svg{display:none}
-.t-journal .navb.idx:nth-of-type(6n+2){background:#c9d6b0}
-.t-journal .navb.idx:nth-of-type(6n+3){background:#e3d39c}
-.t-journal .navb.idx:nth-of-type(6n+4){background:#d7c2a8}
-.t-journal .navb.idx:nth-of-type(6n+5){background:#c8cfc8}
-.t-journal .navb.idx:nth-of-type(6n){background:#e6c0b4}
-.t-journal .navb.idx:hover{transform:translateX(-3px)}
-.t-journal .navb.idx.on{transform:translateX(-5px);color:var(--hot);font-weight:600;box-shadow:-3px 3px 6px rgba(20,12,4,.45)}
+.t-journal .navb.idx:nth-of-type(6n+2){--jb-tint:#c9d6b0}
+.t-journal .navb.idx:nth-of-type(6n+3){--jb-tint:#e3d39c}
+.t-journal .navb.idx:nth-of-type(6n+4){--jb-tint:#d7c2a8}
+.t-journal .navb.idx:nth-of-type(6n+5){--jb-tint:#c8cfc8}
+.t-journal .navb.idx:nth-of-type(6n){--jb-tint:#e6c0b4}
+/* a tab lies flush with its page's edge, and what it is drawn out by is filled in its own color behind it */
+.t-journal .navb.idx:hover{transform:translateX(-3px);box-shadow:3px 0 0 var(--jb-tab),-2px 2px 4px rgba(20,12,4,.35)}
+.t-journal .navb.idx.on{transform:translateX(-5px);color:var(--hot);font-weight:600;box-shadow:5px 0 0 var(--jb-tab),-3px 3px 6px rgba(20,12,4,.45)}
+/* the tabs of the spreads still to come, on the right-hand page's edge */
+.t-journal .navb.idx.r{border-right:1px solid var(--jb-tabline,rgba(80,58,36,.4));border-left:0;border-radius:0 6px 6px 0;box-shadow:2px 2px 4px rgba(20,12,4,.35)}
+.t-journal .navb.idx.r span{transform:none}
+.t-journal .navb.idx.r:hover{transform:translateX(3px);box-shadow:-3px 0 0 var(--jb-tab),2px 2px 4px rgba(20,12,4,.35)}
+.t-journal .navb.idx.r.on{transform:translateX(5px);box-shadow:-5px 0 0 var(--jb-tab),3px 3px 6px rgba(20,12,4,.45)}
 /* the book */
-.jb{position:absolute;left:40px;top:34px;width:1200px;height:800px;transform-style:preserve-3d;perspective:2800px}
+.jb{position:absolute;left:40px;top:34px;width:1200px;height:800px;transform-style:preserve-3d;perspective:2800px;--jb-e1:color-mix(in srgb,var(--jb-paper),#fff 34%);--jb-e2:color-mix(in srgb,var(--jb-paper),#2a1a0a 34%);--jb-e3:color-mix(in srgb,var(--jb-paper),#2a1a0a 12%)}
 .jb-board{position:absolute;top:-16px;bottom:-16px;width:calc(50% + 38px);background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='turbulence' baseFrequency='.55' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 .35 0'/%3E%3C/filter%3E%3Crect width='120' height='120' filter='url(%23n)'/%3E%3C/svg%3E"),linear-gradient(160deg,var(--jb-l1),var(--jb-l2) 55%,var(--jb-l3));box-shadow:0 24px 50px rgba(0,0,0,.6),inset 0 0 0 1px rgba(255,220,180,.1)}
 .jb-board.l{right:50%;border-radius:10px 0 0 10px}
 .jb-board.r{left:50%;border-radius:0 10px 10px 0}
 .jb-page{position:absolute;top:0;bottom:0;width:50%}
-.jb-page.l{left:0;border-radius:3px 0 0 3px;background:linear-gradient(90deg,rgba(120,90,50,.18),transparent 6%,transparent 86%,rgba(90,64,34,.22) 97%,rgba(60,40,20,.38)),var(--jb-paper);box-shadow:-2px 0 0 #e6d8b8,-4px 0 0 #d3bf96,-6px 0 0 #e6d8b8,-8px 0 0 #cdb88d}
-.jb-page.r{right:0;border-radius:0 3px 3px 0;background:linear-gradient(270deg,rgba(120,90,50,.18),transparent 6%,transparent 86%,rgba(90,64,34,.22) 97%,rgba(60,40,20,.38)),var(--jb-paper);box-shadow:2px 0 0 #e6d8b8,4px 0 0 #d3bf96,6px 0 0 #e6d8b8,8px 0 0 #cdb88d}
-.jb-page.l::before{content:'';position:absolute;top:28px;bottom:28px;left:40px;border-left:1px solid rgba(163,39,28,.35)}
-.jb-gutter{position:absolute;left:calc(50% - 3px);top:-4px;bottom:-4px;width:6px;background:linear-gradient(90deg,#3a2a18,#6b5638,#3a2a18);border-radius:3px;opacity:.55}
+.jb-page.l{left:0;border-radius:3px 0 0 3px;background:linear-gradient(90deg,rgba(120,90,50,.18),transparent 6%,transparent 86%,rgba(90,64,34,.22) 97%,rgba(60,40,20,.38)),var(--jb-paper)}
+.jb-page.r{right:0;border-radius:0 3px 3px 0;background:linear-gradient(270deg,rgba(120,90,50,.18),transparent 6%,transparent 86%,rgba(90,64,34,.22) 97%,rgba(60,40,20,.38)),var(--jb-paper)}
+.jb-page.l::before{content:'';position:absolute;top:28px;bottom:28px;left:40px;border-left:1px solid color-mix(in srgb,var(--hot) 35%,transparent)}
+/* the leaves under the open pages, seen from the reader's seat: their fore-edges down each side and
+   their tails along the foot, cut on the miter where the two meet, in the paper's own color (--jb-e*) */
+.jb-edges{position:absolute;top:0;bottom:calc(var(--w) * -.66);pointer-events:none}
+.jb-edges.l{--w:var(--jb-wl,12px);left:calc(var(--w) * -1);right:50%}
+.jb-edges.r{--w:var(--jb-wr,12px);right:calc(var(--w) * -1);left:50%}
+.jb-edges::before, .jb-edges::after{content:'';position:absolute}
+.jb-edges::before{top:0;bottom:0;width:var(--w)}
+.jb-edges::after{left:0;right:0;bottom:0;height:calc(var(--w) * .66)}
+.jb-edges.l::before{left:0;clip-path:polygon(100% 0,100% calc(100% - var(--w) * .66),0 100%,0 calc(var(--w) * .66));background:linear-gradient(90deg,rgba(20,12,4,.3),transparent),repeating-linear-gradient(90deg,var(--jb-e1) 0 1.4px,var(--jb-e3) 1.4px 2.3px,var(--jb-e2) 2.3px 3px)}
+.jb-edges.r::before{right:0;clip-path:polygon(0 0,0 calc(100% - var(--w) * .66),100% 100%,100% calc(var(--w) * .66));background:linear-gradient(270deg,rgba(20,12,4,.3),transparent),repeating-linear-gradient(270deg,var(--jb-e1) 0 1.4px,var(--jb-e3) 1.4px 2.3px,var(--jb-e2) 2.3px 3px)}
+.jb-edges.l::after{clip-path:polygon(var(--w) 0,100% 0,100% 100%,0 100%);background:linear-gradient(90deg,transparent 90%,rgba(20,12,4,.4)),linear-gradient(180deg,transparent,rgba(20,12,4,.3)),repeating-linear-gradient(0deg,var(--jb-e1) 0 1.4px,var(--jb-e3) 1.4px 2.3px,var(--jb-e2) 2.3px 3px)}
+.jb-edges.r::after{clip-path:polygon(0 0,calc(100% - var(--w)) 0,100% 100%,0 100%);background:linear-gradient(270deg,transparent 90%,rgba(20,12,4,.4)),linear-gradient(180deg,transparent,rgba(20,12,4,.3)),repeating-linear-gradient(0deg,var(--jb-e1) 0 1.4px,var(--jb-e3) 1.4px 2.3px,var(--jb-e2) 2.3px 3px)}
+.jb-gutter{position:absolute;left:calc(50% - 3px);top:-4px;bottom:-4px;width:6px;background:linear-gradient(90deg,color-mix(in srgb,var(--jb-paper) 22%,#2a1c0e),color-mix(in srgb,var(--jb-paper) 42%,#4a3820),color-mix(in srgb,var(--jb-paper) 22%,#2a1c0e));border-radius:3px;opacity:.55}
 .jb-leaf{position:absolute;left:50%;top:-16px;bottom:-16px;width:calc(50% + 38px);transform-origin:0 50%;transform-style:preserve-3d;transform:rotateY(-180deg);visibility:hidden}
 .jb-leaf>div{position:absolute;inset:0;backface-visibility:hidden;border-radius:0 10px 10px 0}
 .jb-front{display:grid;place-items:center;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='turbulence' baseFrequency='.55' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 .35 0'/%3E%3C/filter%3E%3Crect width='120' height='120' filter='url(%23n)'/%3E%3C/svg%3E"),linear-gradient(160deg,var(--jb-l1),var(--jb-l2) 55%,var(--jb-l3));box-shadow:0 24px 50px rgba(0,0,0,.6),inset 0 0 0 1px rgba(255,220,180,.12),inset 12px 0 18px -8px rgba(0,0,0,.55)}
@@ -607,19 +629,22 @@ prose-mirror.sfh-rich menu button:is(:hover,.active){color:var(--bright);backgro
   to{transform:none}}
 .seq-on.t-journal .jb-leaf{animation:jbOpen 3.4s linear both}
 @keyframes jbOpen{0%{visibility:visible;transform:none}64.71%{visibility:visible;transform:none;animation-timing-function:cubic-bezier(.45,.05,.25,1)}99.5%{visibility:visible;transform:rotateY(-180deg)}to{visibility:hidden;transform:rotateY(-180deg)}}
-.seq-on.t-journal :is(.jb-page.l,.jb-board.l){animation:jbAfter 3.4s step-end both}
+.seq-on.t-journal :is(.jb-page.l,.jb-board.l,.jb-edges.l){animation:jbAfter 3.4s step-end both}
 @keyframes jbAfter{from{visibility:hidden}to{visibility:visible}}
 /* then the writing fades in as the Marauder's Map's does: touched at the spine, ink blooms out
    across both pages, soaking up through the paper unevenly and settling sharp, the far corners
-   last. The bloom is a soft disc, solid in the middle and ragged at its rim; each panel's copy is
-   laid about the spine (--tx, --ty from projection.mjs), so every panel shares the one bloom. */
+   last. The bloom is a soft disc, solid in the middle and ragged at its rim, and it is one mask
+   over everything written, laid about the spine (640, 434 on the board). It was a copy to each
+   panel once, each laid about the spine: a browser draws a mask that lies wholly outside a small
+   panel onto the panel all the same, so the index tabs, far from the spine, flashed as it began. */
 .t-journal{--jb-bloom:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 200 200'%3E%3Cdefs%3E%3CradialGradient id='g'%3E%3Cstop offset='0'/%3E%3Cstop offset='.5'/%3E%3Cstop offset='.78' stop-opacity='.35'/%3E%3Cstop offset='1' stop-opacity='0'/%3E%3C/radialGradient%3E%3Cfilter id='f' x='-20%25' y='-20%25' width='140%25' height='140%25'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.035' numOctaves='4' seed='3'/%3E%3CfeDisplacementMap in='SourceGraphic' scale='34' xChannelSelector='R' yChannelSelector='G'/%3E%3C/filter%3E%3C/defs%3E%3Ccircle cx='100' cy='100' r='88' fill='url(%23g)' filter='url(%23f)'/%3E%3C/svg%3E")}
-.seq-on.t-journal .slot,.seq-on.t-journal .navb{-webkit-mask-repeat:no-repeat;mask-repeat:no-repeat;animation:jbBloom 2.4s cubic-bezier(.35,.15,.45,1) 3.3s backwards}
-@keyframes jbBloom{from{-webkit-mask-image:var(--jb-bloom);mask-image:var(--jb-bloom);-webkit-mask-size:0 0;mask-size:0 0;-webkit-mask-position:var(--tx,0px) var(--ty,0px);mask-position:var(--tx,0px) var(--ty,0px);filter:blur(1.6px)}
-  to{-webkit-mask-image:var(--jb-bloom);mask-image:var(--jb-bloom);-webkit-mask-size:3600px 3600px;mask-size:3600px 3600px;-webkit-mask-position:calc(var(--tx,0px) - 1800px) calc(var(--ty,0px) - 1800px);mask-position:calc(var(--tx,0px) - 1800px) calc(var(--ty,0px) - 1800px);filter:blur(0)}}
+.seq-on.t-journal .slot,.seq-on.t-journal .navb{animation:none}
+.seq-on.t-journal .foldwrap{-webkit-mask-repeat:no-repeat;mask-repeat:no-repeat;animation:jbBloom 2.4s cubic-bezier(.35,.15,.45,1) 3.3s backwards}
+@keyframes jbBloom{from{-webkit-mask-image:var(--jb-bloom);mask-image:var(--jb-bloom);-webkit-mask-size:0 0;mask-size:0 0;-webkit-mask-position:640px 434px;mask-position:640px 434px;filter:blur(1.6px)}
+  to{-webkit-mask-image:var(--jb-bloom);mask-image:var(--jb-bloom);-webkit-mask-size:3600px 3600px;mask-size:3600px 3600px;-webkit-mask-position:-1160px -1366px;mask-position:-1160px -1366px;filter:blur(0)}}
 .seq-off.t-journal .slot,.seq-off.t-journal .navb{animation:jbFade .2s ease-in forwards}
 @keyframes jbFade{to{opacity:0}}
-.seq-off.t-journal :is(.jb-page.l,.jb-board.l){visibility:hidden}
+.seq-off.t-journal :is(.jb-page.l,.jb-board.l,.jb-edges.l){visibility:hidden}
 .seq-off.t-journal .jb-leaf{animation:jbShut 1.7s linear both}
 @keyframes jbShut{0%{visibility:visible;transform:rotateY(-180deg)}8.82%{visibility:visible;transform:rotateY(-180deg);animation-timing-function:cubic-bezier(.45,.05,.25,1)}47.06%,to{visibility:visible;transform:none}}
 .seq-off.t-journal .jb{animation:jbIn 1.7s linear both}
@@ -697,7 +722,7 @@ prose-mirror.sfh-rich menu button:is(:hover,.active){color:var(--bright);backgro
 }
 
 @media (prefers-reduced-motion:reduce){
-  .seq-on .jb,.seq-off .jb,.seq-on .jb-leaf,.seq-off .jb-leaf,.seq-on .jb-page,.seq-off .jb-page,.seq-on .jb-board,.seq-off .jb-board{animation:none!important}
+  .seq-on .jb,.seq-off .jb,.seq-on .jb-leaf,.seq-off .jb-leaf,.seq-on .jb-page,.seq-off .jb-page,.seq-on .jb-board,.seq-off .jb-board,.seq-on .jb-edges,.seq-off .jb-edges{animation:none!important}
   .seq-on .slot,.seq-off .slot,.seq-on .navb,.seq-off .navb,.seq-on .ornlayer,.seq-off .ornlayer,.seq-on .foldwrap,.seq-off .foldwrap{animation:none!important}
   .sweep,.flare,.powerbtn .dot2{animation:none!important;display:none}
   .beam{animation:none!important}

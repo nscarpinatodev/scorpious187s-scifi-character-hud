@@ -42,14 +42,15 @@ export const DEVICES = {
 	runeforge: { id: 'runeforge', genre: 'fantasy', group: 'magician', label: 'SFH.Device.Runeforge', hint: 'SFH.Device.RuneforgeHint', base: 'vambrace', art: 'runeforge', sequence: 'sigil', switch: 'band' },
 	witchfire: { id: 'witchfire', genre: 'fantasy', group: 'magician', label: 'SFH.Device.Witchfire', hint: 'SFH.Device.WitchfireHint', base: 'vambrace', art: 'witchfire', sequence: 'sigil', switch: 'band' },
 	grove: { id: 'grove', genre: 'fantasy', group: 'adventurer', label: 'SFH.Device.Grove', hint: 'SFH.Device.GroveHint', base: 'journal', art: 'grove', sequence: 'book', switch: 'band', projects: false },
-	// the Magician's looks over the Vambrace: a crystal ball on velvet, a star-reader's brass, a fortune-teller's deck in black on violet
+	// the Magician's looks: over the Vambrace a crystal ball on velvet, a star-reader's brass and a fortune-teller's deck in black on violet,
+	// and a lantern over the omni-tool's layout (it throws the sheet in its own light, as the Magician's others are projected)
 	orb: { id: 'orb', genre: 'fantasy', group: 'magician', label: 'SFH.Device.Orb', hint: 'SFH.Device.OrbHint', base: 'vambrace', art: 'orb', sequence: 'sigil', switch: 'band' },
 	astrolabe: { id: 'astrolabe', genre: 'fantasy', group: 'magician', label: 'SFH.Device.Astrolabe', hint: 'SFH.Device.AstrolabeHint', base: 'vambrace', art: 'astrolabe', sequence: 'sigil', switch: 'band' },
 	cards: { id: 'cards', genre: 'fantasy', group: 'magician', label: 'SFH.Device.Cards', hint: 'SFH.Device.CardsHint', base: 'vambrace', art: 'cards', sequence: 'sigil', switch: 'band' },
-	// the Adventurer's: a navigator's atlas and a smuggler's log in black on sea green over the Journal, and a lantern over the omni-tool's layout
+	// the Adventurer's: a navigator's atlas and a smuggler's log in black on sea green, over the Journal
 	chart: { id: 'chart', genre: 'fantasy', group: 'adventurer', label: 'SFH.Device.Chart', hint: 'SFH.Device.ChartHint', base: 'journal', art: 'chart', sequence: 'book', switch: 'band', projects: false },
 	logbook: { id: 'logbook', genre: 'fantasy', group: 'adventurer', label: 'SFH.Device.Logbook', hint: 'SFH.Device.LogbookHint', base: 'journal', art: 'logbook', sequence: 'book', switch: 'band', projects: false },
-	lantern: { id: 'lantern', genre: 'fantasy', group: 'adventurer', label: 'SFH.Device.Lantern', hint: 'SFH.Device.LanternHint', base: 'omni', art: 'lantern', sequence: 'rise', switch: 'band' },
+	lantern: { id: 'lantern', genre: 'fantasy', group: 'magician', label: 'SFH.Device.Lantern', hint: 'SFH.Device.LanternHint', base: 'omni', art: 'lantern', sequence: 'rise', switch: 'band' },
 	// looks for science fiction, each over the device it is closest to
 	holoprojector: { id: 'holoprojector', genre: 'scifi', label: 'SFH.Device.Holoprojector', hint: 'SFH.Device.HoloprojectorHint', base: 'omni', art: 'holoprojector', sequence: 'flicker', switch: 'band' },
 	datapad: { id: 'datapad', genre: 'scifi', label: 'SFH.Device.Datapad', hint: 'SFH.Device.DatapadHint', base: 'wrist', art: null, sequence: 'fold', switch: 'bar' },
@@ -95,6 +96,7 @@ export const S = {
 	sceneClick: 'sceneClick',       // user — a click in the Scenes tab: 'view' the scene | 'configure' it
 	projScale: 'projScale',       // user — wrist and EVA projection size, % of the free space
 	journalScale: 'journalScale', // user — the Journal's book size, % of the room it could take
+	journalTurn: 'journalTurn',   // user — the Journal's pages turn from one tab to another
 	sheetTabs: 'sheetTabs', // user — D&D 5e's sheet tabs as a labeled row across the sheet
 	rarityColors: 'rarityColors', // user — D&D 5e: an item named in the color of its rarity, on the projection and the sheets
 	grayUnprepared: 'grayUnprepared', // user — D&D 5e: a character's unprepared spells grayed, on the projection and the sheet

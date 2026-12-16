@@ -1,10 +1,11 @@
 /* =========================================================================
    The projection, generated from the approved mock-up.
 
-   DO NOT EDIT BY HAND. This file is produced by tools/port-css.py from
-   design/1-head.html, which is the mock-up's own stylesheet. Change the
-   design there and re-run the script, so the module and the mock-up cannot
-   drift apart.
+   It was first produced by tools/port-css.py from design/1-head.html, the
+   mock-up's own stylesheet, and has been edited by hand since (the menus,
+   Outgunned's rules at the foot). DO NOT RUN THE SCRIPT AGAIN: it would
+   write over those. Change a rule here, and make the same change in
+   design/1-head.html where the mock-up has the rule too.
 
    Everything is scoped to #sfh-projection: none of it reaches Foundry's own
    interface, which is themed separately in interface.css.
@@ -570,28 +571,49 @@ body[data-sfh-grid="panels"] #sfh-projection .sfh-stage[data-device="omni"] :is(
 #sfh-projection .sfh-stage[data-device="journal"] [data-slot="readout"]::before{content:'';position:absolute;top:-11px;left:50%;width:92px;height:24px;transform:translateX(-50%) rotate(-3deg);background:rgba(232,222,190,.82);border:1px solid rgba(160,140,100,.25);box-shadow:0 1px 2px rgba(0,0,0,.12);z-index:4}
 #sfh-projection .sfh-stage[data-device="journal"] .jn-card{font-family:var(--display);font-size:15px;color:var(--hot);border-bottom:1px solid rgba(163,39,28,.3);padding-bottom:3px}
 #sfh-projection .sfh-stage[data-device="journal"] .jn-hand{margin:0;font-family:var(--hand);font-size:21px;line-height:1.15;color:var(--hot)}
-/* index tabs, cut into the left page's fore-edge: they stand out over the cover's overhang,
-   as tabs on a book's pages do, and never past the cover itself */
-#sfh-projection .sfh-stage[data-device="journal"] .navb.idx{flex-direction:column;gap:6px;border:1px solid rgba(80,58,36,.4);border-right:0;border-radius:6px 0 0 6px;box-shadow:-2px 2px 4px rgba(20,12,4,.35);color:#4a3826;font-family:var(--display);font-size:14px;letter-spacing:.04em;background:#e9c9a0;transition:transform .15s}
+/* index tabs, cut into the pages' fore-edges: they stand out over the cover's overhang,
+   as tabs on a book's pages do, and never past the cover itself. A tab is stuck to the first
+   leaf of its spread, so those of the spreads already turned are on the left edge and the
+   rest on the right (.r); each takes its card's color from --jb-tint */
+#sfh-projection .sfh-stage[data-device="journal"] .navb.idx{--jb-tab:color-mix(in srgb,var(--jb-paper) var(--jb-tabs,0%),var(--jb-tint,#e9c9a0));flex-direction:column;gap:6px;border:1px solid var(--jb-tabline,rgba(80,58,36,.4));border-right:0;border-radius:6px 0 0 6px;box-shadow:-2px 2px 4px rgba(20,12,4,.35);color:var(--jb-tabink,#4a3826);font-family:var(--display);font-size:14px;letter-spacing:.04em;background:var(--jb-tab);transition:transform .15s}
 #sfh-projection .sfh-stage[data-device="journal"] .navb.idx span{writing-mode:vertical-rl;transform:rotate(180deg);white-space:nowrap}
 #sfh-projection .sfh-stage[data-device="journal"] .navb.idx svg{display:none}
-#sfh-projection .sfh-stage[data-device="journal"] .navb.idx:nth-of-type(6n+2){background:#c9d6b0}
-#sfh-projection .sfh-stage[data-device="journal"] .navb.idx:nth-of-type(6n+3){background:#e3d39c}
-#sfh-projection .sfh-stage[data-device="journal"] .navb.idx:nth-of-type(6n+4){background:#d7c2a8}
-#sfh-projection .sfh-stage[data-device="journal"] .navb.idx:nth-of-type(6n+5){background:#c8cfc8}
-#sfh-projection .sfh-stage[data-device="journal"] .navb.idx:nth-of-type(6n){background:#e6c0b4}
-#sfh-projection .sfh-stage[data-device="journal"] .navb.idx:hover{transform:translateX(-3px)}
-#sfh-projection .sfh-stage[data-device="journal"] .navb.idx.on{transform:translateX(-5px);color:var(--hot);font-weight:600;box-shadow:-3px 3px 6px rgba(20,12,4,.45)}
+/* a tab lies flush with its page's edge, and what it is drawn out by is filled in its own color behind it */
+#sfh-projection .sfh-stage[data-device="journal"] .navb.idx:hover{transform:translateX(-3px);box-shadow:3px 0 0 var(--jb-tab),-2px 2px 4px rgba(20,12,4,.35)}
+#sfh-projection .sfh-stage[data-device="journal"] .navb.idx.on{transform:translateX(-5px);color:var(--hot);font-weight:600;box-shadow:5px 0 0 var(--jb-tab),-3px 3px 6px rgba(20,12,4,.45)}
+/* the tabs of the spreads still to come, on the right-hand page's edge */
+#sfh-projection .sfh-stage[data-device="journal"] .navb.idx.r{border-right:1px solid var(--jb-tabline,rgba(80,58,36,.4));border-left:0;border-radius:0 6px 6px 0;box-shadow:2px 2px 4px rgba(20,12,4,.35)}
+#sfh-projection .sfh-stage[data-device="journal"] .navb.idx.r span{transform:none}
+#sfh-projection .sfh-stage[data-device="journal"] .navb.idx.r:hover{transform:translateX(3px);box-shadow:-3px 0 0 var(--jb-tab),2px 2px 4px rgba(20,12,4,.35)}
+#sfh-projection .sfh-stage[data-device="journal"] .navb.idx.r.on{transform:translateX(5px);box-shadow:-5px 0 0 var(--jb-tab),3px 3px 6px rgba(20,12,4,.45)}
 /* the book */
-#sfh-projection .jb{position:absolute;left:40px;top:34px;width:1200px;height:800px;transform-style:preserve-3d;perspective:2800px}
+/* The book throws a soft shadow about itself, wider than the board it is drawn on, and its cover
+   and its leaves stand past the board's top and foot as they turn. The stage cuts every other
+   device off at the board's edge; it does not cut the book, or the shadow ended in a hard line
+   at rest and came back soft whenever a page was in the air. Coming out of the bag the book is
+   cut off at the mouth by the layer it is drawn in (sfh-jbMouth), not by the stage. */
+#sfh-projection .sfh-stage[data-device="journal"]{overflow:visible}
+#sfh-projection .jb{position:absolute;left:40px;top:34px;width:1200px;height:800px;transform-style:preserve-3d;perspective:2800px;--jb-e1:color-mix(in srgb,var(--jb-paper),#fff 34%);--jb-e2:color-mix(in srgb,var(--jb-paper),#2a1a0a 34%);--jb-e3:color-mix(in srgb,var(--jb-paper),#2a1a0a 12%)}
 #sfh-projection .jb-board{position:absolute;top:-16px;bottom:-16px;width:calc(50% + 38px);background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='turbulence' baseFrequency='.55' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 .35 0'/%3E%3C/filter%3E%3Crect width='120' height='120' filter='url(%23n)'/%3E%3C/svg%3E"),linear-gradient(160deg,var(--jb-l1),var(--jb-l2) 55%,var(--jb-l3));box-shadow:0 24px 50px rgba(0,0,0,.6),inset 0 0 0 1px rgba(255,220,180,.1)}
 #sfh-projection .jb-board.l{right:50%;border-radius:10px 0 0 10px}
 #sfh-projection .jb-board.r{left:50%;border-radius:0 10px 10px 0}
 #sfh-projection .jb-page{position:absolute;top:0;bottom:0;width:50%}
-#sfh-projection .jb-page.l{left:0;border-radius:3px 0 0 3px;background:linear-gradient(90deg,rgba(120,90,50,.18),transparent 6%,transparent 86%,rgba(90,64,34,.22) 97%,rgba(60,40,20,.38)),var(--jb-paper);box-shadow:-2px 0 0 #e6d8b8,-4px 0 0 #d3bf96,-6px 0 0 #e6d8b8,-8px 0 0 #cdb88d}
-#sfh-projection .jb-page.r{right:0;border-radius:0 3px 3px 0;background:linear-gradient(270deg,rgba(120,90,50,.18),transparent 6%,transparent 86%,rgba(90,64,34,.22) 97%,rgba(60,40,20,.38)),var(--jb-paper);box-shadow:2px 0 0 #e6d8b8,4px 0 0 #d3bf96,6px 0 0 #e6d8b8,8px 0 0 #cdb88d}
-#sfh-projection .jb-page.l::before{content:'';position:absolute;top:28px;bottom:28px;left:40px;border-left:1px solid rgba(163,39,28,.35)}
-#sfh-projection .jb-gutter{position:absolute;left:calc(50% - 3px);top:-4px;bottom:-4px;width:6px;background:linear-gradient(90deg,#3a2a18,#6b5638,#3a2a18);border-radius:3px;opacity:.55}
+#sfh-projection .jb-page.l{left:0;border-radius:3px 0 0 3px;background:linear-gradient(90deg,rgba(120,90,50,.18),transparent 6%,transparent 86%,rgba(90,64,34,.22) 97%,rgba(60,40,20,.38)),var(--jb-paper)}
+#sfh-projection .jb-page.r{right:0;border-radius:0 3px 3px 0;background:linear-gradient(270deg,rgba(120,90,50,.18),transparent 6%,transparent 86%,rgba(90,64,34,.22) 97%,rgba(60,40,20,.38)),var(--jb-paper)}
+#sfh-projection .jb-page.l::before{content:'';position:absolute;top:28px;bottom:28px;left:40px;border-left:1px solid color-mix(in srgb,var(--hot) 35%,transparent)}
+/* the leaves under the open pages, seen from the reader's seat: their fore-edges down each side and
+   their tails along the foot, cut on the miter where the two meet, in the paper's own color (--jb-e*) */
+#sfh-projection .jb-edges{position:absolute;top:0;bottom:calc(var(--w) * -.66);pointer-events:none}
+#sfh-projection .jb-edges.l{--w:var(--jb-wl,12px);left:calc(var(--w) * -1);right:50%}
+#sfh-projection .jb-edges.r{--w:var(--jb-wr,12px);right:calc(var(--w) * -1);left:50%}
+#sfh-projection .jb-edges::before, #sfh-projection .jb-edges::after{content:'';position:absolute}
+#sfh-projection .jb-edges::before{top:0;bottom:0;width:var(--w)}
+#sfh-projection .jb-edges::after{left:0;right:0;bottom:0;height:calc(var(--w) * .66)}
+#sfh-projection .jb-edges.l::before{left:0;clip-path:polygon(100% 0,100% calc(100% - var(--w) * .66),0 100%,0 calc(var(--w) * .66));background:linear-gradient(90deg,rgba(20,12,4,.3),transparent),repeating-linear-gradient(90deg,var(--jb-e1) 0 1.4px,var(--jb-e3) 1.4px 2.3px,var(--jb-e2) 2.3px 3px)}
+#sfh-projection .jb-edges.r::before{right:0;clip-path:polygon(0 0,0 calc(100% - var(--w) * .66),100% 100%,100% calc(var(--w) * .66));background:linear-gradient(270deg,rgba(20,12,4,.3),transparent),repeating-linear-gradient(270deg,var(--jb-e1) 0 1.4px,var(--jb-e3) 1.4px 2.3px,var(--jb-e2) 2.3px 3px)}
+#sfh-projection .jb-edges.l::after{clip-path:polygon(var(--w) 0,100% 0,100% 100%,0 100%);background:linear-gradient(90deg,transparent 90%,rgba(20,12,4,.4)),linear-gradient(180deg,transparent,rgba(20,12,4,.3)),repeating-linear-gradient(0deg,var(--jb-e1) 0 1.4px,var(--jb-e3) 1.4px 2.3px,var(--jb-e2) 2.3px 3px)}
+#sfh-projection .jb-edges.r::after{clip-path:polygon(0 0,calc(100% - var(--w)) 0,100% 100%,0 100%);background:linear-gradient(270deg,transparent 90%,rgba(20,12,4,.4)),linear-gradient(180deg,transparent,rgba(20,12,4,.3)),repeating-linear-gradient(0deg,var(--jb-e1) 0 1.4px,var(--jb-e3) 1.4px 2.3px,var(--jb-e2) 2.3px 3px)}
+#sfh-projection .jb-gutter{position:absolute;left:calc(50% - 3px);top:-4px;bottom:-4px;width:6px;background:linear-gradient(90deg,color-mix(in srgb,var(--jb-paper) 22%,#2a1c0e),color-mix(in srgb,var(--jb-paper) 42%,#4a3820),color-mix(in srgb,var(--jb-paper) 22%,#2a1c0e));border-radius:3px;opacity:.55}
 #sfh-projection .jb-leaf{position:absolute;left:50%;top:-16px;bottom:-16px;width:calc(50% + 38px);transform-origin:0 50%;transform-style:preserve-3d;transform:rotateY(-180deg);visibility:hidden}
 #sfh-projection .jb-leaf>div{position:absolute;inset:0;backface-visibility:hidden;border-radius:0 10px 10px 0}
 #sfh-projection .jb-front{display:grid;place-items:center;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='turbulence' baseFrequency='.55' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 .35 0'/%3E%3C/filter%3E%3Crect width='120' height='120' filter='url(%23n)'/%3E%3C/svg%3E"),linear-gradient(160deg,var(--jb-l1),var(--jb-l2) 55%,var(--jb-l3));box-shadow:0 24px 50px rgba(0,0,0,.6),inset 0 0 0 1px rgba(255,220,180,.12),inset 12px 0 18px -8px rgba(0,0,0,.55)}
@@ -601,6 +623,87 @@ body[data-sfh-grid="panels"] #sfh-projection .sfh-stage[data-device="omni"] :is(
 #sfh-projection .jb-title svg{display:block;width:180px;height:180px;margin:0 auto 28px}
 #sfh-projection .jb-back{transform:rotateY(180deg);border-radius:10px 0 0 10px!important;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='turbulence' baseFrequency='.55' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 .35 0'/%3E%3C/filter%3E%3Crect width='120' height='120' filter='url(%23n)'/%3E%3C/svg%3E"),linear-gradient(160deg,var(--jb-l1),var(--jb-l2) 55%,var(--jb-l3))}
 #sfh-projection .jb-back::after{content:'';position:absolute;top:16px;bottom:16px;left:38px;right:0;border-radius:3px 0 0 3px;background:linear-gradient(90deg,rgba(120,90,50,.18),transparent 6%,transparent 86%,rgba(90,64,34,.22) 97%,rgba(60,40,20,.38)),var(--jb-paper)}
+
+/* ---------- the Journal: a spread to each tab ----------
+   The first spread keeps the character's own page on the right. Every other has a running head
+   there (who, their hit points, their defenses) over a page for reading: whatever is pointed at on
+   the list is written out in full. These rules are the module's own; the mock-up they were drawn
+   in is design/journal-spread-mockup.html. */
+#sfh-projection .sfh-stage[data-device="journal"] .jn-run{flex-direction:row;align-items:center;gap:8px;padding:0 0 8px;border-bottom:2px solid var(--line);overflow:visible}
+#sfh-projection .sfh-stage[data-device="journal"] .jn-rwho{flex:1 1 0;min-width:0;display:flex;flex-direction:column;align-items:flex-start;gap:2px;padding:0;background:none;border:0;cursor:pointer;text-align:left;color:var(--bright);font-family:var(--title);font-style:italic;font-size:19px;line-height:1.1}
+#sfh-projection .sfh-stage[data-device="journal"] .jn-rwho .jn-rn{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#sfh-projection .sfh-stage[data-device="journal"] .jn-rwho small{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-family:var(--font);font-style:normal;font-size:13.5px;line-height:1.2;color:var(--dim)}
+#sfh-projection .sfh-stage[data-device="journal"] .jn-rwho:hover .jn-rn, #sfh-projection .sfh-stage[data-device="journal"] .jn-rwho:focus-visible .jn-rn{color:var(--hot)}
+#sfh-projection .sfh-stage[data-device="journal"] .jn-dying{color:var(--bad);font-weight:600}
+#sfh-projection .sfh-stage[data-device="journal"] .jn-stat{flex:none;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;min-width:44px;height:46px;box-sizing:border-box;padding:3px 7px;border:1px solid var(--line);border-radius:var(--r);background:var(--pnl2);color:var(--bright);font:inherit}
+#sfh-projection .sfh-stage[data-device="journal"] button.jn-stat{cursor:pointer}
+#sfh-projection .sfh-stage[data-device="journal"] button.jn-stat:hover{background:var(--hover);border-color:var(--hot)}
+#sfh-projection .sfh-stage[data-device="journal"] .jn-stat .lbl{font-size:12px;line-height:1;letter-spacing:.03em;white-space:nowrap}
+#sfh-projection .sfh-stage[data-device="journal"] .jn-stat b{font-size:16px;line-height:1;font-weight:600;white-space:nowrap}
+#sfh-projection .sfh-stage[data-device="journal"] .jn-hp{align-items:stretch;min-width:112px}
+#sfh-projection .sfh-stage[data-device="journal"] .jn-hp b{display:flex;justify-content:space-between;align-items:baseline;gap:4px}
+#sfh-projection .sfh-stage[data-device="journal"] .jn-hp b span{font-weight:400;font-size:12.5px;color:var(--dim)}
+#sfh-projection .sfh-stage[data-device="journal"] .jn-hp .sfh-in{height:18px;padding:0 3px;font-size:16px;line-height:1;font-weight:600;text-align:left;background:transparent;border-color:transparent}
+#sfh-projection .sfh-stage[data-device="journal"] .jn-hp .sfh-in:hover{border-color:var(--line2)}
+#sfh-projection .sfh-stage[data-device="journal"] .jn-hp .sfh-in:focus{background:#fffaf0}
+#sfh-projection .sfh-stage[data-device="journal"] .jn-hp .barx{height:5px}
+#sfh-projection .sfh-stage[data-device="journal"] .jn-hp.out b, #sfh-projection .sfh-stage[data-device="journal"] .jn-hp.out .sfh-in{color:var(--bad)}
+/* the reading page: the readout with the whole page to itself, not a card tucked into one.
+   Which spread a page belongs to is said by what holds its panels (the open pages' wrapper, and
+   each page of a turning leaf), not by the stage: a leaf in the air carries a page of the spread
+   being left or of one in between, and has to keep that spread's dress, not take the new one's. */
+#sfh-projection .sfh-stage[data-device="journal"] [data-spread="read"] [data-slot="readout"]{overflow:hidden;padding:0;background:none;border:0;box-shadow:none;transform:none}
+#sfh-projection .sfh-stage[data-device="journal"] [data-spread="read"] [data-slot="readout"]::before{content:none}
+#sfh-projection .sfh-stage[data-device="journal"] [data-spread="read"] .ro{gap:11px!important;padding-right:6px}
+#sfh-projection .sfh-stage[data-device="journal"] [data-spread="read"] .ro>.row .lbl{font-family:var(--title);font-style:italic;font-size:16px;letter-spacing:0;color:var(--dim)}
+#sfh-projection .sfh-stage[data-device="journal"] [data-spread="read"] .ro>.row .lbl::first-letter{text-transform:uppercase}
+#sfh-projection .sfh-stage[data-device="journal"] [data-spread="read"] .ro .cost{font-size:18px}
+#sfh-projection .sfh-stage[data-device="journal"] [data-spread="read"] .ro h3{font-family:var(--display);font-size:30px;line-height:1.05;letter-spacing:.02em;color:var(--hot)}
+#sfh-projection .sfh-stage[data-device="journal"] [data-spread="read"] .ro h3::first-letter{font-size:1.25em}
+#sfh-projection .sfh-stage[data-device="journal"] [data-spread="read"] .ro .chip{font-size:14px}
+#sfh-projection .sfh-stage[data-device="journal"] [data-spread="read"] .ro .b{padding:6px 13px;font-size:14.5px}
+#sfh-projection .sfh-stage[data-device="journal"] [data-spread="read"] .ro .meta{grid-template-columns:auto 1fr auto 1fr;gap:6px 12px;font-size:15.5px}
+#sfh-projection .sfh-stage[data-device="journal"] [data-spread="read"] .ro .meta dt{font-size:14px;padding-top:1px}
+#sfh-projection .sfh-stage[data-device="journal"] [data-spread="read"] .ro-text{font-size:17px;line-height:1.42}
+#sfh-projection .sfh-stage[data-device="journal"] [data-spread="read"] .ro-text p{margin:0 0 10px;font-size:inherit;line-height:inherit}
+#sfh-projection .sfh-stage[data-device="journal"] [data-spread="read"] .ro-text>p:first-child::first-letter{float:left;padding:4px 6px 0 0;font-family:var(--display);font-size:2.5em;line-height:.8;font-weight:400;color:var(--hot)}
+#sfh-projection .sfh-stage[data-device="journal"] .ro .jn-blank{margin:auto;max-width:26ch;text-align:center;font-family:var(--title);font-style:italic;font-size:18px;line-height:1.35;color:var(--dim)}
+/* the row that is written out on the facing page */
+#sfh-projection .sfh-stage[data-device="journal"] [data-spread="read"] .proj-b .li.jn-reading{background:color-mix(in srgb,var(--hot) 9%,transparent);box-shadow:inset 3px 0 0 var(--hot)}
+#sfh-projection .sfh-stage[data-device="journal"] [data-spread="read"] .proj-b .cell.jn-reading{border-color:var(--hot);background:var(--hotbg)}
+
+/* ---------- the Journal: its pages, turned (scripts/projection/pageturn.mjs) ----------
+   A layer over the book while leaves are in the air. A leaf has a page on each face; what is
+   written on it is a copy of the panels, placed as the board places them (.jb-print).
+   A leaf on its edge stands above and below the book, which the stage lets it do (below). */
+#sfh-projection .jb-turn{position:absolute;left:40px;top:34px;width:1200px;height:800px}
+#sfh-projection .jb-turn *{pointer-events:none!important}
+#sfh-projection .jb-turn .slot, #sfh-projection .jb-turn .navb{animation:sfh-none!important}
+#sfh-projection .jb-under, #sfh-projection .jb-tleaf, #sfh-projection .jb-cast{position:absolute;top:0;bottom:0;width:50%}
+#sfh-projection .jb-under.l, #sfh-projection .jb-cast.l{left:0}
+#sfh-projection .jb-under.r, #sfh-projection .jb-cast.r{right:0}
+#sfh-projection .jb-under{z-index:40}
+#sfh-projection .jb-tleaf{transform-style:preserve-3d;will-change:transform}
+#sfh-projection .jb-tleaf.fwd{left:50%;transform-origin:0 50%}
+#sfh-projection .jb-tleaf.rev{left:0;transform-origin:100% 50%}
+#sfh-projection .jb-face{position:absolute;inset:0;backface-visibility:hidden;-webkit-backface-visibility:hidden}
+#sfh-projection .jb-face.back{transform:rotateY(180deg)}
+#sfh-projection .jb-sheet{position:absolute;inset:0;overflow:hidden}
+#sfh-projection .jb-sheet.l{border-radius:3px 0 0 3px;background:linear-gradient(90deg,rgba(120,90,50,.18),transparent 6%,transparent 86%,rgba(90,64,34,.22) 97%,rgba(60,40,20,.38)),var(--jb-paper)}
+#sfh-projection .jb-sheet.r{border-radius:0 3px 3px 0;background:linear-gradient(270deg,rgba(120,90,50,.18),transparent 6%,transparent 86%,rgba(90,64,34,.22) 97%,rgba(60,40,20,.38)),var(--jb-paper)}
+#sfh-projection .jb-sheet.l::before{content:'';position:absolute;top:28px;bottom:28px;left:40px;border-left:1px solid color-mix(in srgb,var(--hot) 35%,transparent)}
+#sfh-projection .jb-print{position:absolute;top:-34px;width:1280px;height:860px}
+#sfh-projection .jb-print.l{left:-40px}
+#sfh-projection .jb-print.r{left:-640px}
+#sfh-projection .jb-shade{position:absolute;inset:0;opacity:0}
+#sfh-projection .jb-tleaf.fwd .front>.jb-shade, #sfh-projection .jb-tleaf.rev .back>.jb-shade{background:linear-gradient(90deg,rgba(20,12,4,.75),rgba(20,12,4,.15) 60%,rgba(255,250,235,.2))}
+#sfh-projection .jb-tleaf.fwd .back>.jb-shade, #sfh-projection .jb-tleaf.rev .front>.jb-shade{background:linear-gradient(270deg,rgba(20,12,4,.75),rgba(20,12,4,.15) 60%,rgba(255,250,235,.2))}
+#sfh-projection .jb-cast{opacity:0;z-index:50}
+#sfh-projection .jb-cast.l{background:linear-gradient(270deg,rgba(20,12,4,.5),transparent 70%)}
+#sfh-projection .jb-cast.r{background:linear-gradient(90deg,rgba(20,12,4,.5),transparent 70%)}
+#sfh-projection .jb-tgutter{position:absolute;left:calc(50% - 3px);top:-4px;bottom:-4px;width:6px;z-index:400;border-radius:3px;opacity:.55;background:linear-gradient(90deg,color-mix(in srgb,var(--jb-paper) 22%,#2a1c0e),color-mix(in srgb,var(--jb-paper) 42%,#4a3820),color-mix(in srgb,var(--jb-paper) 22%,#2a1c0e))}
+/* a tab on a leaf in the air is not on the pile */
+#sfh-projection .navb.idx.riding{visibility:hidden}
 /* Journal: the book comes out of its satchel. The bag is device art at the foot of the screen,
    and the board stands on its front, so the bag's mouth is the board's foot (862, a hair under
    its 860). Shut and small (.45), the book waits inside, cut off at the mouth, while the straps
@@ -620,19 +723,22 @@ body[data-sfh-grid="panels"] #sfh-projection .sfh-stage[data-device="omni"] :is(
   to{transform:none}}
 #sfh-projection .sfh-seq-on.sfh-stage[data-device="journal"] .jb-leaf{animation:sfh-jbOpen 3.4s linear both}
 @keyframes sfh-jbOpen {0%{visibility:visible;transform:none}64.71%{visibility:visible;transform:none;animation-timing-function:cubic-bezier(.45,.05,.25,1)}99.5%{visibility:visible;transform:rotateY(-180deg)}to{visibility:hidden;transform:rotateY(-180deg)}}
-#sfh-projection .sfh-seq-on.sfh-stage[data-device="journal"] :is(.jb-page.l,.jb-board.l){animation:sfh-jbAfter 3.4s step-end both}
+#sfh-projection .sfh-seq-on.sfh-stage[data-device="journal"] :is(.jb-page.l,.jb-board.l,.jb-edges.l){animation:sfh-jbAfter 3.4s step-end both}
 @keyframes sfh-jbAfter {from{visibility:hidden}to{visibility:visible}}
 /* then the writing fades in as the Marauder's Map's does: touched at the spine, ink blooms out
    across both pages, soaking up through the paper unevenly and settling sharp, the far corners
-   last. The bloom is a soft disc, solid in the middle and ragged at its rim; each panel's copy is
-   laid about the spine (--tx, --ty from projection.mjs), so every panel shares the one bloom. */
+   last. The bloom is a soft disc, solid in the middle and ragged at its rim, and it is one mask
+   over everything written, laid about the spine (640, 434 on the board). It was a copy to each
+   panel once, each laid about the spine: a browser draws a mask that lies wholly outside a small
+   panel onto the panel all the same, so the index tabs, far from the spine, flashed as it began. */
 #sfh-projection .sfh-stage[data-device="journal"]{--jb-bloom:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 200 200'%3E%3Cdefs%3E%3CradialGradient id='g'%3E%3Cstop offset='0'/%3E%3Cstop offset='.5'/%3E%3Cstop offset='.78' stop-opacity='.35'/%3E%3Cstop offset='1' stop-opacity='0'/%3E%3C/radialGradient%3E%3Cfilter id='f' x='-20%25' y='-20%25' width='140%25' height='140%25'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.035' numOctaves='4' seed='3'/%3E%3CfeDisplacementMap in='SourceGraphic' scale='34' xChannelSelector='R' yChannelSelector='G'/%3E%3C/filter%3E%3C/defs%3E%3Ccircle cx='100' cy='100' r='88' fill='url(%23g)' filter='url(%23f)'/%3E%3C/svg%3E")}
-#sfh-projection .sfh-seq-on.sfh-stage[data-device="journal"] .slot, #sfh-projection .sfh-seq-on.sfh-stage[data-device="journal"] .navb{-webkit-mask-repeat:no-repeat;mask-repeat:no-repeat;animation:sfh-jbBloom 2.4s cubic-bezier(.35,.15,.45,1) 3.3s backwards}
-@keyframes sfh-jbBloom {from{-webkit-mask-image:var(--jb-bloom);mask-image:var(--jb-bloom);-webkit-mask-size:0 0;mask-size:0 0;-webkit-mask-position:var(--tx,0px) var(--ty,0px);mask-position:var(--tx,0px) var(--ty,0px);filter:blur(1.6px)}
-  to{-webkit-mask-image:var(--jb-bloom);mask-image:var(--jb-bloom);-webkit-mask-size:3600px 3600px;mask-size:3600px 3600px;-webkit-mask-position:calc(var(--tx,0px) - 1800px) calc(var(--ty,0px) - 1800px);mask-position:calc(var(--tx,0px) - 1800px) calc(var(--ty,0px) - 1800px);filter:blur(0)}}
+#sfh-projection .sfh-seq-on.sfh-stage[data-device="journal"] .slot, #sfh-projection .sfh-seq-on.sfh-stage[data-device="journal"] .navb{animation:none}
+#sfh-projection .sfh-seq-on.sfh-stage[data-device="journal"] .foldwrap{-webkit-mask-repeat:no-repeat;mask-repeat:no-repeat;animation:sfh-jbBloom 2.4s cubic-bezier(.35,.15,.45,1) 3.3s backwards}
+@keyframes sfh-jbBloom {from{-webkit-mask-image:var(--jb-bloom);mask-image:var(--jb-bloom);-webkit-mask-size:0 0;mask-size:0 0;-webkit-mask-position:640px 434px;mask-position:640px 434px;filter:blur(1.6px)}
+  to{-webkit-mask-image:var(--jb-bloom);mask-image:var(--jb-bloom);-webkit-mask-size:3600px 3600px;mask-size:3600px 3600px;-webkit-mask-position:-1160px -1366px;mask-position:-1160px -1366px;filter:blur(0)}}
 #sfh-projection .sfh-seq-off.sfh-stage[data-device="journal"] .slot, #sfh-projection .sfh-seq-off.sfh-stage[data-device="journal"] .navb{animation:sfh-jbFade .2s ease-in forwards}
 @keyframes sfh-jbFade {to{opacity:0}}
-#sfh-projection .sfh-seq-off.sfh-stage[data-device="journal"] :is(.jb-page.l,.jb-board.l){visibility:hidden}
+#sfh-projection .sfh-seq-off.sfh-stage[data-device="journal"] :is(.jb-page.l,.jb-board.l,.jb-edges.l){visibility:hidden}
 #sfh-projection .sfh-seq-off.sfh-stage[data-device="journal"] .jb-leaf{animation:sfh-jbShut 1.7s linear both}
 @keyframes sfh-jbShut {0%{visibility:visible;transform:rotateY(-180deg)}8.82%{visibility:visible;transform:rotateY(-180deg);animation-timing-function:cubic-bezier(.45,.05,.25,1)}47.06%,to{visibility:visible;transform:none}}
 #sfh-projection .sfh-seq-off.sfh-stage[data-device="journal"] .jb{animation:sfh-jbIn 1.7s linear both}
@@ -707,7 +813,7 @@ body[data-sfh-grid="panels"] #sfh-projection .sfh-stage[data-device="omni"] :is(
 #sfh-projection .vb-bolts{display:none}
 }
 @media (prefers-reduced-motion:reduce){
-#sfh-projection .sfh-seq-on .jb, #sfh-projection .sfh-seq-off .jb, #sfh-projection .sfh-seq-on .jb-leaf, #sfh-projection .sfh-seq-off .jb-leaf, #sfh-projection .sfh-seq-on .jb-page, #sfh-projection .sfh-seq-off .jb-page, #sfh-projection .sfh-seq-on .jb-board, #sfh-projection .sfh-seq-off .jb-board{animation:sfh-none!important}
+#sfh-projection .sfh-seq-on .jb, #sfh-projection .sfh-seq-off .jb, #sfh-projection .sfh-seq-on .jb-leaf, #sfh-projection .sfh-seq-off .jb-leaf, #sfh-projection .sfh-seq-on .jb-page, #sfh-projection .sfh-seq-off .jb-page, #sfh-projection .sfh-seq-on .jb-board, #sfh-projection .sfh-seq-off .jb-board, #sfh-projection .sfh-seq-on .jb-edges, #sfh-projection .sfh-seq-off .jb-edges{animation:sfh-none!important}
 #sfh-projection .sfh-seq-on .slot, #sfh-projection .sfh-seq-off .slot, #sfh-projection .sfh-seq-on .navb, #sfh-projection .sfh-seq-off .navb, #sfh-projection .sfh-seq-on .ornlayer, #sfh-projection .sfh-seq-off .ornlayer, #sfh-projection .sfh-seq-on .foldwrap, #sfh-projection .sfh-seq-off .foldwrap{animation:sfh-none!important}
 #sfh-projection .sweep, #sfh-projection .flare, #sfh-projection .powerbtn .dot2{animation:sfh-none!important;display:none}
 #sfh-projection .beam{animation:sfh-none!important}

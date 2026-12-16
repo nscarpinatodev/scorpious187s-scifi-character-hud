@@ -3,7 +3,8 @@ import { currentDevice, currentLook, currentChoice, setting } from '../settings.
 import { layout, dossierHeight, BOARD, HIGHRISE, captions, SEQ_ORDER } from './layout.mjs';
 import { pos, esc } from './helpers.mjs';
 import { fitCells } from './fit.mjs';
-import { renderIdentity, renderVitals, renderDefenses, renderEffectsSlot, renderExtras, renderReadout, renderNav, renderLatest } from './panels.mjs';
+import { renderIdentity, renderVitals, renderDefenses, renderEffectsSlot, renderExtras, renderReadout, renderRunning, renderNav, renderLatest } from './panels.mjs';
+import { printsOf, turnPages } from './pageturn.mjs';
 import { getAdapter } from '../adapters/index.mjs';
 import { readDossier, adjustShields, regenShields } from './dossier.mjs';
 import { ornBack, ornDev, evaReadouts } from './ornaments.mjs';
@@ -60,12 +61,20 @@ export class Projection {
 	static #tab = null;
 	/** The tab the last drawing showed. */
 	static #tabDrawn = null;
+	/** The Journal as it was last drawn: its tabs, where they stand, and how to draw any other spread of it. */
+	static #book = null;
+	/** The pages being turned now: settled when they are down. */
+	static #turning = null;
+	/** Tab bodies still being read for a turning page, counted so each finds its own page when it comes. */
+	static #late = 0;
 	/** The last roll each character made, for the strip over the main panel. */
 	static #latest = new Map();
 	/** The quick search: what was typed and found, which a re-render would otherwise wipe. */
 	static #quick = { text: '', results: '', timer: null, token: 0 };
 	/** What the readout describes: the last thing pointed at or clicked. */
 	static #showing = null;
+	/** In the Journal each spread reads its own: what the others were showing when they were left, by tab. */
+	static #reads = new Map();
 	/** The description showing there, which only comes asynchronously: a re-render reuses it. */
 	static #described = { key: null, html: '' };
 	static #descriptions = 0;
@@ -177,6 +186,8 @@ export class Projection {
 		const height = Math.max(320, innerHeight - topEdge - bottomEdge);
 		const deviceId = currentDevice();
 		const board = BOARD[deviceId] ?? BOARD.omni;
+		// what is drawn above the board's head, the War Banner's spar, needs its room under the top edge too
+		const tall = board.h + (board.over ?? 0);
 		const L = layout(deviceId);
 		const standsAt = innerHeight - bottomEdge;
 
@@ -193,9 +204,9 @@ export class Projection {
 			const rightEdge = rightBy ? rightBy.r.left - gap : innerWidth - gap;
 			return { width: Math.max(0, Math.min(center - leftEdge, rightEdge - center) * 2), leftEdge, rightEdge, leftBy, rightBy };
 		};
-		const fits = (s) => clearance(s * board.h).width >= s * board.w;
+		const fits = (s) => clearance(s * tall).width >= s * board.w;
 		let lo = 0.2;
-		let hi = height / board.h;
+		let hi = height / tall;
 		if (fits(hi)) lo = hi;
 		else for (let i = 0; i < 16; i++) {
 			const mid = (lo + hi) / 2;
@@ -217,7 +228,7 @@ export class Projection {
 		// the Journal's book has its own size setting: all the room by default, or less of it
 		const book = art && !tied ? Math.max(0.2, Math.min(1, (setting(S.journalScale) ?? 100) / 100)) : null;
 		const scale = tied ? Math.min(room, fitsArm) : room * (book ?? share);
-		const clear = clearance(scale * board.h);
+		const clear = clearance(scale * tall);
 		// the layer is as wide as what it draws, so it never reaches over the furniture beside it
 		const width = scale * board.w;
 
@@ -225,13 +236,13 @@ export class Projection {
 		this.lastFit = {
 			viewport: [innerWidth, innerHeight],
 			standsAt: Math.round(standsAt),
-			room: { scale: +room.toFixed(3), height: Math.round(height), byHeight: +(height / board.h).toFixed(3) },
+			room: { scale: +room.toFixed(3), height: Math.round(height), byHeight: +(height / tall).toFixed(3) },
 			fitsArm: fitsArm && +fitsArm.toFixed(3),
 			share: book ?? (art ? 'not used (the projection follows the plate)' : share),
 			scale: +scale.toFixed(3),
 			limitedBy: tied && scale >= fitsArm - 0.001 ? 'arm'
 				: (book ?? (art ? 1 : share)) < 1 ? 'size setting'
-				: room >= height / board.h - 0.001 ? 'height'
+				: room >= height / tall - 0.001 ? 'height'
 				: `width: ${clear.leftBy?.id ?? 'window'} on the left, ${clear.rightBy?.id ?? 'window'} on the right`,
 			clear: { left: Math.round(clear.leftEdge), right: Math.round(clear.rightEdge) },
 			panels: { left: leftPanels.map((p) => `${p.id} ${Math.round(p.r.left)}–${Math.round(p.r.right)} × ${Math.round(p.r.top)}–${Math.round(p.r.bottom)}`) },
@@ -622,19 +633,31 @@ export class Projection {
 		}
 		const device = currentDevice();
 		const extras = !!c.extras;
-		const L = layout(device, dossierHeight(device, c.extras));
-		// the strip takes the top of the main panel's space, only once there is a roll to show
-		const latest = this.#latest.get(actor.id) ?? null;
-		const P = L.projection;
-		const latestRect = latest ? [P[0], P[1], P[2], 38] : null;
-		if (latest) L.projection = [P[0], P[1] + 44, P[2], P[3] - 44];
-		const eva = device === 'gdi' || device === 'nod';
-		// the devices that name their panels, and lay the defenses out as one strip
-		const caps = captions(device, c);
 		this.#tab = c.tabs.some((t) => t.id === this.#tab) ? this.#tab : c.tabs[0].id;
 		// the tab this drawing replaces, for the High-rise's elevator to ride from
 		const tabWas = c.tabs.some((t) => t.id === this.#tabDrawn) ? this.#tabDrawn : this.#tab;
 		this.#tabDrawn = this.#tab;
+		const latest = this.#latest.get(actor.id) ?? null;
+		/*
+		 * Where a tab's panels go. The Journal has a spread to each tab: the first keeps the
+		 * character's own page on the right, and every other reads there (layout.mjs).
+		 */
+		const frame = (tabId) => {
+			const reading = device === 'journal' && tabId !== c.tabs[0].id;
+			const L = layout(device, dossierHeight(device, c.extras), { reading });
+			// the strip takes the top of the main panel's space, only once there is a roll to show
+			const P = L.projection;
+			const latestRect = latest ? [P[0], P[1], P[2], 38] : null;
+			if (latest) L.projection = [P[0], P[1] + 44, P[2], P[3] - 44];
+			// what its readout shows: the Journal's other spreads each kept their own
+			const entry = this.#entry(actor, tabId === this.#tab ? this.#showing : this.#reads.get(tabId) ?? null);
+			return { L, latestRect, reading, entry };
+		};
+		const framed = frame(this.#tab);
+		const { L, reading } = framed;
+		const eva = device === 'gdi' || device === 'nod';
+		// the devices that name their panels, and lay the defenses out as one strip
+		const caps = captions(device, c);
 
 		el.dataset.device = device;
 		const stage = el.querySelector('.sfh-stage');
@@ -643,6 +666,15 @@ export class Projection {
 		const look = currentLook();
 		if (look) stage.dataset.look = look;
 		else delete stage.dataset.look;
+		// the Journal's spread, and how thick the leaves lie on each side of it: the read ones on the left
+		if (device === 'journal') {
+			stage.dataset.spread = reading ? 'read' : 'home';
+			this.#leaves(stage, c.tabs, this.#tab);
+		} else {
+			delete stage.dataset.spread;
+			stage.style.removeProperty('--jb-wl');
+			stage.style.removeProperty('--jb-wr');
+		}
 
 		// keep the scroll position of the tab body across re-renders
 		const previous = stage.querySelector('.proj-b');
@@ -674,29 +706,61 @@ export class Projection {
 			? (scrolled?.key === key ? previous.innerHTML : '<p class="dimc">Reading…</p>')
 			: body;
 		const token = ++this.#renders;
-		const projection = `<section class="slot pnl proj" data-slot="projection" style="${pos(L.projection)}" aria-label="${esc(tab.label)}">
-			<div class="proj-h">${device === 'highrise' ? `<span class="hr-at" aria-hidden="true">${HIGHRISE.first + c.tabs.indexOf(tab)}</span>` : ''}<span class="proj-t">${esc(tab.label)}</span><span class="src">${esc(game.system.id)} · ${esc(tab.id)}</span></div>
-			<div class="proj-b scroll" data-key="${esc(key)}">${holding}</div>
-			<div class="scanfx"></div></section>`;
-
-		// the wrist unit's panels sit inside its case rather than flush to the board edge
-		// so do the Retro terminal's, inside the screen of its thick monitor case
-		const inset = device === 'wrist' || look === 'retro';
-		stage.innerHTML = `<div class="ornlayer">${ornBack(device, c, look)}</div>
-		<div class="foldwrap">
-			<div class="ornlayer">${ornDev(device, look)}</div>
-			<div class="sweep"></div><div class="flare"></div>
-			${inset ? '<div class="sfh-inset">' : ''}
+		/*
+		 * The panels of a tab's spread. `live` is the one on the stage; any other is a copy for a
+		 * leaf of the Journal's to carry as its pages are turned, and answers to nothing.
+		 */
+		const spread = (tab, { L, latestRect, reading, entry }, inner, live, late = '') => `
 			${eva ? evaReadouts(c) : ''}
 			${panel('identity', L.identity, renderIdentity(c, device), 'ident')}
+			${L.running ? panel('running', L.running, renderRunning(c), 'jn-run') : ''}
 			${panel('vitals', L.vitals, renderVitals(c))}
 			${panel('defenses', L.defenses, renderDefenses(c, device), caps ? '' : 'pad')}
 			${panel('effects', L.effects, renderEffectsSlot(c, device))}
 			${extras ? panel('extras', L.extras, renderExtras(c)) : ''}
 			${eva || device === 'wrist' ? '<div class="scanfx"></div>' : ''}
-			${panel('readout', L.readout, `<div class="ro scroll" id="sfh-readout" aria-live="polite" style="display:flex;flex-direction:column;gap:8px;flex:1">${renderReadout(this.#entry(actor), device)}</div>`)}
+			${panel('readout', L.readout, `<div class="ro scroll"${live ? ' id="sfh-readout" aria-live="polite"' : ''} style="display:flex;flex-direction:column;gap:8px;flex:1">${renderReadout(entry, device, reading)}</div>`)}
 			${latest ? panel('latest', latestRect, renderLatest(latest, device), 'sfh-latest') : ''}
-			${projection}
+			<section class="slot pnl proj" data-slot="projection" style="${pos(L.projection)}" aria-label="${esc(tab.label)}">
+			<div class="proj-h">${device === 'highrise' ? `<span class="hr-at" aria-hidden="true">${HIGHRISE.first + c.tabs.indexOf(tab)}</span>` : ''}<span class="proj-t">${esc(tab.label)}</span><span class="src">${esc(game.system.id)} · ${esc(tab.id)}</span></div>
+			<div class="proj-b scroll"${live ? ` data-key="${esc(key)}"` : late}>${inner}</div>
+			<div class="scanfx"></div></section>`;
+		// for the leaves between two tabs: a tab whose body only comes later is written in when it does, if its leaf is still in the air
+		this.#book = device === 'journal' ? {
+			tabs: c.tabs,
+			nav: L.nav,
+			copy: (tabId) => {
+				const other = c.tabs.find((t) => t.id === tabId);
+				if (!other) return '';
+				let inner = '';
+				let late = '';
+				try {
+					const made = adapter.tabBody(actor, other.id);
+					if (typeof made === 'string') inner = made;
+					else if (typeof made?.then === 'function') {
+						const mark = String(++this.#late);
+						late = ` data-late="${mark}"`;
+						made.then((html) => {
+							const page = this.element?.querySelector(`.jb-turn .proj-b[data-late="${mark}"]`);
+							if (page) page.innerHTML = html;
+						}, () => {});
+					}
+				} catch (err) {
+					console.warn(`${MOD} | the "${other.id}" tab could not be drawn on a turning page`, err);
+				}
+				return spread(other, frame(other.id), inner, false, late);
+			},
+		} : null;
+
+		// the wrist unit's panels sit inside its case rather than flush to the board edge
+		// so do the Retro terminal's, inside the screen of its thick monitor case
+		const inset = device === 'wrist' || look === 'retro';
+		stage.innerHTML = `<div class="ornlayer">${ornBack(device, c, look)}</div>
+		<div class="foldwrap"${device === 'journal' ? ` data-spread="${reading ? 'read' : 'home'}"` : ''}>
+			<div class="ornlayer">${ornDev(device, look)}</div>
+			<div class="sweep"></div><div class="flare"></div>
+			${inset ? '<div class="sfh-inset">' : ''}
+			${spread(tab, framed, holding, true)}
 			${renderNav(c, device, L, this.#tab, tabWas)}
 			${inset ? '</div>' : ''}
 		</div>`;
@@ -711,12 +775,13 @@ export class Projection {
 			this.#restoreQuick(quickHadFocus);
 			const next = stage.querySelector('.proj-b');
 			if (scrolled && next && next.dataset.key === scrolled.key) next.scrollTop = scrolled.top;
+			this.#markReading(stage);
 		};
 		restore();
 		if (!pending) return this.#decorate(actor, stage, token);
 
 		// only the newest render may fill the tab: an older promise can resolve after it
-		body.then((html) => {
+		return body.then((html) => {
 			const next = stage.querySelector('.proj-b');
 			if (token !== this.#renders || next?.dataset.key !== key) return;
 			// someone started typing in what was held on the screen: this comes after they finish
@@ -726,7 +791,7 @@ export class Projection {
 			}
 			next.innerHTML = html;
 			restore();
-			this.#decorate(actor, stage, token);
+			return this.#decorate(actor, stage, token);
 		}, (err) => {
 			console.error(`${MOD} | the "${tab.id}" tab could not be read`, err);
 			const next = stage.querySelector('.proj-b');
@@ -803,22 +868,6 @@ export class Projection {
 			el.style.setProperty('--d', `${200 + i * 26}ms`);
 			el.style.setProperty('--dr', `${i * 14}ms`);
 		});
-		// the Journal's writing fades in from the spine across the whole spread at once: each
-		// panel's mask is laid about the spine, not about the panel, so they share the one bloom
-		const book = stage.querySelector('.jb');
-		if (!book) return;
-		// from their styles, not their layout: the stage may not be on screen yet when it is drawn
-		const at = (el) => {
-			const { left, top, width, height } = getComputedStyle(el);
-			return [parseFloat(left) || 0, parseFloat(top) || 0, parseFloat(width) || 0, parseFloat(height) || 0];
-		};
-		const [bx, by, bw, bh] = at(book);
-		const spine = [bx + bw / 2, by + bh / 2];
-		for (const el of stage.querySelectorAll('[data-slot], .navb')) {
-			const [x, y] = at(el);
-			el.style.setProperty('--tx', `${spine[0] - x}px`);
-			el.style.setProperty('--ty', `${spine[1] - y}px`);
-		}
 	}
 
 	/** The mock-up's sequences are written against classes on the stage element. */
@@ -839,8 +888,7 @@ export class Projection {
 	/*  The readout                                  */
 	/* -------------------------------------------- */
 
-	static #entry(actor) {
-		const key = this.#showing;
+	static #entry(actor, key = this.#showing) {
 		if (!key) return null;
 		const own = getAdapter()?.readoutEntry?.(actor, key);
 		if (own) return { ...own, html: this.#described.key === key ? this.#described.html : '' };
@@ -915,10 +963,92 @@ export class Projection {
 		const el = document.getElementById('sfh-readout');
 		const actor = this.actor();
 		if (!el || !actor) return;
-		el.innerHTML = renderReadout(this.#entry(actor), currentDevice());
+		const stage = el.closest('.sfh-stage');
+		el.innerHTML = renderReadout(this.#entry(actor), currentDevice(), stage?.dataset.spread === 'read');
 		// something new starts from its top
 		el.scrollTop = 0;
+		this.#markReading(stage);
 		this.#fillReadout();
+	}
+
+	/** On the Journal's list page, mark the row that is written out on the page facing it. */
+	static #markReading(stage) {
+		if (!stage) return;
+		for (const row of stage.querySelectorAll('.foldwrap .jn-reading')) row.classList.remove('jn-reading');
+		// only what is in fact written out there: something that could not be read leaves the page blank
+		if (stage.dataset.spread !== 'read' || !this.#showing || stage.querySelector('#sfh-readout .jn-blank')) return;
+		const named = [...stage.querySelectorAll('.foldwrap .proj-b [data-ro]')].find((n) => n.dataset.ro === this.#showing);
+		(named?.closest('.li') ?? named)?.classList.add('jn-reading');
+	}
+
+	/* -------------------------------------------- */
+	/*  The Journal's pages                          */
+	/* -------------------------------------------- */
+
+	/** How thick the leaves lie on each side of the open Journal: the spreads already turned on the left, the rest on the right. */
+	static #leaves(stage, tabs, tabId) {
+		const at = Math.max(0, tabs.findIndex((t) => t.id === tabId));
+		const left = tabs.length > 1 ? 6 + (12 * at) / (tabs.length - 1) : 12;
+		stage.style.setProperty('--jb-wl', `${left.toFixed(1)}px`);
+		stage.style.setProperty('--jb-wr', `${(24 - left).toFixed(1)}px`);
+	}
+
+	/** Whether going to another tab turns pages: only the Journal's, lying open and still, for someone who has not asked for less motion. */
+	static #turns(stage) {
+		return !!stage && stage.dataset.device === 'journal' && !!this.#book
+			&& setting(S.journalTurn) !== false
+			&& !stage.classList.contains('sfh-seq-on') && !stage.classList.contains('sfh-seq-off')
+			&& !globalThis.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+	}
+
+	/** The pages in the air now: a promise settled once they are down, or null when none are. */
+	static get turning() {
+		return this.#turning;
+	}
+
+	/**
+	 * Go to another tab. The Journal turns its pages to get there; everything else just shows it.
+	 * The pages are redrawn at once, under copies of what they showed, so that anything waiting on
+	 * the new tab finds it; the leaves are only the way it is uncovered.
+	 */
+	static #goTo(tabId) {
+		const stage = this.element?.querySelector('.sfh-stage');
+		const from = this.#tab;
+		const fold = stage?.querySelector(':scope > .foldwrap');
+		const book = this.#book;
+		const was = fold && tabId !== from && this.#turns(stage) && book.tabs.some((t) => t.id === tabId) ? printsOf(fold) : null;
+		// where the leaves lay, to be shown until the turn is half done
+		const lay = was ? [stage.style.getPropertyValue('--jb-wl'), stage.style.getPropertyValue('--jb-wr')] : null;
+		// each of the Journal's spreads reads its own: this one's is kept for when it is turned back to
+		if (stage?.dataset.device === 'journal' && tabId !== from) {
+			this.#reads.set(from, this.#showing);
+			this.#showing = this.#reads.get(tabId) ?? null;
+		}
+		this.#tab = tabId;
+		const drawn = this.render();
+		// not redrawn after all (someone is typing, or there is no one to draw)
+		if (!was || this.#tabDrawn !== tabId || stage.querySelector(':scope > .foldwrap') === fold) return drawn;
+		const lies = [stage.style.getPropertyValue('--jb-wl'), stage.style.getPropertyValue('--jb-wr')];
+		stage.style.setProperty('--jb-wl', lay[0]);
+		stage.style.setProperty('--jb-wr', lay[1]);
+		const turn = turnPages(stage, was, {
+			tabs: book.tabs,
+			nav: book.nav,
+			from,
+			to: tabId,
+			copy: this.#book.copy,
+			ready: drawn,
+			half: () => {
+				if (this.#turning !== turn) return;
+				stage.style.setProperty('--jb-wl', lies[0]);
+				stage.style.setProperty('--jb-wr', lies[1]);
+			},
+		});
+		this.#turning = turn;
+		turn?.finally(() => {
+			if (this.#turning === turn) this.#turning = null;
+		});
+		return drawn;
 	}
 
 	/**
@@ -950,8 +1080,7 @@ export class Projection {
 			// the projection's own controls
 			if (action === 'tab') {
 				this.#finishEditing();
-				this.#tab = key;
-				return this.render();
+				return this.#goTo(key);
 			}
 			// for whoever has no pointer to hover with
 			if (action === 'read') return this.#show(key);

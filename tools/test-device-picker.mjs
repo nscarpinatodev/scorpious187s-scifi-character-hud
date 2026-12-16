@@ -76,8 +76,10 @@ const results = await page.evaluate(async () => {
 		check('fantasy is sorted under Magician, Adventurer and Warrior, in that order', heads.map((g) => g.dataset.group).join() === 'magician,adventurer,warrior'
 			&& heads.map((g) => g.label).join() === 'Magician,Adventurer,Warrior' && world.select.querySelectorAll(':scope > option').length === 0, heads.map((g) => g.label));
 		const under = (g) => [...world.select.querySelectorAll(`optgroup[data-group="${g}"] option`)].map((o) => o.value);
-		check('the Magician has the Vambrace and every look over it', ['vambrace', 'reliquary', 'runeforge', 'witchfire', 'orb', 'astrolabe', 'cards'].every((id) => under('magician').includes(id)) && under('magician').length === 7, under('magician'));
-		check('the Adventurer has the Journal, its looks and the Lantern', ['journal', 'grove', 'chart', 'logbook', 'lantern'].every((id) => under('adventurer').includes(id)) && under('adventurer').length === 5, under('adventurer'));
+		check('the Magician has the Vambrace, every look over it and the Lantern: all that is projected', ['vambrace', 'reliquary', 'runeforge', 'witchfire', 'orb', 'astrolabe', 'cards', 'lantern'].every((id) => under('magician').includes(id)) && under('magician').length === 8
+			&& under('magician').every((id) => DEVICES[id].projects !== false), under('magician'));
+		check('the Adventurer has the Journal and its looks: the books', ['journal', 'grove', 'chart', 'logbook'].every((id) => under('adventurer').includes(id)) && under('adventurer').length === 4
+			&& under('adventurer').every((id) => (DEVICES[id].base ?? id) === 'journal'), under('adventurer'));
 		check('the Warrior has the two sheets and nothing else', under('warrior').join() === 'shield,banner', under('warrior'));
 		check('each option still says its own name', [...world.select.options].every((o) => o.textContent === game.i18n.localize(DEVICES[o.value].label)));
 	}

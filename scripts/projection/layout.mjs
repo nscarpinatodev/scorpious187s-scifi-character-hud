@@ -24,7 +24,8 @@ export const BOARD = {
 	highrise: { w: 1280, h: 860 },
 	// the Warrior's sheets: the inside of a raised shield, whose boards run on past the board's foot, and a banner hung from its spar
 	shield: { w: 1280, h: 860 },
-	banner: { w: 1280, h: 860 },
+	// the spar and its ties are drawn above the board's head (ornaments.mjs), so the fit leaves them their room
+	banner: { w: 1280, h: 860, over: 38 },
 };
 
 /** The Warrior's two sheets, which lay out alike: the name at the head, the tabs in a row under it, the sheet between two columns. */
@@ -57,8 +58,10 @@ export function dossierHeight(device, x) {
  * Slot rectangles: [x, y, width, height].
  * @param {string} device
  * @param {number} dossier  The dossier's height (dossierHeight()), or 0 when it is not shown.
+ * @param {object} [how]
+ * @param {boolean} [how.reading]  The Journal only: a spread other than the first, whose right-hand page is for reading.
  */
-export function layout(device, dossier = 0) {
+export function layout(device, dossier = 0, { reading = false } = {}) {
 	const extras = dossier > 0;
 	// TRON and the Vambrace stand on a plate as the omni-tool does, and lay out the same way
 	if (device === 'omni' || device === 'tron' || device === 'vambrace') {
@@ -76,13 +79,24 @@ export function layout(device, dossier = 0) {
 		};
 	}
 	/*
-	 * The Journal: an open book (ornaments.mjs). The main body is written on the left page;
-	 * everything else is kept as notes on the right, under the name: hit points beside the
-	 * defenses, the conditions and the dossier below them, and the readout on a card tucked
-	 * into the page. The index tabs are cut into the left page's fore-edge, over the cover's
-	 * overhang.
+	 * The Journal: an open book (ornaments.mjs), with a spread to each tab. The tab is written on
+	 * the left page. On the first spread everything else is kept as notes on the right, under the
+	 * name: hit points beside the defenses, the conditions and the dossier below them, and the
+	 * readout on a card tucked into the page. On every other spread the right page is for
+	 * reading: under a running head (who, their hit points and their defenses) whatever is
+	 * pointed at is written out in full. The index tabs are cut into the pages' fore-edges, over
+	 * the cover's overhang: those of the spreads already turned on the left, the rest on the
+	 * right (JOURNAL.tabs).
 	 */
 	if (device === 'journal') {
+		if (reading) {
+			return {
+				running: [684, 50, 536, 58],
+				readout: [684, 124, 536, 670],
+				projection: [98, 60, 508, 746],
+				nav: [10, 92, 30, 660],
+			};
+		}
 		const d = Math.min(dossier, 140);
 		return {
 			identity: [684, 50, 536, 104],
@@ -92,7 +106,7 @@ export function layout(device, dossier = 0) {
 			extras: [684, 794 - d, 256, d],
 			readout: [966, 486, 250, 304],
 			projection: [98, 60, 508, 746],
-			nav: [10, 92, 38, 660],
+			nav: [10, 92, 30, 660],
 		};
 	}
 	if (device === 'wrist') {
@@ -223,6 +237,22 @@ export function captions(device, c) {
 }
 
 /** The order panels rise in, and how far apart, when the device powers up. */
+/**
+ * The Journal's pages, on the board: where the book lies (styles/projection.css, .jb), each page
+ * of it, and how far apart the leaves of a jump lift when the pages are turned.
+ */
+export const JOURNAL = {
+	book: [40, 34, 1200, 800],
+	page: { l: [40, 34, 600, 800], r: [640, 34, 600, 800] },
+	/** One leaf's turn, and the beat between the leaves of a jump, in ms. */
+	turn: 760,
+	beat: 150,
+	/** The most leaves a jump across several tabs lifts. */
+	leaves: 4,
+	/** The colors of the index tabs, one after another. */
+	tints: ['#e9c9a0', '#c9d6b0', '#e3d39c', '#d7c2a8', '#c8cfc8', '#e6c0b4'],
+};
+
 export const SEQ_ORDER = {
 	projection: 0,
 	identity: 1,
@@ -231,4 +261,5 @@ export const SEQ_ORDER = {
 	effects: 4,
 	extras: 5,
 	readout: 6,
+	running: 1,
 };

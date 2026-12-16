@@ -28,6 +28,8 @@ const results = await page.evaluate(async () => {
 	const wait = (ms) => new Promise((r) => setTimeout(r, ms));
 	const { DeviceChrome: hud, Projection, store } = SFH;
 	store.sequences = false;
+	// these checks look at the pages the moment a tab is pressed: the Journal's page turn has its own test (test-journal-spread.mjs)
+	store.journalTurn = false;
 	const calls = [];
 	const record = (name) => (...args) => { calls.push([name, ...args]); return null; };
 	const last = () => calls.at(-1);
@@ -621,6 +623,8 @@ const results = await page.evaluate(async () => {
 			const spilled = [...body().querySelectorAll('.li, .sec, .sfh-in, .ta, .sfh-rich, .b, .sel')].filter((e) => { const r = e.getBoundingClientRect(); return r.width && (r.left < box.left - 1 || r.right > box.right + 1); });
 			check(`${device} ${t}: nothing runs off the side`, !spilled.length && body().scrollWidth <= body().clientWidth + 1, spilled.slice(0, 4).map((e) => `${e.className}:${e.textContent.trim().slice(0, 20)}`));
 		}
+		// the rests are with the name, which the Journal keeps on its first spread
+		await tab('details');
 		const rests = [...stage().querySelectorAll('[data-act="rest"]')];
 		check(`${device}: the Rest labels fit their buttons`, rests.length === 2 && rests.every((b) => b.scrollWidth <= b.clientWidth + 1 && b.scrollHeight <= b.clientHeight + 1 && getComputedStyle(b).whiteSpace === 'nowrap'), rests.map((b) => [b.scrollWidth, b.clientWidth, b.scrollHeight, b.clientHeight]));
 		const identity2 = stage().querySelector('[data-slot="identity"]');
@@ -769,7 +773,8 @@ const results = await page.evaluate(async () => {
 			for (const label of panel.querySelectorAll('.cell .lbl')) if (label.scrollWidth > label.clientWidth + 1) found.push(`cut: ${label.textContent}`);
 			return found;
 		};
-		const wear = async (device) => { game.settings.set(null, 'device', device); await wait(350); };
+		// on the first tab: the Journal keeps the vitals on its first spread
+		const wear = async (device) => { game.settings.set(null, 'device', device); await wait(350); await tab('details'); };
 		for (const device of ['vambrace', 'reliquary', 'omni', 'gauntlet', 'comm', 'crystal', 'journal', 'tron']) {
 			await wear(device);
 			check(`${device}: the vitals panel holds hit points, hit dice, inspiration, death saves and exhaustion, none cut off or scrolled away`, amiss().length === 0, amiss());

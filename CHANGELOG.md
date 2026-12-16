@@ -5,8 +5,8 @@
 - **Fantasy, sorted three ways: Magician, Adventurer and Warrior.** With Fantasy chosen, the
   device menu lists its devices and looks under those three headings instead of in one run. The
   Vambrace and its looks (Witchfire, the Reliquary and the Runeforge among them) are the
-  Magician's, the Journal and the Grove the Adventurer's, and the Warrior's are the two new
-  devices below. Nothing that was there has gone or changed its name, and a choice already made
+  Magician's, with everything else that is projected; the Journal and the other books are the
+  Adventurer's; and the Warrior's are the two new devices below. Nothing that was there has gone or changed its name, and a choice already made
   is kept.
 - **Two new devices for the Warrior, each a sheet of its own.** The **Raised Shield** is the back
   of a shield held up in front of you: planks and an iron rim, the name on a plate at the top, the
@@ -14,17 +14,53 @@
   to either side. The **War Banner** hangs from a spar: red cloth with everything on it in black
   ink, ruled off in black, the tabs a row of blocks under the name, and what is chosen printed red
   on black. Neither is projected: each is raised from the foot of the screen and lowered again.
-- **Three new looks for the Magician**, over the Vambrace: the **Scrying Orb** (a crystal ball on
+- **Four new looks for the Magician.** Over the Vambrace: the **Scrying Orb** (a crystal ball on
   a brass stand, violet glass), the **Astrolabe** (brass rings and a night sky) and the **Fortune
-  Cards** (black ink on violet card).
-- **Three new looks for the Adventurer.** Over the Journal, the **Chart Case** (blue canvas and
-  sea-chart paper) and the **Smuggler's Log** (black oilskin, black ink on sea-green pages); and
-  the **Lantern**, a brass lantern on a stone sill that throws the sheet in its own warm light.
+  Cards** (black ink on violet card). And the **Lantern**, a brass lantern on a stone sill that
+  throws the sheet in its own warm light.
+- **Two new looks for the Adventurer**, over the Journal: the **Chart Case** (blue canvas and
+  sea-chart paper) and the **Smuggler's Log** (black oilskin, black ink on sea-green pages).
   The Journal's dark interface setting covers the Chart Case and the Smuggler's Log too.
   On the Smuggler's Log a chat message is a slip of pale paper pasted on the green, so a game
   system's colored inks can still be read there.
 - **Black ink on color, one in each group:** the Fortune Cards, the Smuggler's Log and the War
   Banner.
+- **Page edges that look like pages, in each book's own paper.** The leaves under the Journal's
+  open pages were four flat bands of the Journal's cream whatever the look. They are now a stack
+  of thin leaves down each fore-edge and along the foot, cut from the look's own paper: cream in
+  the Journal, greener in the Grove, chart paper in the Chart Case, sea green in the Smuggler's
+  Log. The gutter, the margin rule and the index tabs take the look's paper and ink too.
+- **The Journal has a spread to each tab, and its pages turn.** The book used to keep one
+  right-hand page for every tab. Now only the first tab has that page, with the name, the hit
+  points, the defenses, the conditions and the card of field notes as they were. Every other
+  tab has the right-hand page for reading: point at a row of the list and it is written out
+  there in full, in type large enough to read, with its buttons, where it used to be squeezed
+  onto the card. The row being read is marked on the list, and each spread keeps its own
+  reading for when you turn back to it. Across the top of a reading page a running head says
+  whose book it is and how they stand: level, how many conditions are on them, hit points (typed
+  there as on the first page, and right-clicked for the maximum and the temporary pool), armor
+  and the saves, which are rolled from there. The name turns back to the first page.
+  Going from one tab to another turns the pages between them: the leaf lifts off one side and
+  comes down on the other with the old page on its face and the new one on its back, and a jump
+  across several tabs riffles up to four leaves a beat apart. The index tabs turn with their
+  pages, so the tabs of the spreads already turned are on the left edge and the rest on the
+  right, and the stack of leaves under each page thickens and thins to match. A new setting,
+  **Turn the Journal's pages**, turns the animation off; it is never played for someone whose
+  system asks for less motion. The Grove, the Chart Case and the Smuggler's Log do all of this
+  too, in their own paper.
+- **The Journal's writing no longer flashes as the book opens.** When the book came out of the
+  bag and its writing bloomed in from the spine, the index tabs, and now and then a panel far
+  from the spine, showed for a moment before the ink had reached them, went again, and then
+  came in as they should. The bloom was a mask to each panel, each laid about the spine, and a
+  browser draws such a mask onto a small panel it lies wholly outside of. It is one mask over
+  all the writing now, so nothing shows until the ink gets there.
+- **The Journal's shadow is soft all the way round.** The book throws a shadow wider than the
+  board it is drawn on, and the board's edge cut it off in a hard line down each side and along
+  the foot. Nothing cuts the book off now, so the shadow fades out as it should, and the cover
+  is whole as it swings open.
+- **PF2e HUD's token HUD goes behind the projection.** The panels PF2e HUD sets around a token
+  were drawn over the open sheet when the token was under it. While the projection is up they
+  are behind it, as the token is, and where the sheet does not cover them they show as before.
 
 - **Pathfinder and Starfinder chat that can be read on the device's cards.** PF2e (and SF2e,
   built on it) inks its chat for parchment, in colors fixed in its own stylesheet: a success in

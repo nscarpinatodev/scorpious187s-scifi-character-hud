@@ -224,6 +224,22 @@ const dark = await page.evaluate(async () => {
 		hud.setPower(true, { silent: true });
 		await wait(500);
 		const before = { hot: ui('--sfh-hot'), bg: ui('--sfh-bg-rgb'), paper: paper() };
+		// the leaves under the open pages, at each fore-edge and along the foot, are cut from the same paper
+		{
+			const rgb = (css) => (css.match(/color\(srgb ([\d.]+) ([\d.]+) ([\d.]+)/) ?? []).slice(1).map((v) => Math.round(v * 255));
+			const hex = paper().match(/[0-9a-f]{2}/gi).map((h) => parseInt(h, 16));
+			const edges = [...document.querySelectorAll('#sfh-projection .jb-edges')];
+			const inks = edges.flatMap((el) => ['::before', '::after'].map((part) => rgb(getComputedStyle(el, part).backgroundImage)));
+			// its lightest line is the paper mixed a third of the way to white: no further from the paper than that in any channel
+			check(`${id}: the page edges are the look's own paper`, edges.length === 2 && inks.length === 4 && inks.every((c) => c.length === 3 && c.every((v, i) => v >= hex[i] && v - hex[i] <= (255 - hex[i]) * 0.36 + 2)), [paper(), inks]);
+			check(`${id}: and no band of another paper is left on the pages`, [...document.querySelectorAll('#sfh-projection .jb-page')].every((el) => getComputedStyle(el).boxShadow === 'none'));
+			const tab = document.querySelector('#sfh-projection .navb.idx:not(.on)');
+			const lum = (c) => { const [r, g, b] = c.map((v) => { v /= 255; return v <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4; }); return 0.2126 * r + 0.7152 * g + 0.0722 * b; };
+			const any = (css) => { const m = css.match(/color\(srgb ([\d.]+) ([\d.]+) ([\d.]+)/); return m ? m.slice(1).map((v) => v * 255) : css.match(/[\d.]+/g).slice(0, 3).map(Number); };
+			const [ink, ground] = [any(getComputedStyle(tab).color), any(getComputedStyle(tab).backgroundColor)];
+			const ratio = (lum(ground) + 0.05) / (lum(ink) + 0.05);
+			check(`${id}: an index tab can be read`, ratio >= 4.5, +ratio.toFixed(2));
+		}
 		await game.settings.set(null, 'journalDark', true);
 		await wait(100);
 		check(`${id} in the dark: the page says so`, document.body.dataset.sfhDark === 'on');

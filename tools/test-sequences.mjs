@@ -119,6 +119,9 @@ const journal = () => page.evaluate(async () => {
 	const scale = (el) => new DOMMatrix(getComputedStyle(el).transform).d;
 	const panels = () => [...stage().querySelectorAll('.slot, .navb')];
 	const masked = (el) => getComputedStyle(el).maskImage !== 'none';
+	// all the writing is under one mask, on what holds the panels and the tabs: a mask to each was
+	// drawn onto the small ones it lay outside of, and the index tabs flashed as it began
+	const writing = () => stage().querySelector(':scope > .foldwrap');
 	const shut = () => shown(flap()) && lift(straps()) === 0;
 	// what else is kept in the bag: packed down behind its front while the flap is shut, up out of
 	// its mouth once the flap is away, in the art's back and in the projection's copy of it
@@ -151,7 +154,7 @@ const journal = () => page.evaluate(async () => {
 	check(`${tag}the book waits small, inside the bag`, Math.abs(scale(book()) - 0.45) < 1e-3 && lift(book()) > 600, getComputedStyle(book()).transform);
 	const layer = book().parentElement;
 	check(`${tag}it is cut off at the mouth`, getComputedStyle(layer).clipPath.includes('862px'), getComputedStyle(layer).clipPath);
-	check(`${tag}the writing waits unseen`, panels().every(masked));
+	check(`${tag}the writing waits unseen`, masked(writing()) && parseFloat(getComputedStyle(writing()).maskSize) === 0 && panels().length > 6 && panels().every((el) => writing().contains(el) && !masked(el)), getComputedStyle(writing()).maskSize);
 	check(`${tag}the bag's back is drawn under the book`, copy() && copy().compareDocumentPosition(stage()) & Node.DOCUMENT_POSITION_FOLLOWING);
 	const a = art().getBoundingClientRect(), b = copy().getBoundingClientRect();
 	check(`${tag}exactly where the art's is`, ['left', 'top', 'width', 'height'].every((k) => Math.abs(a[k] - b[k]) < 0.5), { art: [a.left, a.top, a.width], copy: [b.left, b.top, b.width] });
@@ -169,11 +172,12 @@ const journal = () => page.evaluate(async () => {
 	await wait(1900); // 3.6s: open, the writing about to fade in
 	check(`${tag}open by 3.6s`, Math.abs(scale(book()) - 1) < 1e-3 && Math.abs(lift(book())) < 0.5, getComputedStyle(book()).transform);
 	await wait(700); // 4.4s: fading in from the spine
-	const main = stage().querySelector('[data-slot="projection"]');
-	check(`${tag}the writing fades in from the spine`, masked(main) && parseFloat(getComputedStyle(main).maskSize) > 0, getComputedStyle(main).maskSize);
+	const bloom = getComputedStyle(writing());
+	const [bx, by] = bloom.maskPosition.split(' ').map(parseFloat);
+	check(`${tag}the writing fades in from the spine`, masked(writing()) && parseFloat(bloom.maskSize) > 0 && Math.abs(bx + parseFloat(bloom.maskSize) / 2 - 640) < 1 && Math.abs(by + parseFloat(bloom.maskSize) / 2 - 434) < 1, [bloom.maskSize, bloom.maskPosition]);
 	await wait(1800); // past the end
 	check(`${tag}the sequence is over by 6s`, !stage().classList.contains('sfh-seq-on'));
-	check(`${tag}every panel is written, unmasked`, panels().every((el) => !masked(el) && shown(el)));
+	check(`${tag}every panel is written, unmasked`, !masked(writing()) && panels().every((el) => !masked(el) && shown(el)));
 	check(`${tag}the back stays behind the open book`, copy() && artBack() === 'hidden');
 
 	hud.toggle();

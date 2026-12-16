@@ -30,6 +30,8 @@ const results = await page.evaluate(async () => {
 	const wait = (ms) => new Promise((r) => setTimeout(r, ms));
 	const { DeviceChrome: hud, Projection, store } = SFH;
 	store.sequences = false;
+	// these checks look at the pages the moment a tab is pressed: the Journal's page turn has its own test (test-journal-spread.mjs)
+	store.journalTurn = false;
 	const calls = [];
 	const record = (name) => (...args) => { calls.push([name, ...args]); return null; };
 	const last = () => calls.at(-1);
@@ -386,6 +388,9 @@ const results = await page.evaluate(async () => {
 	actor.name = 'Tanik the Wizard of the Western Tower';
 	game.settings.set(null, 'device', 'journal');
 	await wait(300);
+	// the name heads the Journal's first spread; the others carry it in their running head
+	stage().querySelector('.navb.idx').click();
+	await wait(120);
 	const who = stage().querySelector('.jn-who .nm');
 	const lines = Math.round(who.getBoundingClientRect().height / parseFloat(getComputedStyle(who).lineHeight));
 	check('the Journal fits a long name to its page: smaller, on two lines at most', who.scrollWidth <= who.clientWidth + 1 && parseFloat(getComputedStyle(who).fontSize) < 42 && lines <= 2, [who.scrollWidth, who.clientWidth, getComputedStyle(who).fontSize, lines]);
@@ -417,6 +422,9 @@ const results = await page.evaluate(async () => {
 			const spilled = [...body().querySelectorAll('.li, .sec, .sfh-in, .ta, .sfh-rich, .b, .sel')].filter((e) => { const r = e.getBoundingClientRect(); return r.width && (r.left < box.left - 1 || r.right > box.right + 1); });
 			check(`${device} ${t}: nothing runs off the side`, !spilled.length && body().scrollWidth <= body().clientWidth + 1, spilled.slice(0, 4).map((e) => `${e.className}:${e.textContent.trim().slice(0, 20)}`));
 		}
+		// the panels about the character are on every tab's page but the Journal's, which keeps them on its first spread
+		stage().querySelector('.navb[data-act="tab"]').click();
+		await wait(80);
 		for (const slot of ['vitals', 'defenses', 'effects']) {
 			const el = stage().querySelector(`[data-slot="${slot}"]`);
 			check(`${device} ${slot}: nothing prints as an object`, !/\[object|undefined|NaN/.test(el.textContent), el.textContent.match(/.{0,30}(\[object|undefined|NaN).{0,20}/)?.[0]);

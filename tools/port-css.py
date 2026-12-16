@@ -1,6 +1,10 @@
 """
 Generate styles/projection.css from the approved mock-up.
 
+NOT TO BE RUN AS IT STANDS: styles/projection.css has been edited by hand since it was last
+generated (the menus, Outgunned's rules), and running this writes over those edits. It is kept
+for the record of how the file was first made.
+
 design/1-head.html is the mock-up's own stylesheet — the one the design was signed off
 against. Rather than re-typing it (and drifting from it, which is what went wrong before),
 it is transformed mechanically:

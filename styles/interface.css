@@ -1643,6 +1643,16 @@ body[data-sfh-device] #ui-left:has(#pf2e-hud-persistent) {
 }
 
 /*
+ * PF2e HUD's token HUD, the panels it sets around a token, is an application of its own, stacked
+ * as a window is: over everything, the projection too. The projection stands in front of the
+ * scene, so while it is up, what belongs to a token goes behind it as the token does. PF2e HUD
+ * writes the depth on the element itself, which is why this has to insist.
+ */
+body[data-sfh-device]:has(#sfh-projection.sfh-visible) #pf2e-hud-token {
+	z-index: calc(var(--z-index-app, 60) - 3) !important;
+}
+
+/*
  * The Playlists tab's own headers, Volume Controls and Currently Playing: Foundry paints them in its
  * darkest color with light lettering, which on a page is dark ink on a dark band. They are drawn
  * as the folder rows are, in the device's highlight with its brightest ink.

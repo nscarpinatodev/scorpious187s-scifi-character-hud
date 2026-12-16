@@ -137,7 +137,7 @@ export const CHART = {
 	emboss: rose(640, 750, 13),
 };
 
-/* ---------------------------------------------------------------- Adventurer: the Lantern */
+/* ---------------------------------------------------------------- Magician: the Lantern */
 
 /*
  * A lantern set down on the dungeon's flagstones, with a coil of rope and a key beside it. The

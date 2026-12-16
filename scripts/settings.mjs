@@ -132,6 +132,15 @@ export function registerSettings(onDeviceChange, onControlIconsChange, onFontCha
 		onChange: () => onDeviceChange?.(),
 	});
 
+	// The Journal has a spread to each tab, and turns its pages from one to another.
+	mine(S.journalTurn, {
+		name: 'SFH.Settings.JournalTurn',
+		hint: 'SFH.Settings.JournalTurnHint',
+		config: true,
+		type: Boolean,
+		default: true,
+	});
+
 	mine(S.controlIcons, {
 		name: 'SFH.Settings.ControlIcons',
 		hint: 'SFH.Settings.ControlIconsHint',

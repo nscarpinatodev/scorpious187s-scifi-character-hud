@@ -249,6 +249,8 @@ body[data-sfh-device][data-sfh-look="grove"] :is(#ui-left, #ui-right, #ui-middle
 	--text: #232a18; --bright: #141a0d; --dim: #4a5438;
 	--good: #3f6b2a;
 	--jb-l1: #3f5a2a; --jb-l2: #2a4019; --jb-l3: #1a2a10; --jb-paper: #e9e4c6;
+	/* the index tabs lean toward the page's green, in its ink */
+	--jb-tabs: 30%; --jb-tabink: #2c381c; --jb-tabline: rgba(60, 76, 40, .45);
 }
 
 /* leaves pressed between the pages: one sticking out past the fore-edge, a small one on the left page */
@@ -668,8 +670,8 @@ body[data-sfh-power="off"][data-sfh-look="lonestar"] #sfh-band { filter: none; }
    The fantasy groups: looks for the Magician and the Adventurer.
 
      Magician    the Scrying Orb, the Astrolabe, the Fortune Cards   (over the Vambrace)
-     Adventurer  the Chart Case, the Smuggler's Log   (over the Journal)
                  the Lantern                          (over the omni-tool's layout)
+     Adventurer  the Chart Case, the Smuggler's Log   (over the Journal)
 
    The Warrior's two sheets are devices of their own (styles/warrior.css). The Fortune
    Cards and the Smuggler's Log are the dark ones: black ink on a strong color, each
@@ -816,6 +818,8 @@ body[data-sfh-device][data-sfh-look="chart"] :is(#ui-left, #ui-right, #ui-middle
 	--line: rgba(40, 64, 88, .45); --line2: rgba(40, 64, 88, .16);
 	--text: #18283a; --bright: #0c1a28; --dim: #44566a; --acc: #8a3a1c; --accbg: rgba(138, 58, 28, .12);
 	--jb-l1: #2c4a60; --jb-l2: #1c3444; --jb-l3: #10222e; --jb-paper: #e8e4ce;
+	/* the index tabs lean toward the chart's paper, in its navy */
+	--jb-tabs: 30%; --jb-tabink: #1c2e44; --jb-tabline: rgba(40, 64, 88, .45);
 }
 /* the graticule of a chart under the writing of the left-hand page, and a compass rose where it is bare */
 #sfh-projection .sfh-stage[data-device][data-look="chart"] .jb-page.l::after {
@@ -861,11 +865,13 @@ body[data-sfh-device][data-sfh-look="logbook"]:not([data-sfh-dark="on"])[data-sf
 	--line: rgba(4, 20, 18, .65); --line2: rgba(4, 20, 18, .26);
 	--text: #07110f; --bright: #000000; --dim: #0a1f1c; --acc: #3a0a10; --accbg: rgba(58, 10, 16, .12); --good: #04200c; --bad: #4a0008;
 	--jb-l1: #2a2c2e; --jb-l2: #17191a; --jb-l3: #0a0b0c; --jb-paper: #469e92;
+	/* the index tabs are the dyed paper too, each a shade of its own, in black */
+	--jb-tabs: 62%; --jb-tabink: #07110f; --jb-tabline: rgba(4, 20, 18, .6);
 }
 #sfh-projection .sfh-stage[data-device][data-look="logbook"] .pr-paragon { --pr: #0a2450; }
 #sfh-projection .sfh-stage[data-device][data-look="logbook"] .pr-renegade { --pr: #480606; }
 
-/* ---------------------------------------------------------------- Adventurer: the Lantern */
+/* ---------------------------------------------------------------- Magician: the Lantern */
 /* lamplight in the dark: warm black panels, amber lines, and the beam is the lantern's own */
 /* the omni-tool's hologram dressing has no place by lamplight: no scan lines, no hexagons, no clipped corners */
 #sfh-projection .sfh-stage[data-device][data-look="lantern"] {
