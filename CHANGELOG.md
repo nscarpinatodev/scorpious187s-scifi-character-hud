@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 1.10.0 — 2026-12-16
 
 - **Fantasy, sorted three ways: Magician, Adventurer and Warrior.** With Fantasy chosen, the
   device menu lists its devices and looks under those three headings instead of in one run. The

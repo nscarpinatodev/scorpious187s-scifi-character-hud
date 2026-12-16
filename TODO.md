@@ -56,7 +56,22 @@ and links in chat can be read. Outgunned and the High-rise were seen in Foundry 
 GM, on a Hero made for the test; the three fixes on the harnesses. Not run as a player in
 Outgunned, and not on Foundry 13. Mock-ups of two more layouts (Vault, Newscast) and three
 looks (Case file, Enforcer visor, Corporate mainframe) are in design/ and tools/mockup-80s.mjs,
-not built.
+not built. Then 1.10.0 on 2026-12-16: Fantasy sorted under Magician, Adventurer and Warrior in
+the device menu; two new devices for the Warrior, the Raised Shield and the War Banner, each a
+sheet of its own; six new looks (the Scrying Orb, the Astrolabe, the Fortune Cards and the
+Lantern for the Magician, the Chart Case and the Smuggler's Log for the Adventurer); the
+Journal with a spread to each tab, a reading page on the right of every tab but the first,
+index tabs on both edges and pages that turn (a setting turns the turning off); page edges cut
+from each book's own paper; PF2e and SF2e chat that can be read on every device's cards, and
+chat set a step larger; and PF2e HUD's token HUD behind the projection. PF2e's chat was
+measured in Foundry 14.371 as the GM. The Journal's spreads and page turn were looked at in
+Foundry 14 by Nick, in a PF2e world as the GM, from whose recordings four faults were mended
+(the index tabs flashing as the book opened, PF2e HUD's token HUD over the sheet, a page in
+the air taking the next spread's dress, and the book's shadow cut off at rest); those four
+mends were checked on the harnesses and then by him. Not run as a player, in 5e or D35E in
+Foundry, or on Foundry 13. Two more Warrior layouts (Guarded Blade, Great Helm) are mock-ups
+only. `tools/test-carousel.mjs` fails now and then at "with Calendaria's HUD in its place, it
+steps down below it" (it waits 120 ms for the step); it did so before this release too.
 
 Everything built so far has been seen in Foundry and is good: the looks, fantasy and sci-fi, with
 their own openings; the Journal's satchel, its clutter and flap, and its interface in the dark;
