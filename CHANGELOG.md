@@ -1,5 +1,14 @@
 # Changelog
 
+## Unreleased
+
+- **A redraw no longer sends the side panels' lists back to the top.** The projection is redrawn
+  whole whenever the character changes: a roll, a change by the GM, a condition gained from
+  someone's aura as they walk past. The main panel kept its place through that, but a list
+  scrolled in a panel beside it (the conditions and effects) jumped back to its top every time.
+  Everything scrolled keeps its place now, on every device, through a redraw and a change of
+  tab. A tab's own body still starts at its top when you turn to another.
+
 ## 1.10.0 — 2026-12-16
 
 - **Fantasy, sorted three ways: Magician, Adventurer and Warrior.** With Fantasy chosen, the

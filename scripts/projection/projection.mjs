@@ -680,6 +680,8 @@ export class Projection {
 		const previous = stage.querySelector('.proj-b');
 		const scrolled = previous ? { key: previous.dataset.key, top: previous.scrollTop } : null;
 		const readTo = document.getElementById('sfh-readout')?.scrollTop ?? 0;
+		// and of everything else that was scrolled: the lists in the panels to either side
+		const places = this.#places(stage);
 		// the old markup is about to go, and the focus with it
 		const quickHadFocus = document.activeElement?.matches?.('#sfh-projection [data-browse]');
 
@@ -771,10 +773,13 @@ export class Projection {
 		document.fonts?.ready?.then(() => fitCells(stage));
 		document.getElementById('sfh-readout')?.scrollTo({ top: readTo });
 		this.#fillReadout();
-		const restore = () => {
+		const restore = (filled = false) => {
 			this.#restoreQuick(quickHadFocus);
 			const next = stage.querySelector('.proj-b');
 			if (scrolled && next && next.dataset.key === scrolled.key) next.scrollTop = scrolled.top;
+			// once the tab's own body has come in, only what is inside it was replaced: the lists
+			// beside it may have been scrolled since, and stay where the player has them
+			this.#putBack(stage, filled ? places.filter((place) => place.tab !== null) : places);
 			this.#markReading(stage);
 		};
 		restore();
@@ -790,7 +795,7 @@ export class Projection {
 				return;
 			}
 			next.innerHTML = html;
-			restore();
+			restore(true);
 			return this.#decorate(actor, stage, token);
 		}, (err) => {
 			console.error(`${MOD} | the "${tab.id}" tab could not be read`, err);
@@ -826,6 +831,47 @@ export class Projection {
 				show('<p class="dimc">The search could not be run. See the console for details.</p>');
 			}
 		}, 200);
+	}
+
+	/**
+	 * Where everything scrolled in the panels stands, so a redraw can put it back. A redraw
+	 * replaces every panel, and anything may cause one: a condition gained from someone else's
+	 * aura as they walk past, a roll, a change made by the GM. The main panel's body and the
+	 * readout are kept by render() itself; this is the rest, the lists in the panels to either
+	 * side and anything scrolled inside a tab's own body. Each is known by its panel and its
+	 * place among that panel's elements of the same kind.
+	 */
+	static #places(stage) {
+		const places = [];
+		const tab = stage.querySelector('.proj-b')?.dataset.key ?? '';
+		for (const slot of stage.querySelectorAll(':scope > .foldwrap [data-slot]')) {
+			for (const el of [slot, ...slot.querySelectorAll('*')]) {
+				if (!el.scrollTop || el.matches('.proj-b, #sfh-readout')) continue;
+				const kind = el === slot ? null : el.localName + [...el.classList].map((c) => `.${CSS.escape(c)}`).join('');
+				places.push({
+					slot: slot.dataset.slot,
+					kind,
+					at: kind ? [...slot.querySelectorAll(kind)].indexOf(el) : 0,
+					top: el.scrollTop,
+					// what is inside a tab's body belongs to that tab, and the readout to what it is showing
+					tab: el.closest('.proj-b') ? tab : null,
+					read: slot.dataset.slot === 'readout' ? [this.#showing] : null,
+				});
+			}
+		}
+		return places;
+	}
+
+	/** Put back what #places found, where the same panel is still showing the same thing. */
+	static #putBack(stage, places) {
+		for (const place of places) {
+			const slot = stage.querySelector(`:scope > .foldwrap [data-slot="${place.slot}"]`);
+			if (!slot) continue;
+			if (place.tab !== null && (slot.querySelector('.proj-b')?.dataset.key ?? '') !== place.tab) continue;
+			if (place.read && place.read[0] !== this.#showing) continue;
+			const el = place.kind ? slot.querySelectorAll(place.kind)[place.at] : slot;
+			if (el && el.scrollTop !== place.top) el.scrollTop = place.top;
+		}
 	}
 
 	/** Put the quick search back after a re-render: adding an item is what causes one. */
