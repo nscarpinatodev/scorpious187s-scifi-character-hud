@@ -78,7 +78,9 @@ top each time the character changed. Checked on the harness (`tools/test-scroll-
 not in Foundry. It came from a report about the Pip-Boy, a separate module, whose own fault
 was mended there in its 1.7.1. Then 1.11.0 on 2026-12-22: Foundry 14 required, and requests to the
 GM's client are judged by the sender the server reports. Checked on the harness
-(`tools/test-socket.mjs`), not in Foundry with a second player.
+(`tools/test-socket.mjs`), not in Foundry with a second player. Then 1.12.0 on 2026-12-22: the
+scene bar's preview and a click in the Scenes tab can open a scene in the Compendium Scene Viewer,
+for the GM. Checked in a test page with both modules' own code, not in Foundry.
 
 Everything built so far has been seen in Foundry and is good: the looks, fantasy and sci-fi, with
 their own openings; the Journal's satchel, its clutter and flap, and its interface in the dark;

@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 1.12.0 — 2026-12-22
 
 - **Full preview, from the scene bar.** With Scorpious187's Compendium Scene Viewer active, a
   scene's preview has a button that opens the whole scene in a window, with its tokens, walls and
