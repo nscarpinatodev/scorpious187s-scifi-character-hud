@@ -248,7 +248,8 @@ export function registerSettings(onDeviceChange, onControlIconsChange, onFontCha
 		default: true,
 	});
 
-	// what a click on a scene in the sidebar's Scenes tab does; Shift+click does the other
+	// what a click on a scene in the sidebar's Scenes tab does; Shift+click does the other.
+	// Opening its preview is added for those who can (offerPreviewOnClick)
 	mine(S.sceneClick, {
 		name: 'SFH.Settings.SceneClick',
 		hint: 'SFH.Settings.SceneClickHint',

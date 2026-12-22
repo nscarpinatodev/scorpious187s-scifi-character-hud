@@ -203,7 +203,9 @@ and legendary actions and resistance.
   D&D 5e sheets as well as in the projection, and each has a setting to switch it off.
 - **A scene bar** in place of Foundry's scene list: the scenes in navigation across the top left,
   a drawer of every scene by folder with a search, and a preview of each one with Preload,
-  Activate, Pull all and the rest. It keeps clear of Calendaria's HUD at the top center.
+  Activate, Pull all and the rest. It keeps clear of Calendaria's HUD at the top center. With
+  Scorpious187's Compendium Scene Viewer active, the GM's preview also has **Full preview**, which
+  opens the whole scene in a window without going to it.
 - **A carousel combat tracker**, if you turn it on: the turn order as a row of portraits across
   the top of the screen, in your device's style, with the current turn on the left or centered, as
   you choose. Hover to light a token, click to pan to it, double-click for its sheet, right-click
@@ -251,7 +253,7 @@ first time you load it.
 | The Journal's interface in the dark | user | With the Adventurer's Journal, the Grove, the Chart Case or the Smuggler's Log, the sidebar, chat, player list, controls, scene bar and turn order in dark leather with pale ink instead of paper. The journal itself stays paper. Off by default. |
 | Chat cards in the device's colors | user | Draws chat messages and rolls on the device's panels. Off keeps Foundry's parchment, if a system's or module's cards are hard to read this way. |
 | Heading font, Text font, Number font | user | Your own font in place of the device's. Type its name; the settings window suggests the fonts it finds. Empty keeps the device's. |
-| Clicking a scene in the Scenes tab | user | Views the scene (Shift+click opens its configuration), or Foundry's way round. |
+| Clicking a scene in the Scenes tab | user | Views the scene (Shift+click opens its configuration), or Foundry's way round. A GM with Scorpious187's Compendium Scene Viewer active can also have it open the scene's preview (Shift+click then goes to the scene). |
 | Carousel combat tracker | user | Also shows the turn order as portraits across the top of the screen. Off by default. |
 | Carousel layout | user | The current turn on the left, or centered with who just went on its left. |
 | Carousel size | user | How large the carousel is, from 50% to 200%. |

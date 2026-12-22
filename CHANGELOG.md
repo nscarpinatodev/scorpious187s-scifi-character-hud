@@ -1,5 +1,15 @@
 # Changelog
 
+## Unreleased
+
+- **Full preview, from the scene bar.** With Scorpious187's Compendium Scene Viewer active, a
+  scene's preview has a button that opens the whole scene in a window, with its tokens, walls and
+  lighting, without going there. The window has View Scene and Activate Scene for when it is the
+  right one. GM only.
+- **The Scenes tab can open that preview too.** "Clicking a scene in the Scenes tab" has a third
+  choice for a GM with the viewer active: a click opens the preview, and Shift+click goes straight
+  to the scene. What a click does now is unchanged until you choose it.
+
 ## 1.11.0 — 2026-12-22
 
 - **Foundry 14 is now required.** On Foundry 13, stay on 1.10.1.

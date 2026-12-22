@@ -1,6 +1,7 @@
 import { EL, MOD, S, gameStarted } from '../constants.mjs';
 import { esc } from '../projection/helpers.mjs';
 import { topObstacles, watchObstacles } from './obstacles.mjs';
+import { sceneViewer } from './scene-viewer.mjs';
 
 /**
  * The scene bar: Foundry's scene navigation as a bar across the top left, in the device's style,
@@ -397,6 +398,7 @@ export class SceneBar {
 			gm ? button('pull', esc(l('SFH.Scenes.Pull')), l('SFH.Scenes.PullHint')) : '',
 			gm ? button('initial', esc(l('SFH.Scenes.Initial')), l(scene.isView ? 'SFH.Scenes.InitialHint' : 'SFH.Scenes.InitialNotViewed'), { disabled: !scene.isView }) : '',
 			gm ? button('config', esc(l('SFH.Scenes.Configure')), l('SFH.Scenes.ConfigureHint')) : '',
+			sceneViewer() ? button('full', esc(l('SFH.Scenes.FullPreview')), l('SFH.Scenes.FullPreviewHint')) : '',
 			gm ? button('nav', esc(l(this.buttonOnly ? (scene.navigation ? 'SFH.Scenes.OutOfNavigation' : 'SFH.Scenes.IntoNavigation') : (scene.navigation ? 'SFH.Scenes.OutOfBar' : 'SFH.Scenes.IntoBar'))), l('SFH.Scenes.NavHint')) : '',
 			gm && scene.journal ? button('notes', esc(l('SFH.Scenes.Notes')), l('SFH.Scenes.NotesHint')) : '',
 		].join('');
@@ -578,6 +580,10 @@ export class SceneBar {
 			case 'back': return game.scenes.get(this.#previous)?.view();
 			case 'view': return shown?.view();
 			case 'activate': return shown?.activate();
+			case 'full':
+				// out of the way of the window it opens
+				this.#hideCard();
+				return shown && sceneViewer()?.openPreview(shown);
 			case 'preload': return shown && this.#preload(shown);
 			case 'pull': return shown?.pullUsers(game.users);
 			case 'initial': return shown && this.#captureView(shown);

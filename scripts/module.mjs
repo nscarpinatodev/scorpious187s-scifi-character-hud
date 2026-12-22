@@ -9,6 +9,7 @@ import { watchPlacement } from './interface/placement.mjs';
 import { Carousel } from './interface/carousel.mjs';
 import { SceneBar } from './interface/scenes.mjs';
 import { viewScenesOnClick } from './interface/scene-directory.mjs';
+import { offerPreviewOnClick } from './interface/scene-viewer.mjs';
 import { addVolumeCheck, onVolumeMessage } from './interface/volumes.mjs';
 import { splitDevicePicker } from './interface/device-picker.mjs';
 import { markMessage } from './interface/chat-modes.mjs';
@@ -191,6 +192,7 @@ Hooks.on('controlToken', () => {
 
 /* Fallout 2d20's AP tracker, wherever the system draws it, rides on the device beside the macro bar. */
 Hooks.once('setup', () => adoptApTracker());
+Hooks.once('setup', () => offerPreviewOnClick());
 Hooks.on('renderAPTrackerV2', () => {
 	if (holdApTracker()) DeviceChrome.fit();
 });

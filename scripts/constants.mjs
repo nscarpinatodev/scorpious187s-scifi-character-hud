@@ -93,7 +93,7 @@ export const S = {
 	sceneBarStartCollapsed: 'sceneBarStartCollapsed', // user — collapsed each time Foundry loads
 	sceneBarCombat: 'sceneBarCombat', // user — collapsed while an encounter runs
 	sceneBarHover: 'sceneBarHover', // user — collapsed, it opens under the pointer
-	sceneClick: 'sceneClick',       // user — a click in the Scenes tab: 'view' the scene | 'configure' it
+	sceneClick: 'sceneClick',       // user — a click in the Scenes tab: 'view' the scene | 'configure' it | 'preview' it (GM, with the Compendium Scene Viewer)
 	projScale: 'projScale',       // user — wrist and EVA projection size, % of the free space
 	journalScale: 'journalScale', // user — the Journal's book size, % of the room it could take
 	journalTurn: 'journalTurn',   // user — the Journal's pages turn from one tab to another
