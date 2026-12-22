@@ -2,7 +2,7 @@ import { esc, sgn, lbl, rollBtn, actBtn, nameBtn, ro } from '../projection/helpe
 import { MOD } from '../constants.mjs';
 
 /**
- * D&D 3.5e: the "Dungeons & Dragons 3.5 SRD" system (D35E 3.x, Foundry 13 and 14).
+ * D&D 3.5e: the "Dungeons & Dragons 3.5 SRD" system (D35E 3.x, Foundry 14).
  *
  * Same contract as the other adapters: read the numbers, and hand every press back to the
  * system — `rollSkill`, `rollSavingThrow`, `rollAbility`, `rollBAB`, `item.use()` — with the

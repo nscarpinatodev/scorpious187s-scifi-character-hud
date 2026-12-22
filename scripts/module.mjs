@@ -52,7 +52,7 @@ const STYLES = [
 ];
 
 /**
- * Whether a stylesheet is already on the page: linked, or, as Foundry 13 and 14 bring in a
+ * Whether a stylesheet is already on the page: linked, or, as Foundry brings in a
  * module's styles, pulled in by an `@import` in one of its own sheets.
  */
 function hasStyle(href) {

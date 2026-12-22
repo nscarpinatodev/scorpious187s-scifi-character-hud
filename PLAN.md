@@ -1,6 +1,6 @@
 # Scorpious187's HUD UI for 5e and PF2e/SF2e — Plan
 
-A Foundry VTT v13–v14 module that dresses the **interface** as the device the character is
+A Foundry VTT v14 module that dresses the **interface** as the device the character is
 wearing: the Mass Effect **omni-tool**, a synthwave **wrist computer**, the Command & Conquer
 **EVA** console, and a **TRON** identity disc. It supports PF2e, SF2e and D&D 5e.
 
@@ -178,11 +178,10 @@ its currency dialog to modules, only to buttons on the character sheet, so the a
 those buttons: on the open sheet, or on one drawn out of sight for the moment it takes. If a button
 cannot be found the sheet is left showing, so there is still a way to it.
 
-**Done — clearing the canvas.** On Foundry 14 every system places areas through
+**Done — clearing the canvas.** Every system places areas through
 `canvas.regions.placeRegion` or `placeRegions`, from the projection, a sheet or a chat card, so
 those two are wrapped: the HUD clears until the promise settles, and arguments, results and errors
-pass through untouched. Foundry 13 places templates on their own layer, so there the layer's
-activate and deactivate hooks do the same. It is kept apart from the hide key: no notice, no
+pass through untouched. It is kept apart from the hide key: no notice, no
 restore key, and a HUD the player hid stays hidden.
 
 **Done — fonts.** The devices' typefaces ship in `fonts/`, so nothing is fetched to draw
