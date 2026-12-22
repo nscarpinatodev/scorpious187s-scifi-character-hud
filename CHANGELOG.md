@@ -9,6 +9,9 @@
 - **The Scenes tab can open that preview too.** "Clicking a scene in the Scenes tab" has a third
   choice for a GM with the viewer active: a click opens the preview, and Shift+click goes straight
   to the scene. What a click does now is unchanged until you choose it.
+- **The Mass Effect dossier reads shields only from the Mass Effect conversion.** The standalone
+  Shield Automation module is now part of the conversion, so the dossier no longer reads it. If you
+  use that module without the conversion, the dossier no longer appears.
 
 ## 1.11.0 — 2026-12-22
 
