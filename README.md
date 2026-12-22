@@ -4,7 +4,7 @@ Turns the Foundry VTT interface into the device your character is wearing — a 
 omni-tool**, a **synthwave wrist computer**, a **Command & Conquer EVA console**, or a **TRON
 identity disc** — or, for fantasy games, an **Adventurer's Journal** opened across the table or a
 **Runic Vambrace** whose runes weave the sheet in spell-light, or, for action games, a **High-rise**
-whose floors are the sheet's tabs, on Foundry v13–v14.
+whose floors are the sheet's tabs, on Foundry v14.
 
 The foot of the screen becomes the device, Foundry's macro bar rides on it, and the device's
 switch raises a projected character sheet over the canvas.
@@ -25,7 +25,7 @@ https://github.com/nscarpinatodev/scorpious187s-scifi-character-hud/releases/lat
 
 ### Requirements
 
-- Foundry VTT **v13+** (verified on **v14**)
+- Foundry VTT **v14**
 - **[Scorpious187's Module Library](https://github.com/nscarpinatodev/scorpious187s-lib)**
 - One of: **PF2e** 7.0+, **SF2e** 1.0+, **D&D 5e** 5.0+, **D&D 3.5e** (the "Dungeons & Dragons
   3.5 SRD" system, D35E) 3.0+, **Outgunned** 14.0+, or **Fallout 2d20** 11.0+ (see below)
