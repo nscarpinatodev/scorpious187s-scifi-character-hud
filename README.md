@@ -174,9 +174,9 @@ and legendary actions and resistance.
 - **A readout panel** describing whatever you point at or click. It keeps showing the last thing
   you chose, even when you change page, so you can move onto it and scroll a long description.
 - **A Mass Effect dossier**, when the
-  [Mass Effect conversion](https://github.com/nscarpinatodev/mass-effect-sf2e-conversion) or
-  the shield automation module is active: shields and the Paragon/Renegade tracks. It reads
-  those modules' data and never edits it.
+  [Mass Effect conversion](https://github.com/nscarpinatodev/mass-effect-sf2e-conversion) is
+  active: shields and the Paragon/Renegade tracks. It reads that module's data, and its two
+  shield buttons change the shields the way the module does.
 - **The whole interface in the device's colors** — sidebar (directories, Compendium, Settings and
   tabs popped out of it), chat, scene bar, controls and player list. Sheets and dialogs keep their own look. The scene controls also take sci-fi
   icons; each control still does exactly what it did.
