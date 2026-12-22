@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 1.10.1 — 2026-12-22
 
 - **A redraw no longer sends the side panels' lists back to the top.** The projection is redrawn
   whole whenever the character changes: a roll, a change by the GM, a condition gained from

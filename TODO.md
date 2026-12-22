@@ -71,7 +71,12 @@ the air taking the next spread's dress, and the book's shadow cut off at rest); 
 mends were checked on the harnesses and then by him. Not run as a player, in 5e or D35E in
 Foundry, or on Foundry 13. Two more Warrior layouts (Guarded Blade, Great Helm) are mock-ups
 only. `tools/test-carousel.mjs` fails now and then at "with Calendaria's HUD in its place, it
-steps down below it" (it waits 120 ms for the step); it did so before this release too.
+steps down below it" (it waits 120 ms for the step); it did so before this release too. Then
+1.10.1 on 2026-12-22: a redraw keeps the lists in the panels beside the main one (the
+conditions and effects) where they were scrolled to, on every device; they went back to the
+top each time the character changed. Checked on the harness (`tools/test-scroll-kept.mjs`),
+not in Foundry. It came from a report about the Pip-Boy, a separate module, whose own fault
+was mended there in its 1.7.1.
 
 Everything built so far has been seen in Foundry and is good: the looks, fantasy and sci-fi, with
 their own openings; the Journal's satchel, its clutter and flap, and its interface in the dark;
