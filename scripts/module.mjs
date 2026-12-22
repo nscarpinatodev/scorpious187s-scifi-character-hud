@@ -117,9 +117,11 @@ Hooks.once('ready', () => {
 	carrySettings();
 	applySheetTabs();
 	applySheetMarks();
-	game.socket?.on(`module.${MOD}`, (data) => {
-		if (data?.type === 'give') getAdapter()?.onGiveRequest?.(data);
-		else onVolumeMessage(data);
+	// who sent it is the second argument, which the server fills in from the sender's own login;
+	// anything in the message itself can be faked, so no user is ever taken from there
+	game.socket?.on(`module.${MOD}`, (data, senderId) => {
+		if (data?.type === 'give') getAdapter()?.onGiveRequest?.(data, senderId);
+		else onVolumeMessage(data, senderId);
 	});
 	// by now Foundry has loaded the fonts added in its own settings, so they can be told apart
 	reportMissingFonts();

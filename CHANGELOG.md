@@ -1,5 +1,14 @@
 # Changelog
 
+## 1.11.0 — 2026-12-22
+
+- **Foundry 14 is now required.** On Foundry 13, stay on 1.10.1.
+- **A player can no longer pose as someone else.** In D&D 5e and D35E, giving an item to a
+  character you do not own is done by the GM's client. It took the player's name from the request
+  itself, which could be faked from the browser console to give away another player's items. It
+  now uses the sender Foundry's server reports. The GM's list of everyone's volume does the same,
+  so no one can answer for another player.
+
 ## 1.10.1 — 2026-12-22
 
 - **A redraw no longer sends the side panels' lists back to the top.** The projection is redrawn

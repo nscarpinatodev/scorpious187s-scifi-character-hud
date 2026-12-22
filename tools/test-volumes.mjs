@@ -68,10 +68,10 @@ const results = await page.evaluate(async () => {
 	addVolumeCheck(theirs);
 	check('a player gets no button', !theirs.querySelector('.sfh-vol-check'));
 	game.audio.globalMute = true;
-	onVolumeMessage({ type: 'volumeAsk', ask: 'q1', from: 'gm' });
+	onVolumeMessage({ type: 'volumeAsk', ask: 'q1', from: 'vex' }, 'gm');
 	const reply = sent.at(-1)?.[1];
 	check('asked, a player answers the GM who asked, with their own settings',
-		reply?.type === 'volumeAnswer' && reply.to === 'gm' && reply.ask === 'q1' && reply.answer.userId === 'asha' && reply.answer.music === 0.125 && reply.answer.muted === true, reply);
+		reply?.type === 'volumeAnswer' && reply.to === 'gm' && reply.ask === 'q1' && !('userId' in reply.answer) && reply.answer.music === 0.125 && reply.answer.muted === true, reply);
 	game.audio.globalMute = false;
 	theirs.remove();
 
@@ -86,11 +86,13 @@ const results = await page.evaluate(async () => {
 	button().click();
 	await wait(30);
 	const ask = sent.find(([, d]) => d.type === 'volumeAsk')?.[1];
-	check('pressing it asks everyone over the module socket', sent[0]?.[0] === 'module.scorpious187s-scifi-character-hud' && ask?.from === 'gm', sent);
+	check('pressing it asks everyone over the module socket', sent[0]?.[0] === 'module.scorpious187s-scifi-character-hud' && ask && !('from' in ask), sent);
 	check('and says so while it waits', button().disabled && /Asking/.test(button().textContent));
 	// Asha answers: muted, environment at zero, sound still held back by her browser; Vex does not answer
-	onVolumeMessage({ type: 'volumeAnswer', ask: ask.ask, to: 'gm', answer: { userId: 'asha', music: 0.125, environment: 0, interface: 0.5, muted: true, locked: true } });
-	onVolumeMessage({ type: 'volumeAnswer', ask: 'someone-else', to: 'gm', answer: { userId: 'vex', music: 1, environment: 1, interface: 1 } });
+	onVolumeMessage({ type: 'volumeAnswer', ask: ask.ask, to: 'gm', answer: { music: 0.125, environment: 0, interface: 0.5, muted: true, locked: true } }, 'asha');
+	// and she cannot answer for Vex, whatever her message says
+	onVolumeMessage({ type: 'volumeAnswer', ask: ask.ask, to: 'gm', answer: { userId: 'vex', music: 0.125, environment: 0, interface: 0.5, muted: true, locked: true } }, 'asha');
+	onVolumeMessage({ type: 'volumeAnswer', ask: 'someone-else', to: 'gm', answer: { music: 1, environment: 1, interface: 1 } }, 'vex');
 	await wait(1700);
 	const rows = () => [...el.querySelectorAll('.sfh-vol-who')];
 	const row = (name) => rows().find((r) => r.querySelector('.sfh-vol-name').textContent.trim() === name);
@@ -99,7 +101,7 @@ const results = await page.evaluate(async () => {
 	check("a player's, as their own sliders show them", /Music 25%/.test(row('Asha').textContent) && /Environment 0%/.test(row('Asha').textContent) && /Interface 63%/.test(row('Asha').textContent), row('Asha').textContent.replace(/\s+/g, ' '));
 	check('a level at zero is marked', row('Asha').querySelector('.sfh-vol-levels .bad')?.textContent.includes('Environment'));
 	check('muted, and sound held back until a click, are said', /Muted/.test(row('Asha').textContent) && /until they click/.test(row('Asha').textContent));
-	check('an answer to someone else\'s question is not taken', /No answer/.test(row('Vex').textContent));
+	check('an answer to someone else\'s question, or in someone else\'s name, is not taken', /No answer/.test(row('Vex').textContent));
 	check('the button now puts the list away', !button().disabled && /Hide/.test(button().textContent));
 
 	// the tab is drawn again, as it is whenever a sound plays: the list comes back with it
@@ -117,7 +119,7 @@ const results = await page.evaluate(async () => {
 	button().click();
 	await wait(20);
 	const ask2 = sent.find(([, d]) => d.type === 'volumeAsk')?.[1];
-	for (const id of ['asha', 'vex']) onVolumeMessage({ type: 'volumeAnswer', ask: ask2.ask, to: 'gm', answer: { ...myVolumes(), userId: id } });
+	for (const id of ['asha', 'vex']) onVolumeMessage({ type: 'volumeAnswer', ask: ask2.ask, to: 'gm', answer: myVolumes() }, id);
 	await wait(80);
 	check('with every answer in, the list is up at once', !!el.querySelector('.sfh-volumes') && performance.now() - started < 1000 && !/No answer/.test(el.textContent), performance.now() - started);
 	el.remove();

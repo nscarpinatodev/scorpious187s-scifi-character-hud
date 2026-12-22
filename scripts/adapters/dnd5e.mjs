@@ -943,14 +943,14 @@ async function giveItem(actor, itemId, targetId) {
 		return ui.notifications.info(`${item.name} given to ${target.name}.`);
 	}
 	if (!game.users.activeGM) return ui.notifications.warn('A GM has to be online to give an item to a character you do not own.');
-	game.socket.emit(`module.${MOD}`, { type: 'give', userId: game.user.id, actorId: actor.id, itemId, targetId });
+	game.socket.emit(`module.${MOD}`, { type: 'give', actorId: actor.id, itemId, targetId });
 	ui.notifications.info(`${item.name} sent to ${target.name}.`);
 }
 
 /** The GM's side of that, for the one active GM, and only for what the asker owns. */
-export async function onGiveRequest({ userId, actorId, itemId, targetId }) {
+export async function onGiveRequest({ actorId, itemId, targetId }, senderId) {
 	if (game.users.activeGM !== game.user) return;
-	const user = game.users.get(userId);
+	const user = game.users.get(senderId);
 	const actor = game.actors.get(actorId);
 	const target = game.actors.get(targetId);
 	const item = actor?.items.get(itemId);
