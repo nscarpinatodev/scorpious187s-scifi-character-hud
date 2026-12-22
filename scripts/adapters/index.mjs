@@ -16,7 +16,8 @@ import * as outgunned from './outgunned.mjs';
  *   describeEntry(actor, key)   optional: that entry's description as HTML
  *   readRoll(message)      optional: a chat message, as the latest-roll strip shows it
  *   searchItems(text)      optional: the Inventory tab's quick search, as markup
- *   onGiveRequest(data)    optional: the GM's side of giving an item to someone else's character
+ *   onGiveRequest(data, senderId)  optional: the GM's side of giving an item to someone else's
+ *                          character; senderId is who asked, as the server says
  *   setField(actor, field, value)  optional: save a typed field marked `data-field`
  *   decorate(actor, body, live)    optional: fill in what the system answers asynchronously, once a tab is drawn
  *   act(actor, action, k)  what the system should do when a button is pressed

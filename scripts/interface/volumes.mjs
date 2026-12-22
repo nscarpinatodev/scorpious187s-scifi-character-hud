@@ -36,17 +36,20 @@ export function myVolumes() {
 			levels[key] = null;
 		}
 	}
-	return { userId: game.user.id, ...levels, muted: !!game.audio?.globalMute, locked: !!game.audio?.locked };
+	return { ...levels, muted: !!game.audio?.globalMute, locked: !!game.audio?.locked };
 }
 
-/** The module's socket messages for this: a GM asking, and a player answering that GM. */
-export function onVolumeMessage(data) {
+/**
+ * The module's socket messages for this: a GM asking, and a player answering that GM. Who sent
+ * one is `senderId`, from the server; the message does not say.
+ */
+export function onVolumeMessage(data, senderId) {
 	if (data?.type === 'volumeAsk') {
-		game.socket.emit(channel, { type: 'volumeAnswer', ask: data.ask, to: data.from, answer: myVolumes() });
+		game.socket.emit(channel, { type: 'volumeAnswer', ask: data.ask, to: senderId, answer: myVolumes() });
 		return true;
 	}
 	if (data?.type === 'volumeAnswer' && data.to === game.user.id) {
-		asking.get(data.ask)?.(data.answer);
+		asking.get(data.ask)?.(senderId, data.answer);
 		return true;
 	}
 	return false;
@@ -60,15 +63,15 @@ export async function askVolumes(wait = WAIT) {
 	const ask = foundry.utils.randomID();
 	await new Promise((resolve) => {
 		const timer = setTimeout(resolve, wait);
-		asking.set(ask, (answer) => {
-			if (!others.some((u) => u.id === answer?.userId)) return;
-			answers.set(answer.userId, answer);
+		asking.set(ask, (senderId, answer) => {
+			if (!answer || !others.some((u) => u.id === senderId)) return;
+			answers.set(senderId, answer);
 			if (others.every((u) => answers.has(u.id))) {
 				clearTimeout(timer);
 				resolve();
 			}
 		});
-		game.socket.emit(channel, { type: 'volumeAsk', ask, from: game.user.id });
+		game.socket.emit(channel, { type: 'volumeAsk', ask });
 	});
 	asking.delete(ask);
 	return answers;

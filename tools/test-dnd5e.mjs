@@ -401,7 +401,7 @@ const results = await page.evaluate(async () => {
 	await tab('actions'); await tab('inventory');
 	await change('[data-pick="give"][data-k="ring"]', 's');
 	await wait(40);
-	check('to someone else\'s, it asks the GM', last()[0] === 'emit' && last()[1] === 'module.scorpious187s-scifi-character-hud' && last()[2].targetId === 's', last());
+	check('to someone else\'s, it asks the GM', last()[0] === 'emit' && last()[1] === 'module.scorpious187s-scifi-character-hud' && last()[2].targetId === 's' && !('userId' in last()[2]), last());
 	game.users.activeGM = null;
 	notices.length = 0;
 	await tab('actions'); await tab('inventory');
@@ -412,12 +412,12 @@ const results = await page.evaluate(async () => {
 
 	const { onGiveRequest, readRoll } = await import('../scripts/adapters/dnd5e.mjs');
 	calls.length = 0;
-	await onGiveRequest({ userId: 'owner', actorId: 'a', itemId: 'ring', targetId: 's' });
+	await onGiveRequest({ actorId: 'a', itemId: 'ring', targetId: 's' }, 'owner');
 	check('only the active GM acts on the request', !calls.some((c) => c[0] === 'stranger.create'));
 	game.users.activeGM = you;
-	await onGiveRequest({ userId: 'thief', actorId: 'a', itemId: 'ring', targetId: 's' });
+	await onGiveRequest({ userId: 'owner', actorId: 'a', itemId: 'ring', targetId: 's' }, 'thief');
 	check('and only for what the asker owns', !calls.some((c) => c[0] === 'stranger.create'));
-	await onGiveRequest({ userId: 'owner', actorId: 'a', itemId: 'ring', targetId: 's' });
+	await onGiveRequest({ actorId: 'a', itemId: 'ring', targetId: 's' }, 'owner');
 	check('then it moves it', calls.some((c) => c[0] === 'stranger.create') && calls.some((c) => c[0] === 'item.delete' && c[1] === 'ring'), calls);
 	game.users.activeGM = { id: 'gm' };
 
