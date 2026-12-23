@@ -95,7 +95,7 @@ side; and the GM following the selected token, NPCs included.
 
 **Releasing the next version:** give it a `## x.y.z — date` section at the top of CHANGELOG.md
 (its opening is what the update board's card shows, about 1,600 characters of it), set the same
-version in `module.json`, commit on master, move main, push both, then tag `vx.y.z` and push the
+version in `module.json`, commit on main, push it, then tag `vx.y.z` and push the
 tag. `.github/workflows/release.yml` stamps `module.json` from the tag, builds `module.zip` and
 publishes both; the updates repo's hourly sync picks the release up for the board.
 `./build.ps1` builds the same zip locally to look at first.
