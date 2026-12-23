@@ -75,6 +75,9 @@ const results = await page.evaluate(async () => {
 	const card = (id) => el()?.querySelector(`.sfh-card[data-combatant-id="${id}"]`);
 	const ids = () => [...el().querySelectorAll('.sfh-card')].map((c) => c.dataset.combatantId).join();
 	const draw = async () => { await Carousel.render(); await wait(40); };
+	// what the carousel does by itself it does on the next frames: a fixed wait can end before a slow
+	// one is drawn. Four are enough for a change to be noticed, drawn, and the projection fitted to it
+	const framesDrawn = async () => { for (let i = 0; i < 4; i++) await new Promise((r) => requestAnimationFrame(r)); };
 
 	/* ---- switched off ---- */
 	SFH.store.carousel = false;
@@ -382,30 +385,30 @@ const results = await page.evaluate(async () => {
 		document.body.append(hud);
 		const { refreshObstacles } = await import('../scripts/interface/obstacles.mjs');
 		refreshObstacles();
-		await wait(120);
+		await framesDrawn();
 		const overlap = (a, b) => a.left < b.right && a.right > b.left && a.top < b.bottom && a.bottom > b.top;
 		let box = el().getBoundingClientRect();
 		let h = hud.getBoundingClientRect();
 		check('with Calendaria\'s HUD in its place, it steps down below it', box.top >= h.bottom && !overlap(box, h), [box.top, h.bottom]);
 		check('and only just below it', box.top - h.bottom < 12, box.top - h.bottom);
 		SFH.Projection.fit();
-		await wait(120);
+		await framesDrawn();
 		const panel = document.querySelector('#sfh-projection [data-slot="identity"]').getBoundingClientRect();
 		check('the projection still clears it', panel.top >= box.bottom - 1, [panel.top, box.bottom]);
 		hud.style.top = `${natural.top + 60}px`;
-		await wait(200);
+		await framesDrawn();
 		box = el().getBoundingClientRect();
 		h = hud.getBoundingClientRect();
 		check('dragging the HUD lower takes it lower too', box.top >= h.bottom && !overlap(box, h), [box.top, h.bottom]);
 		hud.style.left = '20px';
-		await wait(200);
+		await framesDrawn();
 		box = el().getBoundingClientRect();
 		check('moved out of the way, it goes back up', Math.abs(box.top - natural.top) < 1, [box.top, natural.top]);
 		hud.style.left = `${centre - 180}px`;
-		await wait(200);
+		await framesDrawn();
 		hud.remove();
 		refreshObstacles();
-		await wait(200);
+		await framesDrawn();
 		box = el().getBoundingClientRect();
 		check('closed, it goes back up', Math.abs(box.top - natural.top) < 1, [box.top, natural.top]);
 		SFH.DeviceChrome.setPower(false, { silent: true });
